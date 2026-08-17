@@ -1,19 +1,16 @@
 services:
   - type: web
     name: margito-backend
-    runtime: python
+    runtime: docker
     plan: free
     region: oregon
-    rootDir: backend
-    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
-    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    dockerfilePath: backend/Dockerfile
+    dockerContext: backend
     healthCheckPath: /health
     healthCheckPolicy:
       responsePath: /health
       responseTimeout: 60
     envVars:
-      - key: PYTHON_VERSION
-        value: "3.11"
       - key: DATABASE_URL
         sync: false
       - key: SECRET_KEY
