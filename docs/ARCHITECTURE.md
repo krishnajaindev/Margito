@@ -39,7 +39,7 @@ Two deployments, one repo:
 
 - **skill_extraction** — normalizes free-text skills against `data/skill_taxonomy.json`; returns canonical names + detected categories. No DB/LLM.
 - **profile_text** — `build_profile_text()` renders the stored profile (skills, interests, career goal, plus the analysis-grade fields: education, experience, seniority, work preference, projects, certifications, languages, links) into the text embedded for job matching and used for interview context.
-- **embedding_service** — lazy singleton around sentence-transformers `all-MiniLM-L6-v2` (384-dim). Returns `None` when unavailable so callers degrade gracefully.
+- **embedding_service** — lazy singleton around scikit-learn HashingVectorizer (384-dim, L2-normalized). Returns `None` when unavailable so callers degrade gracefully.
 - **recommendation_engine** — hybrid fit scoring (skill coverage × semantic embedding similarity × interest boost); `enhance_recommendations()` rewrites explanations via Groq when a key is configured.
 - **roadmap_generator** — builds a 4-stage timeline (Foundations → Core Skills → Projects → Interview Prep) from `data/role_requirements.json` + `data/learning_resources.json`.
 - **resume_scorer** — heuristic ATS scoring (5 sub-scores); when a parsed `structure` is
@@ -126,7 +126,7 @@ Example: `GET /recommendations/me`
   own voice using the server's cumulative `partial` events. Groq Whisper
   (`stt.py`) remains as a binary-audio fallback. Text + push-to-talk modes
   remain as fallbacks.
-- Embeddings via local sentence-transformers (no embedding API cost).
+- Embeddings via local scikit-learn HashingVectorizer (no API cost).
 - Onboarding is a **hard client-side gate** covering every feature + `/` + the logo until
   a profile exists; the profile is collected via an **8-step industry-level wizard** into
   an analysis-grade schema (schema changes via idempotent `migrate_profile_fields.py` until

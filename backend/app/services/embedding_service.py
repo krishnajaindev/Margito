@@ -1,37 +1,54 @@
 """
-Light wrapper around sentence-transformers. If the package/model is unavailable, functions return None so callers can fall back.
+Lightweight embedding service using scikit-learn HashingVectorizer.
+
+Produces fixed 384-dim L2-normalized vectors compatible with pgvector cosine search.
+No ML models to download — works instantly with zero cold start.
+Falls back to None (triggering keyword-based logic in callers) on unexpected errors.
 """
 from typing import Optional, List
 
-_model = None
+_vectorizer = None
 
 
-def load_model(name: str = 'all-MiniLM-L6-v2') -> Optional[object]:
-    global _model
-    if _model is not None:
-        return _model
+def _get_vectorizer():
+    global _vectorizer
+    if _vectorizer is not None:
+        return _vectorizer
     try:
-        from sentence_transformers import SentenceTransformer
-        _model = SentenceTransformer(name)
-        return _model
+        from sklearn.feature_extraction.text import HashingVectorizer
+        from sklearn.preprocessing import normalize
+        _vectorizer = HashingVectorizer(
+            n_features=384,
+            alternate_sign=False,
+            norm="l2",
+            ngram_range=(1, 2),
+            analyzer="word",
+        )
+        # Warm up with a dummy fit so feature names are stable
+        _vectorizer.transform([""])
+        return _vectorizer
     except Exception:
-        # model/library not available
-        _model = None
+        _vectorizer = None
         return None
 
 
 def get_embedding(text: str) -> Optional[List[float]]:
-    model = load_model()
-    if model is None:
+    vec = _get_vectorizer()
+    if vec is None:
         return None
-    emb = model.encode([text], show_progress_bar=False)
-    # return first embedding as list[float]
-    return emb[0].tolist()
+    try:
+        emb = vec.transform([text])
+        return emb.toarray()[0].tolist()
+    except Exception:
+        return None
 
 
 def get_embeddings(texts: List[str]) -> Optional[List[List[float]]]:
-    model = load_model()
-    if model is None:
+    vec = _get_vectorizer()
+    if vec is None:
         return None
-    embs = model.encode(texts, show_progress_bar=False)
-    return [e.tolist() for e in embs]
+    try:
+        embs = vec.transform(texts)
+        return [row.tolist() for row in embs.toarray()]
+    except Exception:
+        return None

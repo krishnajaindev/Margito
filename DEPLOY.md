@@ -85,7 +85,7 @@ Click **Create Web Service**. Render will:
 3. Install dependencies
 4. Start the server
 
-First deploy takes **2–5 minutes** (sentence-transformers downloads ~90 MB on first boot).
+First deploy takes **1–2 minutes**.
 
 ### Step 7: Verify
 
@@ -231,7 +231,7 @@ If it responds in **< 2 seconds**, the keep-alive is working. If it takes 30+ se
 | `GROQ_API_KEY` | No | `""` | Groq free tier key (enables LLM features) |
 | `GROQ_MODEL` | No | `qwen/qwen3.6-27b` | LLM model name |
 | `EDGE_TTS_VOICE` | No | `en-US-AriaNeural` | TTS voice |
-| `EMBEDDING_MODEL` | No | `all-MiniLM-L6-v2` | Embedding model |
+| `EMBEDDING_DIM` | No | `384` | Embedding vector dimension |
 | `EMBEDDING_DIM` | No | `384` | Embedding dimensions |
 | `PYTHON_VERSION` | No | `3.11` | Python version on Render |
 
@@ -297,7 +297,7 @@ Neon PostgreSQL (your existing database)
 Common issues:
 - **ModuleNotFoundError:** Missing dependency. Make sure `requirements.txt` is up to date.
 - **Database connection failed:** Check `DATABASE_URL` has `?sslmode=require` and the Neon database is accessible from Render's IPs.
-- **First boot is slow:** sentence-transformers downloads the embedding model (~90 MB). Subsequent boots are fast.
+- **Fast startup:** no ML model downloads — embeddings use scikit-learn (instant).
 
 ### Frontend can't reach backend
 

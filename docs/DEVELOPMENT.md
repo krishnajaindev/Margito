@@ -101,7 +101,7 @@ npm run dev        # http://localhost:3000
 
 | Symptom | Fix |
 |---|---|
-| `numpy.dtype size changed / warning` | numpy 2 vs sentence-transformers 3.0.1 — keep the pinned versions in `requirements.txt`; rebuild venv if needed |
+| `numpy.dtype size changed / warning` | numpy 2 vs scikit-learn — keep the pinned versions in `requirements.txt`; rebuild venv if needed |
 | SSL errors on Neon | use `?sslmode=require` in `DATABASE_URL` |
 | Embeddings empty in DB | run `POST /jobs/seed-embeddings` (authenticated) or re-run `scripts.seed_db` |
 | `margito_test` not found | create it in Neon SQL editor: `CREATE DATABASE margito_test;` |

@@ -21,8 +21,7 @@ class Settings(BaseSettings):
     # Voice agent (edge-tts is free, no API key required)
     EDGE_TTS_VOICE: str = "en-US-AriaNeural"
 
-    # Embeddings
-    EMBEDDING_MODEL: str = "all-MiniLM-L6-v2"
+    # Embeddings (scikit-learn HashingVectorizer, 384-dim)
     EMBEDDING_DIM: int = 384
 
     # App

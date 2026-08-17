@@ -117,7 +117,7 @@ cd backend
 ```
 - Creates tables + extension.
 - Loads 100 jobs from `backend/app/data/seed_job_postings.json`.
-- Computes and stores embeddings for each job (requires the sentence-transformers
+- Computes and stores embeddings for each job (using scikit-learn HashingVectorizer).
   model; skips gracefully if it can't load, embeddings can be backfilled later
   with `POST /jobs/seed-embeddings`).
 

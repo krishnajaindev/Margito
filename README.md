@@ -60,7 +60,7 @@ Not just name + skills. The onboarding wizard collects:
 | **Backend** | FastAPI (Python 3.11+) · SQLAlchemy 2 (async) · asyncpg · Pydantic v2 |
 | **Database** | PostgreSQL 17 + **pgvector** (hosted on Neon free tier) |
 | **AI — LLM** | Groq (qwen/qwen3.6-27b) with rule-based fallbacks |
-| **AI — Embeddings** | Local `all-MiniLM-L6-v2` (384-dim) via sentence-transformers |
+| **AI — Embeddings** | Scikit-learn HashingVectorizer (384-dim, zero cold start) |
 | **AI — STT** | Browser Web Speech API (primary) · Groq Whisper (fallback) |
 | **AI — TTS** | Edge-TTS (free, neural voices, streaming MP3 chunks) |
 | **Auth** | bcrypt + python-jose JWT (HS256) + httpOnly cookies |

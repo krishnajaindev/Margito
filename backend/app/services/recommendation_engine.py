@@ -6,8 +6,7 @@ Scoring blends (when data is available):
 - semantic similarity: cosine(user profile embedding, role embedding)
 - interest & career-goal keyword overlap
 
-Degrades gracefully: if embeddings are unavailable (no sentence-transformers /
-ONNX model), it falls back to pure rule-based coverage scoring.
+Degrades gracefully: if embeddings are unavailable, it falls back to pure rule-based coverage scoring.
 """
 import asyncio
 import json

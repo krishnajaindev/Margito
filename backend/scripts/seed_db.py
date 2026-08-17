@@ -5,7 +5,7 @@ Usage (from backend/):
     python -m scripts.seed_db
 
 Job postings come from app/data/seed_job_postings.json. Embeddings are computed
-with the local sentence-transformers model (all-MiniLM-L6-v2) when available.
+with scikit-learn HashingVectorizer (384-dim, zero cold start).
 """
 import asyncio
 import json

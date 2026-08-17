@@ -241,7 +241,7 @@ entirely on free tiers.
 - **FastAPI 0.141** (Python 3.11+) + **uvicorn**; **Pydantic v2** validation
 - **SQLAlchemy 2 (async) + asyncpg**; **pgvector 0.3.6**
 - **bcrypt** (password hashing), **python-jose** (JWT)
-- **httpx** (outbound LLM calls), **sentence-transformers 3.0.1** (embeddings),
+- **httpx** (outbound LLM calls), **scikit-learn HashingVectorizer** (embeddings),
   **scikit-learn** (vector ops)
 - **pytest + pytest-asyncio** (tests), **alembic** (installed, not yet configured)
 
