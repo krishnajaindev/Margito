@@ -298,5 +298,261 @@
   { "skill": "Grafana", "resources": [
     { "type": "doc", "title": "Grafana Docs", "url": "https://grafana.com/docs/" },
     { "type": "tutorial", "title": "Grafana Fundamentals", "url": "https://grafana.com/learn/" }
+  ] },
+  { "skill": "Angular", "resources": [
+    { "type": "doc", "title": "Angular Docs", "url": "https://angular.dev/overview" },
+    { "type": "course", "title": "Angular Tutorial (official)", "url": "https://angular.dev/tutorial" }
+  ] },
+  { "skill": "Vue.js", "resources": [
+    { "type": "doc", "title": "Vue.js Official Guide", "url": "https://vuejs.org/guide/introduction.html" },
+    { "type": "course", "title": "Vue 3 Course (Vue Mastery)", "url": "https://www.vuemastery.com/courses" }
+  ] },
+  { "skill": "Svelte", "resources": [
+    { "type": "doc", "title": "Svelte Docs", "url": "https://svelte.dev/docs/svelte/overview" },
+    { "type": "course", "title": "Svelte Tutorial (official)", "url": "https://svelte.dev/tutorial/svelte/welcome-to-svelte" }
+  ] },
+  { "skill": "Redux", "resources": [
+    { "type": "doc", "title": "Redux Toolkit Docs", "url": "https://redux-toolkit.js.org/introduction/getting-started" },
+    { "type": "course", "title": "Redux (freeCodeCamp)", "url": "https://www.freecodecamp.org/news/redux-for-beginners/" }
+  ] },
+  { "skill": "Zustand", "resources": [
+    { "type": "doc", "title": "Zustand GitHub Docs", "url": "https://github.com/pmndrs/zustand" },
+    { "type": "tutorial", "title": "Zustand Tutorial (LogRocket)", "url": "https://blog.logrocket.com/zustand-a-painless-state-management-for-react/" }
+  ] },
+  { "skill": "SwiftUI", "resources": [
+    { "type": "doc", "title": "SwiftUI Tutorials (Apple)", "url": "https://developer.apple.com/tutorials/swiftui" },
+    { "type": "course", "title": "Develop in Swift (Apple)", "url": "https://developer.apple.com/tutorials/develop-in-swift" }
+  ] },
+  { "skill": "Jetpack Compose", "resources": [
+    { "type": "doc", "title": "Compose for Android Docs", "url": "https://developer.android.com/compose" },
+    { "type": "course", "title": "Compose Essentials (Android Developers)", "url": "https://developer.android.com/courses/android-basics-compose/course" }
+  ] },
+  { "skill": "Redis", "resources": [
+    { "type": "doc", "title": "Redis Docs", "url": "https://redis.io/docs/" },
+    { "type": "course", "title": "Redis University", "url": "https://university.redis.com/" }
+  ] },
+  { "skill": "RabbitMQ", "resources": [
+    { "type": "doc", "title": "RabbitMQ Docs", "url": "https://www.rabbitmq.com/docs" },
+    { "type": "tutorial", "title": "RabbitMQ Tutorials", "url": "https://www.rabbitmq.com/getstarted.html" }
+  ] },
+  { "skill": "Helm", "resources": [
+    { "type": "doc", "title": "Helm Docs", "url": "https://helm.sh/docs/" },
+    { "type": "course", "title": "Helm Deep Dive (KodeKloud)", "url": "https://kodekloud.com/courses/helm-for-beginners/" }
+  ] },
+  { "skill": "ArgoCD", "resources": [
+    { "type": "doc", "title": "ArgoCD Docs", "url": "https://argo-cd.readthedocs.io/en/stable/" },
+    { "type": "tutorial", "title": "ArgoCD Getting Started", "url": "https://argo-cd.readthedocs.io/en/stable/getting_started/" }
+  ] },
+  { "skill": "Istio", "resources": [
+    { "type": "doc", "title": "Istio Docs", "url": "https://istio.io/latest/docs/" },
+    { "type": "course", "title": "Istio Service Mesh (KodeKloud)", "url": "https://kodekloud.com/courses/istio-for-beginners/" }
+  ] },
+  { "skill": "NGINX", "resources": [
+    { "type": "doc", "title": "NGINX Docs", "url": "https://nginx.org/en/docs/" },
+    { "type": "course", "title": "NGINX Fundamentals (freeCodeCamp)", "url": "https://www.freecodecamp.org/news/nginx-tutorial-for-beginners/" }
+  ] },
+  { "skill": "Datadog", "resources": [
+    { "type": "doc", "title": "Datadog Docs", "url": "https://docs.datadoghq.com/" },
+    { "type": "course", "title": "Datadog Learning Center", "url": "https://learn.datadoghq.com/" }
+  ] },
+  { "skill": "Nmap", "resources": [
+    { "type": "doc", "title": "Nmap Docs", "url": "https://nmap.org/docs.html" },
+    { "type": "course", "title": "Nmap Complete Guide (TutorialsPoint)", "url": "https://www.tutorialspoint.com/nmap/index.htm" }
+  ] },
+  { "skill": "Burp Suite", "resources": [
+    { "type": "doc", "title": "Burp Suite Documentation", "url": "https://portswigger.net/burp/documentation" },
+    { "type": "course", "title": "Burp Suite (PortSwigger Academy)", "url": "https://portswigger.net/web-security" }
+  ] },
+  { "skill": "Wireshark", "resources": [
+    { "type": "doc", "title": "Wireshark Docs", "url": "https://www.wireshark.org/docs/" },
+    { "type": "course", "title": "Wireshark Tutorial (YouTube)", "url": "https://www.youtube.com/watch?v=5MgF1XaEOoU" }
+  ] },
+  { "skill": "OWASP", "resources": [
+    { "type": "doc", "title": "OWASP Top 10", "url": "https://owasp.org/www-project-top-ten/" },
+    { "type": "course", "title": "OWASP WebGoat", "url": "https://owasp.org/www-project-webgoat/" }
+  ] },
+  { "skill": "Solidity", "resources": [
+    { "type": "doc", "title": "Solidity Docs", "url": "https://docs.soliditylang.org/" },
+    { "type": "course", "title": "CryptoZombies (Solidity)", "url": "https://cryptozombies.io/" }
+  ] },
+  { "skill": "Web3", "resources": [
+    { "type": "doc", "title": "Ethereum.org Web3 Docs", "url": "https://ethereum.org/en/developers/docs/web2-vs-web3/" },
+    { "type": "course", "title": "Web3 University", "url": "https://www.web3.university/" }
+  ] },
+  { "skill": "Ethereum", "resources": [
+    { "type": "doc", "title": "Ethereum Developer Docs", "url": "https://ethereum.org/en/developers/docs/" },
+    { "type": "course", "title": "Ethereum Development (Alchemy University)", "url": "https://www.alchemy.com/university" }
+  ] },
+  { "skill": "Blender", "resources": [
+    { "type": "doc", "title": "Blender Docs", "url": "https://docs.blender.org/" },
+    { "type": "course", "title": "Blender Guru Donut Tutorial", "url": "https://www.youtube.com/watch?v=TPrnSACiTJ4" }
+  ] },
+  { "skill": "Unreal Engine", "resources": [
+    { "type": "doc", "title": "Unreal Engine Docs", "url": "https://docs.unrealengine.com/" },
+    { "type": "course", "title": "Unreal Engine Learning (Epic Games)", "url": "https://dev.epicgames.com/community/unreal-engine/learning" }
+  ] },
+  { "skill": "Three.js", "resources": [
+    { "type": "doc", "title": "Three.js Docs", "url": "https://threejs.org/docs/" },
+    { "type": "course", "title": "Three.js Journey", "url": "https://threejs-journey.com/" }
+  ] },
+  { "skill": "D3.js", "resources": [
+    { "type": "doc", "title": "D3.js Docs", "url": "https://d3js.org/" },
+    { "type": "course", "title": "D3.js Course (freeCodeCamp)", "url": "https://www.freecodecamp.org/learn/data-visualization/" }
+  ] },
+  { "skill": "Storybook", "resources": [
+    { "type": "doc", "title": "Storybook Docs", "url": "https://storybook.js.org/docs/" },
+    { "type": "course", "title": "Storybook Tutorial", "url": "https://storybook.js.org/tutorials/" }
+  ] },
+  { "skill": "Cypress", "resources": [
+    { "type": "doc", "title": "Cypress Docs", "url": "https://docs.cypress.io/" },
+    { "type": "course", "title": "Cypress E2E Testing (freeCodeCamp)", "url": "https://www.freecodecamp.org/news/cypress-tutorial-for-beginners/" }
+  ] },
+  { "skill": "Playwright", "resources": [
+    { "type": "doc", "title": "Playwright Docs", "url": "https://playwright.dev/docs/intro" },
+    { "type": "course", "title": "Playwright Testing (Microsoft Learn)", "url": "https://learn.microsoft.com/en-us/training/modules/introduction-playwright/" }
+  ] },
+  { "skill": "XCTest", "resources": [
+    { "type": "doc", "title": "XCTest Docs (Apple)", "url": "https://developer.apple.com/documentation/xctest" },
+    { "type": "course", "title": "Testing in Swift (Apple Tutorials)", "url": "https://developer.apple.com/tutorials/develop-in-swift" }
+  ] },
+  { "skill": "Espresso", "resources": [
+    { "type": "doc", "title": "Espresso Docs (Android)", "url": "https://developer.android.com/training/testing/espresso" },
+    { "type": "course", "title": "Android Testing (Android Developers)", "url": "https://developer.android.com/training/testing" }
+  ] },
+  { "skill": "Firebase", "resources": [
+    { "type": "doc", "title": "Firebase Docs", "url": "https://firebase.google.com/docs" },
+    { "type": "course", "title": "Firebase Codelab", "url": "https://firebase.google.com/codelabs" }
+  ] },
+  { "skill": "Auth0", "resources": [
+    { "type": "doc", "title": "Auth0 Docs", "url": "https://auth0.com/docs/" },
+    { "type": "course", "title": "Auth0 University", "url": "https://playground.auth0.com/" }
+  ] },
+  { "skill": "OAuth", "resources": [
+    { "type": "doc", "title": "OAuth.net Specs", "url": "https://oauth.net/2/" },
+    { "type": "tutorial", "title": "OAuth 2.0 Simplified", "url": "https://www.oauth.com/" }
+  ] },
+  { "skill": "gRPC", "resources": [
+    { "type": "doc", "title": "gRPC Docs", "url": "https://grpc.io/docs/" },
+    { "type": "course", "title": "gRPC Course (cc.bingj.com)", "url": "https://www.udemy.com/course/grpc-golang/" }
+  ] },
+  { "skill": "WebSockets", "resources": [
+    { "type": "doc", "title": "MDN WebSockets", "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API" },
+    { "type": "tutorial", "title": "WebSockets Guide (Pusher)", "url": "https://pusher.com/tutorials/websockets-node/" }
+  ] },
+  { "skill": "Ansible", "resources": [
+    { "type": "doc", "title": "Ansible Docs", "url": "https://docs.ansible.com/" },
+    { "type": "course", "title": "Ansible for Beginners (KodeKloud)", "url": "https://kodekloud.com/courses/ansible-for-the-absolute-beginners/" }
+  ] },
+  { "skill": "Jenkins", "resources": [
+    { "type": "doc", "title": "Jenkins Docs", "url": "https://www.jenkins.io/doc/" },
+    { "type": "course", "title": "Jenkins Tutorial (Udemy)", "url": "https://www.udemy.com/course/jenkins-pipeline-tutorial-for-beginners/" }
+  ] },
+  { "skill": "GitHub Actions", "resources": [
+    { "type": "doc", "title": "GitHub Actions Docs", "url": "https://docs.github.com/en/actions" },
+    { "type": "course", "title": "GitHub Actions Course (freeCodeCamp)", "url": "https://www.freecodecamp.org/news/github-actions-for-beginners/" }
+  ] },
+  { "skill": "Bash", "resources": [
+    { "type": "doc", "title": "GNU Bash Manual", "url": "https://www.gnu.org/software/bash/manual/" },
+    { "type": "course", "title": "Bash Scripting (freeCodeCamp)", "url": "https://www.freecodecamp.org/news/bash-scripting-tutorial-linux-shell-script-and-command-line-for-beginners/" }
+  ] },
+  { "skill": "PowerShell", "resources": [
+    { "type": "doc", "title": "PowerShell Docs (Microsoft)", "url": "https://learn.microsoft.com/en-us/powershell/" },
+    { "type": "course", "title": "PowerShell for Beginners (Microsoft Learn)", "url": "https://learn.microsoft.com/en-us/training/paths/powershell/" }
+  ] },
+  { "skill": "R", "resources": [
+    { "type": "doc", "title": "R Documentation", "url": "https://www.r-project.org/documentation.html" },
+    { "type": "course", "title": "R Programming (Coursera)", "url": "https://www.coursera.org/specializations/r-programming" }
+  ] },
+  { "skill": "SAS", "resources": [
+    { "type": "doc", "title": "SAS Documentation", "url": "https://documentation.sas.com/" },
+    { "type": "course", "title": "SAS Programming (SAS Support)", "url": "https://www.sas.com/en_us/training/schedules.html" }
+  ] },
+  { "skill": "Google Analytics", "resources": [
+    { "type": "doc", "title": "Google Analytics Help", "url": "https://support.google.com/analytics/" },
+    { "type": "course", "title": "GA4 Certification (Skillshop)", "url": "https://skillshop.exceedlms.com/student/catalog/list?category_ids=4313-google-analytics" }
+  ] },
+  { "skill": "SEM", "resources": [
+    { "type": "course", "title": "Google Ads SEM (Coursera)", "url": "https://www.coursera.org/learn/advanced-google-analytics" },
+    { "type": "doc", "title": "Google Ads Search Certification", "url": "https://skillshop.withgoogle.com/" }
+  ] },
+  { "skill": "Facebook Ads", "resources": [
+    { "type": "doc", "title": "Meta Blueprint Docs", "url": "https://www.facebook.com/business/learn" },
+    { "type": "course", "title": "Meta Social Media Marketing (Coursera)", "url": "https://www.coursera.org/professional-certificates/facebook-social-media-marketing" }
+  ] },
+  { "skill": "HubSpot", "resources": [
+    { "type": "doc", "title": "HubSpot Knowledge Base", "url": "https://knowledge.hubspot.com/" },
+    { "type": "course", "title": "HubSpot Academy", "url": "https://academy.hubspot.com/" }
+  ] },
+  { "skill": "Salesforce", "resources": [
+    { "type": "doc", "title": "Salesforce Help", "url": "https://help.salesforce.com/" },
+    { "type": "course", "title": "Trailhead (Salesforce Learning)", "url": "https://trailhead.salesforce.com/" }
+  ] },
+  { "skill": "Kanban", "resources": [
+    { "type": "doc", "title": "Kanban Guide", "url": "https://kanbanize.com/kanban-resources/getting-started/what-is-kanban" },
+    { "type": "course", "title": "Kanban Fundamentals (Coursera)", "url": "https://www.coursera.org/learn/agile-software-development" }
+  ] },
+  { "skill": "User Research", "resources": [
+    { "type": "course", "title": "UX Research (Coursera)", "url": "https://www.coursera.org/specializations/ux-research-design" },
+    { "type": "doc", "title": "NN/g User Research", "url": "https://www.nngroup.com/articles/user-research-methods/" }
+  ] },
+  { "skill": "Wireframing", "resources": [
+    { "type": "doc", "title": "Figma Wireframing Guide", "url": "https://help.figma.com/hc/en-us/articles/360039957914" },
+    { "type": "course", "title": "Wireframing (Udemy)", "url": "https://www.udemy.com/course/wireframe-design-course/" }
+  ] },
+  { "skill": "Prototyping", "resources": [
+    { "type": "doc", "title": "Figma Prototyping Docs", "url": "https://help.figma.com/hc/en-us/articles/360040318013" },
+    { "type": "course", "title": "Prototyping in Figma (Coursera)", "url": "https://www.coursera.org/learn/ui-ux-design" }
+  ] },
+  { "skill": "Information Architecture", "resources": [
+    { "type": "doc", "title": "IA Institute", "url": "https://www.ainstitute.org/" },
+    { "type": "course", "title": "Information Architecture (Coursera)", "url": "https://www.coursera.org/learn/information-architecture-ux" }
+  ] },
+  { "skill": "Accessibility", "resources": [
+    { "type": "doc", "title": "WCAG Guidelines", "url": "https://www.w3.org/WAI/standards-guidelines/wcag/" },
+    { "type": "course", "title": "Accessibility (Google)", "url": "https://web.dev/accessibility/" }
+  ] },
+  { "skill": "Technical Writing", "resources": [
+    { "type": "course", "title": "Technical Writing (Google)", "url": "https://developers.google.com/tech-writing" },
+    { "type": "doc", "title": "Write the Docs", "url": "https://www.writethedocs.org/guide/" }
+  ] },
+  { "skill": "Leadership", "resources": [
+    { "type": "course", "title": "Leadership (Coursera)", "url": "https://www.coursera.org/specializations/leading-people-and-teams" },
+    { "type": "doc", "title": "Harvard Business Review (Leadership)", "url": "https://hbr.org/topic/subject/leadership" }
+  ] },
+  { "skill": "Negotiation", "resources": [
+    { "type": "course", "title": "Negotiation (Coursera)", "url": "https://www.coursera.org/learn/negotiation-skills" },
+    { "type": "doc", "title": "Harvard PON", "url": "https://www.pon.harvard.edu/" }
+  ] },
+  { "skill": "Public Speaking", "resources": [
+    { "type": "course", "title": "Public Speaking (Coursera)", "url": "https://www.coursera.org/learn/public-speaking" },
+    { "type": "doc", "title": "Toastmasters", "url": "https://www.toastmasters.org/" }
+  ] },
+  { "skill": "Investment Banking", "resources": [
+    { "type": "course", "title": "Investment Banking (Coursera)", "url": "https://www.coursera.org/learn/investment-banking-valuation" },
+    { "type": "doc", "title": "Wall Street Oasis (IB Guide)", "url": "https://www.wallstreetoasis.com/resources/investment-banking-interview-guide" }
+  ] },
+  { "skill": "Risk Management", "resources": [
+    { "type": "course", "title": "Risk Management (Coursera)", "url": "https://www.coursera.org/learn/risk-management-banking" },
+    { "type": "doc", "title": "ISO 31000 Overview", "url": "https://www.iso.org/iso-31000-risk-management.html" }
+  ] },
+  { "skill": "Clinical Data Management", "resources": [
+    { "type": "course", "title": "CDM (Coursera - UCSD)", "url": "https://www.coursera.org/learn/clinical-data-management" },
+    { "type": "doc", "title": "CDISC Standards", "url": "https://www.cdisc.org/standards" }
+  ] },
+  { "skill": "Health Informatics", "resources": [
+    { "type": "course", "title": "Health Informatics (Coursera)", "url": "https://www.coursera.org/specializations/health-informatics" },
+    { "type": "doc", "title": "AMIA", "url": "https://amia.org/" }
+  ] },
+  { "skill": "PostgreSQL", "resources": [
+    { "type": "doc", "title": "PostgreSQL Docs", "url": "https://www.postgresql.org/docs/" },
+    { "type": "course", "title": "PostgreSQL (Udemy)", "url": "https://www.udemy.com/course/postgresql-the-complete-developer-guide/" }
+  ] },
+  { "skill": "MongoDB", "resources": [
+    { "type": "doc", "title": "MongoDB Docs", "url": "https://www.mongodb.com/docs/" },
+    { "type": "course", "title": "MongoDB University", "url": "https://learn.mongodb.com/" }
+  ] },
+  { "skill": "Elasticsearch", "resources": [
+    { "type": "doc", "title": "Elasticsearch Docs", "url": "https://www.elastic.co/guide/en/elasticsearch/reference/current/index.html" },
+    { "type": "course", "title": "Elastic Training", "url": "https://www.elastic.co/training/" }
   ] }
 ]
