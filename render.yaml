@@ -4,8 +4,6 @@ services:
     runtime: docker
     plan: free
     region: oregon
-    dockerfilePath: backend/Dockerfile
-    dockerContext: backend
     healthCheckPath: /health
     healthCheckPolicy:
       responsePath: /health
