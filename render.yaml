@@ -1,7 +1,7 @@
 services:
   - type: web
     name: margito-backend
-    runtime: python
+    runtime: python@3.11
     plan: free
     region: oregon
     rootDir: backend
