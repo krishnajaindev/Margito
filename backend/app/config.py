@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     # Embeddings (scikit-learn HashingVectorizer, 384-dim)
     EMBEDDING_DIM: int = 384
 
+    # JSearch API (RapidAPI) for real job listings
+    JSEARCH_API_KEY: str = ""
+
     # App
     FRONTEND_URL: str = "http://localhost:3000"
     BACKEND_URL: str = "http://localhost:8000"
