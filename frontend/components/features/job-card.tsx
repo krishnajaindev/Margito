@@ -50,48 +50,69 @@ const BENEFIT_COLORS: Record<string, string> = {
   equity: 'bg-indigo-500/12 text-indigo-300 ring-indigo-500/25',
 }
 
+function CompanyLogo({ logo, company }: { logo?: string; company: string }) {
+  const [failed, setFailed] = useState(false)
+
+  if (!logo || failed) {
+    const initials = (company || '?')
+      .split(' ')
+      .map((w) => w[0])
+      .join('')
+      .slice(0, 2)
+      .toUpperCase()
+    return (
+      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br from-white/8 to-white/2 font-display text-sm font-bold text-primary-300">
+        {initials}
+      </div>
+    )
+  }
+
+  return (
+    <img
+      src={logo}
+      alt={company}
+      className="h-12 w-12 shrink-0 rounded-xl border border-white/10 bg-white/5 object-contain p-1"
+      onError={() => setFailed(true)}
+    />
+  )
+}
+
 export default function JobCard({ job, delay = 0, isSaved: initialSaved }: { job: JobMatch; delay?: number; isSaved?: boolean }) {
   const reduce = useReducedMotion()
   const [saved, setSaved] = useState(initialSaved ?? false)
   const [saving, setSaving] = useState(false)
   const [expanded, setExpanded] = useState(false)
-  const [showDetails, setShowDetails] = useState(false)
 
   const ringColor = job.match_score >= 70 ? 'mint' : job.match_score >= 45 ? 'cyan' : 'amber'
-  const initials = (job.company || '?')
-    .split(' ')
-    .map((w) => w[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase()
-
   const badge = publisherBadge(job.source || '')
   const timeDisplay = timeAgo(job.posted_at || '')
   const empType = (job.employment_type || '').replace('-', ' ')
   const benefits = (job.benefits || []).slice(0, expanded ? undefined : 3)
   const descPreview = (job.description || '').slice(0, 280)
   const hasMoreDesc = (job.description || '').length > 280
+  const applyUrl = job.url || '#'
+  const companyWebsite = job.employer_website || ''
 
   async function toggleSave() {
     if (saving) return
     setSaving(true)
     try {
       if (saved) {
-        await apiDelete('/jobs/save', { url: job.url })
+        await apiDelete('/jobs/save', { url: applyUrl })
         setSaved(false)
       } else {
         await apiPost('/jobs/save', {
-          job_id: job.id,
-          title: job.title,
-          company: job.company,
-          location: job.location,
-          url: job.url,
-          match_score: job.match_score,
+          job_id: job.id || '',
+          title: job.title || '',
+          company: job.company || '',
+          location: job.location || '',
+          url: applyUrl,
+          match_score: job.match_score || 0,
           employment_type: job.employment_type || '',
           posted_at: job.posted_at || '',
           source: job.source || '',
           employer_logo: job.employer_logo || '',
-          employer_website: job.employer_website || '',
+          employer_website: companyWebsite,
           description: job.description || '',
           salary: job.salary || '',
           is_remote: job.is_remote || false,
@@ -102,7 +123,7 @@ export default function JobCard({ job, delay = 0, isSaved: initialSaved }: { job
         setSaved(true)
       }
     } catch {
-      /* silently fail — save is best-effort */
+      /* silently fail */
     } finally {
       setSaving(false)
     }
@@ -118,34 +139,22 @@ export default function JobCard({ job, delay = 0, isSaved: initialSaved }: { job
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-start gap-4">
-          {job.employer_logo ? (
-            <img
-              src={job.employer_logo}
-              alt={job.company}
-              className="h-12 w-12 shrink-0 rounded-xl border border-white/10 bg-white/5 object-contain p-1"
-              onError={(e) => {
-                const target = e.target as HTMLImageElement
-                target.style.display = 'none'
-                target.nextElementSibling?.classList.remove('hidden')
-              }}
-            />
-          ) : null}
-          <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br from-white/8 to-white/2 font-display text-sm font-bold text-primary-300 ${job.employer_logo ? 'hidden' : ''}`}>
-            {initials}
-          </div>
+          <CompanyLogo logo={job.employer_logo} company={job.company || ''} />
           <div className="min-w-0">
-            <h3 className="font-display text-lg font-bold text-ink-fg leading-tight">{job.title}</h3>
+            <h3 className="font-display text-lg font-bold text-ink-fg leading-tight">{job.title || 'Untitled Role'}</h3>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-ink-muted">
               <span className="inline-flex items-center gap-1.5">
-                <Building2 className="h-3.5 w-3.5 shrink-0" /> {job.company}
+                <Building2 className="h-3.5 w-3.5 shrink-0" /> {job.company || 'Unknown'}
               </span>
-              <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-3.5 w-3.5 shrink-0" /> {job.location}
-              </span>
+              {job.location && (
+                <span className="inline-flex items-center gap-1.5">
+                  <MapPin className="h-3.5 w-3.5 shrink-0" /> {job.location}
+                </span>
+              )}
             </div>
           </div>
         </div>
-        <ScoreRing value={job.match_score} size={72} strokeWidth={7} sublabel="match" color={ringColor} />
+        <ScoreRing value={job.match_score || 0} size={72} strokeWidth={7} sublabel="match" color={ringColor} />
       </div>
 
       {/* Meta badges row */}
@@ -179,24 +188,29 @@ export default function JobCard({ job, delay = 0, isSaved: initialSaved }: { job
       {descPreview && (
         <div className="mt-4 border-t border-white/8 pt-4">
           <p className="text-[13px] leading-relaxed text-ink-muted/80">
-            {descPreview}
-            {hasMoreDesc && !showDetails && (
-              <button onClick={() => setShowDetails(true)} className="ml-1 text-primary-300 hover:text-primary-200 transition-colors">
-                …read more
-              </button>
-            )}
+            {descPreview}{hasMoreDesc ? '…' : ''}
           </p>
-          {showDetails && hasMoreDesc && (
-            <button onClick={() => setShowDetails(false)} className="mt-1 text-[12px] text-primary-300 hover:text-primary-200 transition-colors">
-              Show less
+          {hasMoreDesc && (
+            <button
+              onClick={() => setExpanded((v) => !v)}
+              className="mt-1 text-[12px] font-medium text-primary-300 hover:text-primary-200 transition-colors"
+            >
+              {expanded ? 'Show less' : 'Read more'}
             </button>
           )}
         </div>
       )}
 
+      {/* Expanded full description */}
+      {expanded && job.description && (
+        <div className="mt-2 rounded-xl bg-white/3 p-4 text-[13px] leading-relaxed text-ink-muted/80">
+          {job.description}
+        </div>
+      )}
+
       {/* Skills */}
       <div className="mt-4 space-y-2.5 border-t border-white/8 pt-4">
-        {job.matched_skills.length > 0 && (
+        {(job.matched_skills || []).length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-400/70">Match</span>
             {job.matched_skills.map((s) => (
@@ -204,18 +218,18 @@ export default function JobCard({ job, delay = 0, isSaved: initialSaved }: { job
             ))}
           </div>
         )}
-        {job.missing_skills.length > 0 && (
+        {(job.missing_skills || []).length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="mr-1 text-[11px] font-semibold uppercase tracking-wider text-amber-400/70">Gap</span>
-            {job.missing_skills.slice(0, expanded ? undefined : 4).map((s) => (
+            {(job.missing_skills || []).slice(0, expanded ? undefined : 4).map((s) => (
               <SkillChip key={s} label={s} tone="missing" />
             ))}
-            {!expanded && job.missing_skills.length > 4 && (
+            {!expanded && (job.missing_skills || []).length > 4 && (
               <button
                 onClick={() => setExpanded(true)}
                 className="text-[11px] text-ink-faint hover:text-ink-muted transition-colors"
               >
-                +{job.missing_skills.length - 4} more
+                +{(job.missing_skills || []).length - 4} more
               </button>
             )}
           </div>
@@ -245,7 +259,9 @@ export default function JobCard({ job, delay = 0, isSaved: initialSaved }: { job
       )}
 
       {/* Explanation */}
-      <p className="mt-3 text-[13px] leading-relaxed text-ink-muted/80">{job.explanation}</p>
+      {job.explanation && (
+        <p className="mt-3 text-[13px] leading-relaxed text-ink-muted/80">{job.explanation}</p>
+      )}
 
       {/* Actions */}
       <div className="mt-5 flex items-center gap-2.5">
@@ -256,24 +272,30 @@ export default function JobCard({ job, delay = 0, isSaved: initialSaved }: { job
           aria-label={saved ? 'Remove from saved jobs' : 'Save job'}
         >
           {saved ? (
-            <Heart className="h-4.5 w-4.5 fill-rose-400 text-rose-400" />
+            <Heart className="h-4 w-4 fill-rose-400 text-rose-400" />
           ) : (
-            <Bookmark className="h-4.5 w-4.5" />
+            <Bookmark className="h-4 w-4" />
           )}
         </button>
-        <a
-          href={job.url}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 text-sm font-semibold text-white shadow-lg shadow-primary-500/20 transition-all hover:from-primary-400 hover:to-primary-500 hover:shadow-primary-500/30"
-        >
-          Apply on {badge.label} <ArrowUpRight className="h-4 w-4" />
-        </a>
-        {job.employer_website && (
+        {applyUrl !== '#' ? (
           <a
-            href={job.employer_website}
+            href={applyUrl}
             target="_blank"
-            rel="noreferrer"
+            rel="noopener noreferrer"
+            className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 text-sm font-semibold text-white shadow-lg shadow-primary-500/20 transition-all hover:from-primary-400 hover:to-primary-500 hover:shadow-primary-500/30"
+          >
+            Apply on {badge.label} <ArrowUpRight className="h-4 w-4" />
+          </a>
+        ) : (
+          <div className="inline-flex h-10 flex-1 items-center justify-center gap-2 rounded-xl bg-white/5 text-sm font-medium text-ink-faint">
+            No apply link available
+          </div>
+        )}
+        {companyWebsite && (
+          <a
+            href={companyWebsite}
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/4 text-ink-muted transition-all hover:border-primary-400/40 hover:text-primary-200"
             aria-label="Visit company website"
           >
