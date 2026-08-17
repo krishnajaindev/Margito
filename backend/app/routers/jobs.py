@@ -157,7 +157,7 @@ async def save_job(
         existing = await db.execute(
             select(SavedJob).where(
                 SavedJob.user_id == user.id,
-                SavedJob.job_url == payload.url,
+                SavedJob.url == payload.url,
             )
         )
         if existing.scalar_one_or_none():
@@ -204,7 +204,7 @@ async def unsave_job(
         result = await db.execute(
             select(SavedJob).where(
                 SavedJob.user_id == user.id,
-                SavedJob.job_url == url,
+                SavedJob.url == url,
             )
         )
         saved = result.scalar_one_or_none()
