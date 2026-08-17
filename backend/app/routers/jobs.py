@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..db import get_db
-from ..db_models import Profile, User
+from ..db_models import Profile, SavedJob, User
 from ..deps import get_current_user
 from ..services.job_fetcher import search_and_match, search_jobs
 from ..services.job_matcher import match_jobs, seed_embeddings_for_jobs
@@ -25,6 +25,26 @@ class LiveSearchIn(BaseModel):
     location: str = ""
     page: int = Field(default=1, ge=1, le=10)
     top_k: int = Field(default=20, ge=1, le=50)
+
+
+class SaveJobIn(BaseModel):
+    job_id: str = Field(min_length=1, max_length=120)
+    title: str = Field(min_length=1, max_length=200)
+    company: str = Field(min_length=1, max_length=200)
+    location: str = ""
+    url: str = ""
+    match_score: float = 0.0
+    employment_type: str = ""
+    posted_at: str = ""
+    source: str = ""
+    employer_logo: str = ""
+    employer_website: str = ""
+    description: str = ""
+    salary: str = ""
+    is_remote: bool = False
+    benefits: list = []
+    matched_skills: list = []
+    missing_skills: list = []
 
 
 async def _profile_text_for_user(db: AsyncSession, user_id: str) -> str:
@@ -125,6 +145,120 @@ async def search_jobs_public(
     except Exception as exc:
         logger.warning("Job search failed: %s", exc)
         raise HTTPException(status_code=500, detail="Failed to search jobs.")
+
+
+@router.post("/save")
+async def save_job(
+    payload: SaveJobIn,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    try:
+        existing = await db.execute(
+            select(SavedJob).where(
+                SavedJob.user_id == user.id,
+                SavedJob.job_url == payload.url,
+            )
+        )
+        if existing.scalar_one_or_none():
+            raise HTTPException(status_code=409, detail="Job already saved.")
+
+        saved = SavedJob(
+            user_id=user.id,
+            job_id=payload.job_id,
+            title=payload.title,
+            company=payload.company,
+            location=payload.location,
+            url=payload.url,
+            match_score=payload.match_score,
+            employment_type=payload.employment_type,
+            posted_at=payload.posted_at,
+            source=payload.source,
+            employer_logo=payload.employer_logo,
+            employer_website=payload.employer_website,
+            description=payload.description,
+            salary=payload.salary,
+            is_remote=payload.is_remote,
+            benefits=payload.benefits,
+            matched_skills=payload.matched_skills,
+            missing_skills=payload.missing_skills,
+        )
+        db.add(saved)
+        await db.commit()
+        return {"saved": True, "id": saved.id}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.warning("Save job failed: %s", exc)
+        await db.rollback()
+        raise HTTPException(status_code=500, detail="Failed to save job.")
+
+
+@router.delete("/save")
+async def unsave_job(
+    url: str = Query(..., min_length=1),
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    try:
+        result = await db.execute(
+            select(SavedJob).where(
+                SavedJob.user_id == user.id,
+                SavedJob.job_url == url,
+            )
+        )
+        saved = result.scalar_one_or_none()
+        if not saved:
+            raise HTTPException(status_code=404, detail="Saved job not found.")
+        await db.delete(saved)
+        await db.commit()
+        return {"saved": False}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.warning("Unsave job failed: %s", exc)
+        await db.rollback()
+        raise HTTPException(status_code=500, detail="Failed to unsave job.")
+
+
+@router.get("/saved")
+async def list_saved_jobs(
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    try:
+        result = await db.execute(
+            select(SavedJob)
+            .where(SavedJob.user_id == user.id)
+            .order_by(SavedJob.saved_at.desc())
+        )
+        jobs = result.scalars().all()
+        return {"saved": [
+            {
+                "id": j.job_id,
+                "title": j.title,
+                "company": j.company,
+                "location": j.location,
+                "url": j.url,
+                "match_score": j.match_score or 0.0,
+                "explanation": f"Saved on {j.saved_at.strftime('%b %d')}" if j.saved_at else "",
+                "matched_skills": j.matched_skills or [],
+                "missing_skills": j.missing_skills or [],
+                "employment_type": j.employment_type or "",
+                "posted_at": j.posted_at or "",
+                "source": j.source or "",
+                "employer_logo": j.employer_logo or "",
+                "employer_website": j.employer_website or "",
+                "description": j.description or "",
+                "salary": j.salary or "",
+                "is_remote": j.is_remote or False,
+                "benefits": j.benefits or [],
+            }
+            for j in jobs
+        ]}
+    except Exception as exc:
+        logger.warning("List saved jobs failed: %s", exc)
+        raise HTTPException(status_code=500, detail="Failed to load saved jobs.")
 
 
 @router.post("/seed-embeddings")

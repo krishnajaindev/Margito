@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { Briefcase, Globe, RefreshCw, Search, SlidersHorizontal, Target, ExternalLink } from 'lucide-react'
+import { Briefcase, Globe, RefreshCw, Search, SlidersHorizontal, Target, ExternalLink, Heart } from 'lucide-react'
 import { apiGet, apiPost, errorMessage } from '../../lib/api-client'
 import type { JobMatch } from '../../lib/types'
 import { Button } from '../../components/ui/button'
@@ -19,6 +19,8 @@ const THRESHOLDS = [
   { value: 75, label: '75%+' }
 ]
 
+type Tab = 'search' | 'profile' | 'saved'
+
 export default function JobsPage() {
   const reduce = useReducedMotion()
   const [profileText, setProfileText] = useState('')
@@ -27,18 +29,27 @@ export default function JobsPage() {
   const [loading, setLoading] = useState(false)
   const [initialLoading, setInitialLoading] = useState(true)
   const [matches, setMatches] = useState<JobMatch[]>([])
+  const [savedJobs, setSavedJobs] = useState<JobMatch[]>([])
   const [error, setError] = useState<string | null>(null)
   const [hasSearched, setHasSearched] = useState(false)
   const [threshold, setThreshold] = useState(0)
-  const [mode, setMode] = useState<'profile' | 'search'>('profile')
+  const [tab, setTab] = useState<Tab>('search')
+  const [savedUrls, setSavedUrls] = useState<Set<string>>(new Set())
 
   useEffect(() => {
     let active = true
     ;(async () => {
       try {
-        const res = await apiGet<{ matches: JobMatch[] }>('/jobs/me')
+        const [jobsRes, savedRes] = await Promise.allSettled([
+          apiGet<{ matches: JobMatch[] }>('/jobs/me'),
+          apiGet<{ saved: JobMatch[] }>('/jobs/saved'),
+        ])
         if (active) {
-          setMatches(res.matches || [])
+          if (jobsRes.status === 'fulfilled') setMatches(jobsRes.value.matches || [])
+          if (savedRes.status === 'fulfilled') {
+            setSavedJobs(savedRes.value.saved || [])
+            setSavedUrls(new Set((savedRes.value.saved || []).map((j) => j.url)))
+          }
           setHasSearched(true)
         }
       } catch {
@@ -102,10 +113,26 @@ export default function JobsPage() {
     }
   }
 
+  async function loadSavedJobs() {
+    try {
+      const res = await apiGet<{ saved: JobMatch[] }>('/jobs/saved')
+      setSavedJobs(res.saved || [])
+      setSavedUrls(new Set((res.saved || []).map((j) => j.url)))
+    } catch {
+      /* ignore */
+    }
+  }
+
   const filtered = useMemo(
     () => matches.filter((m) => m.match_score >= threshold),
     [matches, threshold]
   )
+
+  const tabs: { key: Tab; label: string; icon: React.ReactNode; count?: number }[] = [
+    { key: 'search', label: 'Search live jobs', icon: <Search className="h-4 w-4" /> },
+    { key: 'profile', label: 'Match my profile', icon: <Target className="h-4 w-4" /> },
+    { key: 'saved', label: 'Saved', icon: <Heart className="h-4 w-4" />, count: savedJobs.length },
+  ]
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
@@ -126,34 +153,35 @@ export default function JobsPage() {
         </p>
       </motion.div>
 
-      {/* Mode toggle */}
-      <div className="mx-auto mt-8 flex max-w-md justify-center gap-2">
-        <button
-          onClick={() => setMode('search')}
-          className={cn(
-            'flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all',
-            mode === 'search'
-              ? 'bg-primary-500/20 text-primary-200 ring-1 ring-primary-400/40'
-              : 'text-ink-muted hover:text-ink-fg'
-          )}
-        >
-          <Search className="h-4 w-4" /> Search live jobs
-        </button>
-        <button
-          onClick={() => setMode('profile')}
-          className={cn(
-            'flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition-all',
-            mode === 'profile'
-              ? 'bg-primary-500/20 text-primary-200 ring-1 ring-primary-400/40'
-              : 'text-ink-muted hover:text-ink-fg'
-          )}
-        >
-          <Target className="h-4 w-4" /> Match my profile
-        </button>
+      {/* Tab bar */}
+      <div className="mx-auto mt-8 flex max-w-lg justify-center gap-1 rounded-2xl border border-white/10 bg-white/4 p-1">
+        {tabs.map((t) => (
+          <button
+            key={t.key}
+            onClick={() => {
+              setTab(t.key)
+              if (t.key === 'saved') loadSavedJobs()
+            }}
+            className={cn(
+              'flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all flex-1 justify-center',
+              tab === t.key
+                ? 'bg-primary-500/20 text-primary-200 shadow-sm'
+                : 'text-ink-muted hover:text-ink-fg'
+            )}
+          >
+            {t.icon}
+            {t.label}
+            {t.count !== undefined && t.count > 0 && (
+              <span className="ml-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary-400/25 px-1.5 text-[10px] font-bold text-primary-200">
+                {t.count}
+              </span>
+            )}
+          </button>
+        ))}
       </div>
 
-      {/* Live search form */}
-      {mode === 'search' && (
+      {/* Search live jobs */}
+      {tab === 'search' && (
         <motion.form
           onSubmit={handleLiveSearch}
           initial={reduce ? undefined : { opacity: 0, y: 18 }}
@@ -207,8 +235,8 @@ export default function JobsPage() {
         </motion.form>
       )}
 
-      {/* Profile match form */}
-      {mode === 'profile' && (
+      {/* Match my profile */}
+      {tab === 'profile' && (
         <motion.form
           onSubmit={handleProfileMatch}
           initial={reduce ? undefined : { opacity: 0, y: 18 }}
@@ -268,6 +296,23 @@ export default function JobsPage() {
         </motion.form>
       )}
 
+      {/* Saved jobs */}
+      {tab === 'saved' && (
+        <div className="mx-auto mt-8 max-w-3xl">
+          {savedJobs.length > 0 ? (
+            <p className="mb-4 text-sm text-ink-muted">
+              {savedJobs.length} saved job{savedJobs.length !== 1 ? 's' : ''} — bookmark any job to save it here.
+            </p>
+          ) : (
+            <EmptyState
+              icon={Heart}
+              title="No saved jobs yet"
+              description="Bookmark jobs you like — they'll show up here for easy access."
+            />
+          )}
+        </div>
+      )}
+
       {error && (
         <motion.p
           initial={reduce ? undefined : { opacity: 0, y: 6 }}
@@ -281,7 +326,15 @@ export default function JobsPage() {
       <div className="mt-12">
         {loading || initialLoading ? (
           <LoadingState rows={4} />
-        ) : matches.length > 0 ? (
+        ) : tab === 'saved' ? (
+          savedJobs.length > 0 ? (
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {savedJobs.map((job, idx) => (
+                <JobCard key={job.url} job={job} delay={idx * 0.05} isSaved={true} />
+              ))}
+            </div>
+          ) : null
+        ) : filtered.length > 0 ? (
           <>
             <div className="mb-8 flex items-center justify-between">
               <h2 className="font-display text-xl font-bold text-ink-fg">
@@ -292,25 +345,26 @@ export default function JobsPage() {
                 Click &quot;Apply&quot; to go to the original listing
               </span>
             </div>
-            {filtered.length > 0 ? (
-              <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-                {filtered.map((job, idx) => (
-                  <JobCard key={job.id} job={job} delay={idx * 0.05} />
-                ))}
-              </div>
-            ) : (
-              <EmptyState
-                icon={SlidersHorizontal}
-                title="Nothing above this threshold"
-                description="Try lowering the match threshold to see more roles, or refine your search."
-              />
-            )}
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {filtered.map((job, idx) => (
+                <JobCard
+                  key={job.id}
+                  job={job}
+                  delay={idx * 0.05}
+                  isSaved={savedUrls.has(job.url)}
+                />
+              ))}
+            </div>
           </>
         ) : hasSearched ? (
           <EmptyState
             icon={Briefcase}
-            title="No jobs found"
-            description="Try different keywords — use specific skills like Python, React, or SQL for better results."
+            title={tab === 'search' ? 'No jobs found' : 'No matches found'}
+            description={
+              tab === 'search'
+                ? 'Try different keywords — use specific skills like Python, React, or SQL for better results.'
+                : 'Try different profile keywords to find matching roles.'
+            }
           />
         ) : null}
       </div>

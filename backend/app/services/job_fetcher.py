@@ -61,6 +61,17 @@ def _parse_job(raw: Dict) -> Dict:
     job_id = raw.get("job_id") or ""
     short_id = hashlib.md5(job_id.encode()).hexdigest()[:12]
 
+    min_sal = raw.get("job_min_salary")
+    max_sal = raw.get("job_max_salary")
+    salary_period = (raw.get("job_salary_period") or "").upper()
+    salary_str = raw.get("job_salary_string") or ""
+    if not salary_str and min_sal:
+        period = {"YEAR": "/yr", "MONTH": "/mo", "HOUR": "/hr", "WEEK": "/wk"}.get(salary_period, "")
+        if max_sal:
+            salary_str = f"${int(min_sal):,} - ${int(max_sal):,}{period}"
+        else:
+            salary_str = f"${int(min_sal):,}{period}"
+
     return {
         "id": f"live-{short_id}",
         "title": title,
@@ -75,6 +86,9 @@ def _parse_job(raw: Dict) -> Dict:
         "source": raw.get("job_publisher") or "jsearch",
         "employer_logo": raw.get("employer_logo") or "",
         "employer_website": raw.get("employer_website") or "",
+        "is_remote": bool(raw.get("job_is_remote")),
+        "salary": salary_str,
+        "benefits": raw.get("job_benefits_strings") or raw.get("job_benefits") or [],
     }
 
 

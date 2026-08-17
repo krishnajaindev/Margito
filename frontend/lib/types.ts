@@ -112,6 +112,15 @@ export interface JobMatch {
   explanation: string
   matched_skills: string[]
   missing_skills: string[]
+  employment_type?: string
+  posted_at?: string
+  source?: string
+  employer_logo?: string
+  employer_website?: string
+  description?: string
+  salary?: string
+  is_remote?: boolean
+  benefits?: string[]
 }
 
 export interface RoleInfo {
