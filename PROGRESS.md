@@ -33,7 +33,7 @@ Format:
 - 2026-08-08 — [done] Persisted roadmap progress (`roadmap_progress`) and resume analysis (`profiles.resume_analysis`)
 - 2026-08-08 — [done] Implemented full interview backend: sessions, Q&A loop (LLM questions + curated bank fallback), LLM report + heuristic fallback, list/get/complete
 - 2026-08-08 — [done] Added `llm_client` Groq wrapper with graceful `None` fallbacks; rule-based fallbacks preserved everywhere
-- 2026-08-08 — [done] 16 tests passing (auth, profile, recs, roadmap, resume, jobs, interview, health, CORS) against `career_pilot_test`
+- 2026-08-08 — [done] 16 tests passing (auth, profile, recs, roadmap, resume, jobs, interview, health, CORS) against `margito_test`
 
 ### Frontend — UI shell (2026-08-08)
 - 2026-08-08 — [done] Implemented basic UI shell (Navbar, Footer) and improved landing page
@@ -47,7 +47,7 @@ Format:
 - 2026-08-08 — [done] Rewrote master_spec.md as the single source of truth (team + agent workflow, current status, stack, API/db links)
 
 ### Frontend — auth wiring (2026-08-11)
-- 2026-08-11 — [done] Completed P5 frontend auth wiring end-to-end: Next.js proxy routes (`/api/auth/login|register|logout|me` + catch-all `/api/[...path]`), httpOnly `career_pilot_token` cookie (SameSite=Lax, Secure in prod), `proxy.ts` route guard (Next 16 convention), `AuthProvider` + `useAuth` context, real Log In / Sign Up pages
+- 2026-08-11 — [done] Completed P5 frontend auth wiring end-to-end: Next.js proxy routes (`/api/auth/login|register|logout|me` + catch-all `/api/[...path]`), httpOnly `margito_token` cookie (SameSite=Lax, Secure in prod), `proxy.ts` route guard (Next 16 convention), `AuthProvider` + `useAuth` context, real Log In / Sign Up pages
 - 2026-08-11 — [done] Rewired `lib/api-client.ts` to route all calls through the same-origin `/api` proxy (cookie-forwarding) instead of direct `localhost:8000`; added `apiPut`/`apiDelete`
 - 2026-08-11 — [done] Auth-aware Navbar: unauthenticated users see only Home / About Us / Jobs + Log In / Sign Up; authenticated users additionally see Dashboard / Onboarding / Matches / Roadmap / Resume + Log out
 - 2026-08-11 — [done] Added About Us page (`/about`)
@@ -57,7 +57,7 @@ Format:
 - 2026-08-11 — [done] Fixed connection to the fresh Neon DB: Neon connection strings advertise `channel_binding=require`, which SQLAlchemy forwarded to `asyncpg.connect()` → TypeError. `app/db.py::_normalize_url` now strips `channel_binding` (asyncpg doesn't support it through 0.31.0)
 - 2026-08-11 — [done] Verified live DB (PostgreSQL 18.4 on Neon) + `init_db` schema creation; register/login/`/auth/me` pass on both backend (`:8000`) and frontend proxy (`:3000`, httpOnly cookie set)
 - 2026-08-11 — [done] Seeded the live DB: 100 jobs + pgvector embeddings (`scripts.seed_db.py`), HNSW index built (`scripts.create_indexes.py`)
-- 2026-08-11 — [done] Created `career_pilot_test` DB on Neon; `tests/conftest.py` now reuses `_normalize_url` (fixes psycopg2 import error); full suite green (16 passed)
+- 2026-08-11 — [done] Created `margito_test` DB on Neon; `tests/conftest.py` now reuses `_normalize_url` (fixes psycopg2 import error); full suite green (16 passed)
 - 2026-08-11 — [done] E2E smoke: profile create + `POST /jobs/match` returns semantic matches from seeded jobs; frontend lint + production build green
 
 ### Content + hybrid recommender + live dashboard (2026-08-14)

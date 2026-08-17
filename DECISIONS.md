@@ -19,7 +19,7 @@ Format:
 - 2026-08-08 — **Custom JWT auth (httpOnly cookie) instead of NextAuth.** Fewer
   dependencies, full control, and simple tests. Backend issues JWT (HS256, 7-day
   expiry, bcrypt passwords); the frontend stores it in an **httpOnly**
-  `career_pilot_token` cookie set by Next.js route handlers, so the browser
+  `margito_token` cookie set by Next.js route handlers, so the browser
   never touches the token in JS. Docs: `docs/API.md` (auth), `docs/ARCHITECTURE.md` (§ 5).
 
 - 2026-08-08 — **Groq as the single LLM provider, with rule-based fallback
@@ -43,7 +43,7 @@ Format:
   If we need better fidelity later, Deepgram/ElevenLabs remain drop-in
   replacements behind the interview service.
 
-- 2026-08-08 — **Tests run against a dedicated `career_pilot_test` DB on Neon.**
+- 2026-08-08 — **Tests run against a dedicated `margito_test` DB on Neon.**
   `tests/conftest.py` derives the test URL by swapping the database name. Tests
   create/drop tables, so dev data in `neondb` is never touched. LLM is disabled
   in tests so fallback paths are always covered.
@@ -70,7 +70,7 @@ Format:
 - 2026-08-11 — **Frontend auth wiring shipped (P5).** Completed the design from
   DECISIONS entry "Custom JWT auth": same-origin Next.js proxy routes under
   `frontend/app/api/` (`/auth/login|register|logout|me` + catch-all `[...path]`)
-  forward the httpOnly `career_pilot_token` cookie as `Authorization: Bearer`,
+  forward the httpOnly `margito_token` cookie as `Authorization: Bearer`,
   and `lib/auth.tsx` (`AuthProvider` + `useAuth`) exposes auth state to the UI.
   `lib/api-client.ts` now routes every call through `/api/*` instead of direct
   `localhost:8000` — so feature pages authenticate automatically once logged in.

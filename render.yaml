@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: careerpilot-backend
+    name: margito-backend
     runtime: python
     plan: free
     region: oregon

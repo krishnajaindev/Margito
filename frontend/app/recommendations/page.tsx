@@ -11,7 +11,7 @@ import RoleCard from '../../components/features/role-card'
 import LoadingState from '../../components/features/loading-state'
 import EmptyState from '../../components/features/empty-state'
 
-const PIN_KEY = 'career-pilot-target-role'
+const PIN_KEY = 'margito-target-role'
 
 export default function RecommendationsPage() {
   const reduce = useReducedMotion()

@@ -40,7 +40,7 @@ git push origin main
 ### Step 3: Connect Repository
 
 1. **Connect a repository** → select your `Career-Guidance` repo
-2. **Name:** `careerpilot-backend`
+2. **Name:** `margito-backend`
 3. **Runtime:** Python
 4. **Region:** Oregon (or closest to your users)
 5. **Branch:** `main`
@@ -91,7 +91,7 @@ First deploy takes **2–5 minutes** (sentence-transformers downloads ~90 MB on 
 
 Once deployed, visit:
 ```
-https://careerpilot-backend.onrender.com/health
+https://margito-backend.onrender.com/health
 ```
 Should return: `{"status": "ok"}`
 
@@ -126,7 +126,7 @@ Or run these locally against your Neon database — the seed data goes to Neon, 
 
 | Variable | Value |
 |---|---|
-| `NEXT_PUBLIC_API_URL` | `https://careerpilot-backend.onrender.com` |
+| `NEXT_PUBLIC_API_URL` | `https://margito-backend.onrender.com` |
 
 > This tells the frontend proxy where to send API requests. Without it, requests go to `localhost:8000` which won't work in production.
 
@@ -141,7 +141,7 @@ First deploy takes **1–2 minutes**.
 
 ### Step 5: Verify
 
-Visit your Vercel URL (e.g., `https://careerpilot.vercel.app`):
+Visit your Vercel URL (e.g., `https://margito.vercel.app`):
 1. You should see the landing page
 2. Click **Sign Up** → create an account
 3. You should be redirected to onboarding
@@ -180,7 +180,7 @@ Go to your GitHub repo → **Settings** → **Secrets and variables** → **Acti
 
 | Secret Name | Value |
 |---|---|
-| `BACKEND_URL` | `https://careerpilot-backend.onrender.com` |
+| `BACKEND_URL` | `https://margito-backend.onrender.com` |
 | `FRONTEND_URL` | `https://your-app.vercel.app` |
 
 ### Step 2: Enable the Workflow
@@ -193,7 +193,7 @@ The workflow is already in `.github/workflows/keep-alive.yml`. GitHub Actions en
 
 Every 10 minutes:
 1. GitHub Actions spins up a Ubuntu runner
-2. It curls `https://careerpilot-backend.onrender.com/health`
+2. It curls `https://margito-backend.onrender.com/health`
 3. This hits Render's server, which resets the 15-minute idle timer
 4. The runner goes away
 
@@ -203,7 +203,7 @@ Every 10 minutes:
 
 After 15+ minutes without manual traffic, check:
 ```bash
-curl -w "Time: %{time_total}s\n" https://careerpilot-backend.onrender.com/health
+curl -w "Time: %{time_total}s\n" https://margito-backend.onrender.com/health
 ```
 
 If it responds in **< 2 seconds**, the keep-alive is working. If it takes 30+ seconds, the server was sleeping (check that the cron workflow is enabled).
@@ -239,7 +239,7 @@ If it responds in **< 2 seconds**, the keep-alive is working. If it takes 30+ se
 
 | Variable | Required | Notes |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | Yes | `https://careerpilot-backend.onrender.com` (no trailing slash) |
+| `NEXT_PUBLIC_API_URL` | Yes | `https://margito-backend.onrender.com` (no trailing slash) |
 
 ---
 
@@ -264,7 +264,7 @@ Vercel CDN (https://your-app.vercel.app)
          │
          │  API calls go through /api/* proxy
          ▼
-Render Backend (https://careerpilot-backend.onrender.com)
+Render Backend (https://margito-backend.onrender.com)
     │  FastAPI + Python 3.11
     │
     ├── /auth/* (register, login, me)
