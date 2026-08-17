@@ -22,11 +22,3 @@ services:
         sync: false
       - key: GROQ_API_KEY
         sync: false
-      - key: GROQ_MODEL
-        value: qwen/qwen3.6-27b
-      - key: EDGE_TTS_VOICE
-        value: en-US-AriaNeural
-      - key: EMBEDDING_MODEL
-        value: all-MiniLM-L6-v2
-      - key: EMBEDDING_DIM
-        value: "384"
