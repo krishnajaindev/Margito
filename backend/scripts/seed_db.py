@@ -79,8 +79,8 @@ async def seed_embeddings(force: bool = False):
 
 
 async def main():
-    await migrate_profiles()
     await init_db()
+    await migrate_profiles()
     await seed_job_postings()
     await seed_embeddings(force=True)
     print("Seed complete.")
