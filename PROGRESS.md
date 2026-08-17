@@ -1,0 +1,156 @@
+# PROGRESS.md for Margito
+
+This file is maintained by the build agent and records completed tasks,
+in-progress tasks, and next steps.
+
+Format:
+- YYYY-MM-DD — [status] short description (tooling/notes)
+
+## Completed
+
+### Bootstrap (2026-08-07)
+- 2026-08-07 — [done] Created build plan and initial tracking files
+- 2026-08-07 — [done] Initialized repository and made initial commit
+- 2026-08-07 — [done] Scaffolded backend FastAPI app with /health endpoint
+- 2026-08-07 — [done] Scaffolded frontend Next.js app skeleton
+- 2026-08-07 — [done] Added seed data files and seed_db script (100 mock job postings)
+- 2026-08-07 — [done] Added CI workflow stubs for frontend and backend
+
+### Backend — feature APIs (2026-08-07 → 08-08)
+- 2026-08-07 — [done] Implemented Profile Analyzer endpoint and unit tests
+- 2026-08-07 — [done] Implemented Recommendation Engine (rule-based) and API endpoint
+- 2026-08-07 — [done] Implemented Roadmap Generator and API endpoint
+- 2026-08-08 — [done] Implemented Resume Analyzer backend and API endpoint
+- 2026-08-08 — [done] Implemented Job Matcher backend (embedding wrapper + keyword fallback) and endpoint
+
+### Backend — Postgres + pgvector migration (2026-08-08)
+- 2026-08-08 — [done] Migrated persistence from in-memory to PostgreSQL 17 + pgvector (Neon):
+  async SQLAlchemy 2 + asyncpg, ORM models, `init_db` with `CREATE EXTENSION vector`
+- 2026-08-08 — [done] Seeded 100 jobs + embeddings into Neon (`scripts/seed_db.py`) and built the HNSW index (`scripts/create_indexes.py`)
+- 2026-08-08 — [done] Implemented auth service: bcrypt hashing + JWT (HS256, 7-day), `deps.get_current_user`
+- 2026-08-08 — [done] Added auth endpoints: `/auth/register`, `/auth/login`, `/auth/me`
+- 2026-08-08 — [done] Protected all feature routes with JWT and added `/me` GET endpoints (profile, recommendations, roadmap, resume, jobs, interview)
+- 2026-08-08 — [done] Persisted roadmap progress (`roadmap_progress`) and resume analysis (`profiles.resume_analysis`)
+- 2026-08-08 — [done] Implemented full interview backend: sessions, Q&A loop (LLM questions + curated bank fallback), LLM report + heuristic fallback, list/get/complete
+- 2026-08-08 — [done] Added `llm_client` Groq wrapper with graceful `None` fallbacks; rule-based fallbacks preserved everywhere
+- 2026-08-08 — [done] 16 tests passing (auth, profile, recs, roadmap, resume, jobs, interview, health, CORS) against `career_pilot_test`
+
+### Frontend — UI shell (2026-08-08)
+- 2026-08-08 — [done] Implemented basic UI shell (Navbar, Footer) and improved landing page
+- 2026-08-08 — [done] Polished UI: theme colors, global styles, animated hero/cards (framer-motion)
+- 2026-08-08 — [done] Fixed frontend CSS import build error; upgraded landing page to premium dark glass theme
+- 2026-08-08 — [done] Implemented onboarding UI page that posts to `/profiles/` and displays response
+- 2026-08-08 — [done] Implemented frontend Recommendations page and Roadmap page
+
+### Docs (2026-08-08)
+- 2026-08-08 — [done] Created AGENTS.md (agent instructions + doc-sync rules), docs/ARCHITECTURE.md, docs/API.md, docs/DATABASE.md, docs/DEVELOPMENT.md, rewrote DECISIONS.md
+- 2026-08-08 — [done] Rewrote master_spec.md as the single source of truth (team + agent workflow, current status, stack, API/db links)
+
+### Frontend — auth wiring (2026-08-11)
+- 2026-08-11 — [done] Completed P5 frontend auth wiring end-to-end: Next.js proxy routes (`/api/auth/login|register|logout|me` + catch-all `/api/[...path]`), httpOnly `career_pilot_token` cookie (SameSite=Lax, Secure in prod), `proxy.ts` route guard (Next 16 convention), `AuthProvider` + `useAuth` context, real Log In / Sign Up pages
+- 2026-08-11 — [done] Rewired `lib/api-client.ts` to route all calls through the same-origin `/api` proxy (cookie-forwarding) instead of direct `localhost:8000`; added `apiPut`/`apiDelete`
+- 2026-08-11 — [done] Auth-aware Navbar: unauthenticated users see only Home / About Us / Jobs + Log In / Sign Up; authenticated users additionally see Dashboard / Onboarding / Matches / Roadmap / Resume + Log out
+- 2026-08-11 — [done] Added About Us page (`/about`)
+- 2026-08-11 — [done] Production build (`npm run build`) and lint pass green with auth wired
+
+### Live DB bring-up on Neon (2026-08-11)
+- 2026-08-11 — [done] Fixed connection to the fresh Neon DB: Neon connection strings advertise `channel_binding=require`, which SQLAlchemy forwarded to `asyncpg.connect()` → TypeError. `app/db.py::_normalize_url` now strips `channel_binding` (asyncpg doesn't support it through 0.31.0)
+- 2026-08-11 — [done] Verified live DB (PostgreSQL 18.4 on Neon) + `init_db` schema creation; register/login/`/auth/me` pass on both backend (`:8000`) and frontend proxy (`:3000`, httpOnly cookie set)
+- 2026-08-11 — [done] Seeded the live DB: 100 jobs + pgvector embeddings (`scripts.seed_db.py`), HNSW index built (`scripts.create_indexes.py`)
+- 2026-08-11 — [done] Created `career_pilot_test` DB on Neon; `tests/conftest.py` now reuses `_normalize_url` (fixes psycopg2 import error); full suite green (16 passed)
+- 2026-08-11 — [done] E2E smoke: profile create + `POST /jobs/match` returns semantic matches from seeded jobs; frontend lint + production build green
+
+### Content + hybrid recommender + live dashboard (2026-08-14)
+- 2026-08-14 — [done] Validated seed content (`scripts/validate_content.py`): 11 categories, 267 skills, 94 aliases, 56 roles, 75 resources; all role required_skills exist in the taxonomy
+- 2026-08-14 — [done] Rewrote `skill_extraction.py` (alias-aware normalization) and `recommendation_engine.py` (hybrid coverage+semantic+interest scoring, role catalog, LLM enhancement pass)
+- 2026-08-14 — [done] Added public `/content/{roles,skills,resources,stats}` and `/dashboard/me` routers; added `/profiles/me/pinned-role` PUT/DELETE; roadmap generator emits resource fallback URLs so roadmaps never empty
+- 2026-08-14 — [done] Wired frontend dashboard, recommendations, roadmap, resume, jobs pages to real endpoints; onboarding wizard prefills/persists via `/profiles/me`; skill-input suggestions load from `/content/skills`; pinned-role flows (localStorage + profile)
+- 2026-08-14 — [done] 16 tests green; lint 0 errors; production build green
+
+### Conversational AI interview agent (2026-08-15)
+- 2026-08-15 — [done] Rewrote `interview_service.py` into a conversational agent: LLM generates each turn grounded in the live transcript + the user's saved profile/resume (`build_candidate_context`), asks dynamic follow-ups on actual answers, probes vague answers and missing role skills, and decides when the interview ends (hard cap `MAX_QUESTIONS = 10`)
+- 2026-08-15 — [done] Router now loads the profile server-side and threads candidate context through session create + answer; report is in-depth (`summary`, `overall_score`, `verdict`, `competencies`, `question_breakdown`, `strengths`, `gaps`, `suggestions`) with an enhanced rule-based fallback
+- 2026-08-15 — [done] Frontend: rebuilt `/interview` as a live agent session with Web Speech API voice input (mic, interim transcript, auto-submit) + speechSynthesis agent voice (on/off) + text fallback; in-depth report view (score ring, competency grid, question-by-question review, verdict badge)
+- 2026-08-15 — [done] Fixed `ProfileOutput` frontend type (missing `pinned_role`); updated interview test for agent-driven end; 16 tests green; lint + production build green
+
+### UX fixes on auth (2026-08-15)
+- 2026-08-15 — [done] Fixed `[object Object]` errors on signup/login: FastAPI 422 validation errors return `detail` as an array of objects, and `String(body.detail)` rendered as `[object Object]`. `lib/api-client.ts` now parses `detail` into readable messages (array → joined `msg` fields, strips the `Value error,` prefix)
+- 2026-08-15 — [done] Signup form UX: live password requirements (8+ chars / letter / number) with check marks, inline email + password validation before submit, error alert with icon; `noValidate` + client-side checks so users see friendly feedback before hitting the backend
+
+### Onboarding gate (2026-08-15)
+- 2026-08-15 — [done] Onboarding is now a hard gate for every feature. `lib/auth.tsx` tracks `onboarded` (profile exists, via `GET /profiles/me`; 404 = not onboarded, and the app stays fully gated — never showing tabs — until the check resolves one way or the other) and a global client guard redirects non-onboarded users away from `/dashboard`, `/recommendations`, `/roadmap`, `/resume`, `/interview`, `/jobs` → `/onboarding`, and sends onboarded users away from `/onboarding`, `/login`, `/signup` → `/dashboard`
+- 2026-08-15 — [done] Navbar shows ONLY "Log out" for logged-in users who haven't finished onboarding (no tabs reachable); removed the one-time Onboarding link from the authenticated nav; full nav returns once onboarding completes
+- 2026-08-15 — [done] Login routes to `/onboarding` when the user hasn't completed it (logging out mid-onboarding doesn't count — next login resumes it); wizard calls `refreshProfile()` right after profile create/update so the gate unlocks immediately; `/interview` added to the `proxy.ts` auth guard
+- 2026-08-15 — [done] Onboarding lock now also covers the Margito logo and home: during onboarding the logo renders as an inert span (still visible, no navigation), and `/` was added to the locked paths so home can't be reached by logo click, browser back, or manual URL until onboarding completes
+- 2026-08-15 — [done] Lint 0 errors; production build green
+
+### Industry-level onboarding + enriched profile (2026-08-15)
+- 2026-08-15 — [done] Extended the `profiles` table and `ProfileIn`/`ProfileOut` with 12 analysis-grade fields: `education_institution`, `graduation_year`, `career_stage` (student|fresher|working_professional|career_switcher|returning), `years_of_experience`, `current_job_title`, `target_seniority`, `work_mode`, `employment_type`, `availability`, `projects` (`[{name, description, link}]`), `certifications`, `languages`, `links` (dict); `profile` router refactored around a shared `_apply_payload` helper
+- 2026-08-15 — [done] Enriched what the engines consume: `profile_text.py` (recommendations/job-match embedding text) and `interview_service.py` candidate context + `_candidate_summary` now include education, experience, seniority, work preference, projects, certifications; dashboard `_completeness` now weighs 16 profile fields
+- 2026-08-15 — [done] Idempotent migration script `backend/scripts/migrate_profile_fields.py` (`ALTER TABLE … ADD COLUMN IF NOT EXISTS` for the new fields); wired into `seed_db.py` (runs before `init_db`) and into `tests/conftest.py` so the test DB gets the columns after `create_all`
+- 2026-08-15 — [done] Rebuilt onboarding as an 8-step industry-level wizard (`components/onboarding/wizard.tsx`): About you → Education → Skills → Interests & work → Goals → Your story → Extras → Review, with role picker, tagged proficiencies, multi-select, tag inputs, projects, links, validation, and a success screen; `student`/`fresher` auto-set `years_of_experience = 0` and hide job-title/experience inputs; submits via POST `/profiles/` (or PUT `/profiles/me` for updates) then calls `refreshProfile()`
+- 2026-08-15 — [done] New onboarding primitives: `choice-cards.tsx`, `multi-select.tsx`, `tag-input.tsx`, `role-picker.tsx` (fetches `/recommendations/roles`); `skill-input.tsx` rewritten as a grouped category accordion + search + 1–5 proficiency stepper (Learning → Expert)
+- 2026-08-15 — [done] Backend suite: 17 tests passing (new `test_profile_rich_fields_round_trip`); frontend lint 0 errors; production build green
+
+### Onboarding gate — root cause found & fixed on live DB (2026-08-15)
+- 2026-08-15 — [done] Reproduced the "login shows all tabs + 'No profile found' errors" report: `GET /profiles/me` was returning **500, not 404**, for a profile-less user on the live Neon DB. Cause: the 13 new analysis-grade columns were never added to the dev `profiles` table (migration was only wired into `seed_db.py` + the test conftest). The running server's new ORM model did `SELECT * FROM profiles` → "column … does not exist" → generic 500 handler → the frontend's lenient non-404 path marked the user onboarded → full nav + broken pages after login/register
+- 2026-08-15 — [done] Ran `python -m scripts.migrate_profile_fields` against the dev DB (all 13 columns added; idempotent, no data touched). Verified live: register → `/profiles/me` = 404, fresh login → 404, `POST /profiles/` → 201, `GET /profiles/me` → 200. Reminder: re-run this (or `seed_db.py`) on any environment before shipping
+- 2026-08-15 — [done] Frontend now never renders tabs or pages before onboarding is verified: (a) Navbar lock also covers the not-yet-checked window (`!profileChecked`); (b) `lib/auth.tsx` renders a full-screen check gate (with a Retry button) instead of any page for non-public routes while loading/profile is unchecked; (c) `login`/`register` explicitly reset `profileChecked` before re-checking so there is no stale-tab window; (d) ambiguous profile-check failures (network/5xx — anything that isn't 200/404) no longer default to `onboarded=true` — they keep the app gated with Retry instead of flashing tabs + errors
+- 2026-08-15 — [done] Verified: lint 0 errors; production build green; backend live flow (register → 404 → login → 404 → POST profile → 200) confirmed with curl
+
+### Resume upload → parse → ATS → onboarding auto-fill (2026-08-16)
+- 2026-08-16 — [done] New `services/resume_parser.py`: PDF (PyMuPDF), DOCX (python-docx), TXT/Markdown → plain text (5 MB cap, clear 400 for unsupported types and scanned/image PDFs with no text layer); text → structured profile data (taxonomy-backed skill detection, projects + links, education + mapped wizard fields, certifications, languages, links) — deterministic rules, no API key needed
+- 2026-08-16 — [done] `resume_scorer` is now whole-document-aware: when a parsed `structure` is present it scores experience/education/skills/projects/summary and emits data-aware fixes (missing projects/summary, unquantified impact), with graceful backward-compatible fallback for plain text
+- 2026-08-16 — [done] New `POST /resume/upload` (multipart) → parses + scores + extracts + persists (text + analysis + structure in `profiles.resume_analysis`), so the resume page and AI interview see the uploaded resume immediately; `models/resume.py` gained `ResumeExtract` + `ResumeUploadOut`
+- 2026-08-16 — [done] Frontend proxy (`app/api/[...path]/route.ts`) now forwards `multipart/form-data` bodies with the browser's boundary; new `apiUpload()` helper in `lib/api-client.ts`; new `ResumeUploader` (drag & drop dropzone) + `ResumeExtractPreview` (found-data + one-click apply) components
+- 2026-08-16 — [done] Onboarding step 6 ("Your story") rebuilt: upload → live ATS score + extracted-data preview → "Use these details" fills skills/projects/certs/languages/links (+ empty education fields) into the wizard, or paste manually / skip entirely; resume page also accepts file upload above the paste form
+- 2026-08-16 — [done] Backend suite 25/25 passing (8 new resume-upload/parse/scorer tests incl. TXT, DOCX, unsupported-type, scanned-PDF); frontend lint 0 errors; production build green; live smoke test through the frontend proxy (register → multipart upload → ATS 76.2 + extracted structure) verified
+
+### Hands-free voice interview + Past-reports view (2026-08-16)
+- 2026-08-16 — [done] New `services/stt.py` (Groq Whisper `whisper-large-v3-turbo` via OpenAI-compatible `/audio/transcriptions`, graceful `None` fallback) and `services/tts.py` (edge-tts neural voices, free/no key, returns MP3 bytes or `None`); config gained `GROQ_STT_MODEL`, `GROQ_STT_URL`, `EDGE_TTS_VOICE`
+- 2026-08-16 — [done] New `WS /interview/sessions/{id}/ws` (cookie-authenticated): binary audio in → Whisper STT → existing conversational agent turn (Groq LLM + rule fallback) → edge-tts reply → JSON + base64 audio back; auto-completes + generates report at end; `_candidate_context` refactored to `user_id`
+- 2026-08-16 — [done] New `lib/use-voice-agent.ts` hands-free hook: MediaRecorder + AudioContext silence detection (auto-stop on ~900 ms pause), WebSocket duplex, plays agent replies, auto-restarts listening — zero button presses during a conversation
+- 2026-08-16 — [done] Interview page: "Hands-free conversation" toggle (setup) + live voice-agent status panel (listening/thinking/speaking) with End button; "Past reports" tab lists all sessions with score + date and opens any saved report via `GET /interview/sessions/{id}` (report was previously only shown inline at completion)
+- 2026-08-16 — [done] Verified: backend suite 25/25 passing; `edge-tts` 7.2.8 installed; live end-to-end WS smoke test (register → create session → send synthesized answer → follow-up question + audio + transcript, and a 10-turn session completing with a generated report); frontend lint 0 errors; production build green
+
+### Real-time streaming voice interview (2026-08-16)
+- 2026-08-16 — [done] Replaced the turn-based hands-free loop with a **real-time full-duplex streaming pipeline** (Vapi-style, all free tiers, no new keys): browser **Web Speech** STT (continuous, interim results) → **Groq streaming LLM** (`llm_client.llm_stream`, token deltas) → **edge-tts streaming TTS** (`tts.stream_speech`, MP3 chunks per finished sentence). `interview_service.stream_interviewer_turn` emits `sentence`/`text`/`end` events + `_flushable_sentence` sentence splitter
+- 2026-08-16 — [done] Rewrote `WS /interview/sessions/{id}/ws` for full-duplex streaming: client JSON frames (`user_text`/`interrupt`/`stop`) + optional binary audio (Whisper fallback); server frames `turn_start` (greeting flag), `partial` (cumulative spoken text for client echo-filter), `turn_end` (done/index/total/transcript/reply), `report`, `error` + raw MP3 bytes. Two-task `asyncio.TaskGroup` (speaker + receiver), barge-in cancels the in-flight LLM/TTS, receiver pushes a `None` sentinel so the speaker never deadlocks
+- 2026-08-16 — [done] Frontend `lib/use-voice-agent.ts` rewritten: continuous Web Speech recognition, WS duplex, queued MP3 playback, barge-in on interim (echo-filtered via `partial` events), states idle/connecting/listening/processing/speaking, `initialText` greeting support; `/interview` page hands-free copy updated to "Live voice conversation"
+- 2026-08-16 — [done] Fixed WS regression found during live testing: the handler opened its own DB session bypassing the test override AND referenced a non-existent `async_sessionmaker` import → instant connection close. Now uses `Depends(get_db)` (consistent with all other endpoints) + new `test_voice_ws_greeting_and_turn` (mocked TTS) that would have caught it
+- 2026-08-16 — [done] Verified: backend suite **29/29 passing** (new `test_flushable_sentence`, `test_stream_interviewer_turn_fallback`, `test_stream_interviewer_turn_ends_at_cap`, `test_voice_ws_greeting_and_turn`); live WS round-trip on `:8000` confirms streaming greeting audio → cross-questioning follow-up off the user's answer → live `partial` events → barge-in cuts the greeting mid-stream; frontend lint 0 errors; production build green
+
+- 2026-08-17 — [done] Major interview engine overhaul: **realistic interviewer personality** (challenges wrong answers, pushes for specifics, goes deep on interesting topics, references resume explicitly), **dynamic interview length** (AI decides when to end based on candidate performance — no more fixed 10-question cap, `SOFT_MAX_QUESTIONS=25` safety limit, user can end by saying "I'm done"), **introduction-first flow** (greeting → asks for self-intro → resume-based questions → adaptive deep-dives → natural close), **in-depth report** with readiness level, per-question correctness tracking, 5 competencies, interview insights, and resume alignment. Tests 30/30 pass, frontend lint+build clean.
+
+### Interview setup simplification + roadmap bug fixes (2026-08-17)
+- 2026-08-17 — [done] Simplified interview setup: removed role grid + mode toggles, now just "Text interview" and "Voice interview" cards. `role_id` made `Optional[str] = None` in `InterviewCreate`. Backend prompts updated to handle no-role scenario: AI asks which role the candidate is targeting in the first 1–3 messages before proceeding with technical questions.
+- 2026-08-17 — [done] Frontend interview page fully rewritten: simplified setup view (two clear cards), enhanced report view with color-coded competency bars (green/amber/red), question-by-question correctness badges (correct/partial/incorrect), interview insights section, strengths/gaps side-by-side, action plan.
+- 2026-08-17 — [done] Fixed roadmap `percent_complete` showing skill-match % (e.g. 71.4%) instead of actual progress (0/15) when no stages are completed. Now always shows `completed stages / total stages * 100`, starting at 0.0.
+- 2026-08-17 — [done] Fixed React `setState-in-render` error in `RoadmapTimeline`: `toggleComplete` was calling `onProgressChange` inside `setCompleted` updater, causing parent state update during child render. Moved all state updates and callbacks outside the updater.
+
+### Security hardening + data consistency audit (2026-08-17)
+- 2026-08-17 — [done] Full security + data audit: removed unauthenticated `POST /recommendations/` and `POST /roadmap/` endpoints; fixed `@field_validator` missing on `InterviewCreate.interview_type`; added `Field(ge=1, le=50)` bounds to `GET /jobs/me` `top_k`; replaced `detail=str(e)` with generic messages + logging in all exception handlers across `roadmap.py`, `jobs.py`, `resume.py`; fixed TypeError crash in `_roadmap_progress` when `completed` is None.
+- 2026-08-17 — [done] Dashboard now shows real interview data from completed sessions: `interview_count`, `interview_avg_score`, `interview_latest_score`. Fixed `interview_readiness` to always divide by 3 (was excluding zero components, inflating scores). Added interview performance section to dashboard UI.
+- 2026-08-17 — [done] Resume ATS scoring improved: added 60-word English stopword list (generic words no longer inflate keyword-match), changed keyword matching from substring to word-boundary regex, expanded action verbs from 12 to 40+, switched to word-boundary counting.
+- 2026-08-17 — [done] Navbar simplified: logged-in users see only feature tabs (Home/About Us removed), Jobs after Interview, logo → `/dashboard` when logged in.
+- 2026-08-17 — [done] Roadmap flash-of-choose-goal fixed: "Choose your target role" form only shows after initialLoading completes.
+- 2026-08-17 — [done] All changes verified: frontend lint 0 errors, production build green, backend tests still passing.
+
+### Roadmap progress persistence fix + codebase cleanup (2026-08-17)
+- 2026-08-17 — [done] Fixed roadmap progress never saving: `RoadmapProgressIn` had a required `role_id` in the Pydantic body but frontend sends it as a query param → silent 422 → catch swallowed it → progress always lost on refresh. Removed the duplicate field.
+- 2026-08-17 — [done] Full codebase audit + cleanup: removed unused imports (`WebSocketDisconnect`, `ProfileIn`), updated stale `routers/__init__.py` (was missing 4 of 10 routers), added missing `__init__.py` to `models/` and `services/`, converted absolute imports to relative in `recommendation_engine.py` and `job_matcher.py`, added `Field(min_length=1)` to `ProfileIn.name`.
+- 2026-08-17 — [done] Performance: added `loading.tsx` skeletons to all 6 feature pages for instant perceived speed, added 5-minute TTL cache for dashboard match strength, added `lru_cache` to roadmap generator.
+- 2026-08-17 — [done] All verified: frontend lint 0 errors, production build green (17 routes), backend imports clean.
+
+### Deployment + CI/CD + Documentation (2026-08-17)
+- 2026-08-17 — [done] Created GitHub Actions CI workflow: lint + build (frontend), tests + import check (backend) with PostgreSQL service container. Runs on every push/PR to main/master.
+- 2026-08-17 — [done] Created keep-alive cron workflow: pings backend every 10 minutes to prevent Render free-tier cold starts. Uses repository secrets for BACKEND_URL and FRONTEND_URL.
+- 2026-08-17 — [done] Created deployment configs: vercel.json (frontend), render.yaml (backend Blueprint). Both target free tiers.
+- 2026-08-17 — [done] Wrote comprehensive DEPLOY.md: step-by-step guide for Vercel + Render + Neon + GitHub Actions keep-alive, env vars reference, troubleshooting, alternatives.
+- 2026-08-17 — [done] Rewrote README.md as showcase-quality documentation with architecture diagram, feature deep dives, deployment section.
+- 2026-08-17 — [done] Updated all docs: stale MAX_QUESTIONS refs, cookie name fixes, API.md/ARCHITECTURE.md corrections.
+
+## In progress / next steps
+
+- [pending] Resume builder: generate an ATS-ready resume PDF from the saved profile
+- [pending] Hardening: alembic migrations, e2e acceptance pass

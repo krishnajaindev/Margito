@@ -1,0 +1,506 @@
+[
+  {
+    "id": "backend_dev",
+    "title": "Backend Developer",
+    "description": "Design and maintain the server-side logic, APIs and databases that power applications.",
+    "seniority": "Mid",
+    "category": "Software Engineering",
+    "required_skills": ["Python", "Django", "REST API", "SQL", "Docker"],
+    "nice_to_have": ["FastAPI", "PostgreSQL", "Redis", "Git", "Kafka"]
+  },
+  {
+    "id": "frontend_dev",
+    "title": "Frontend Developer",
+    "description": "Build responsive, accessible user interfaces and client-side experiences.",
+    "seniority": "Mid",
+    "category": "Software Engineering",
+    "required_skills": ["JavaScript", "TypeScript", "React", "CSS", "HTML"],
+    "nice_to_have": ["Next.js", "Tailwind CSS", "Figma", "Redux", "GraphQL"]
+  },
+  {
+    "id": "fullstack_dev",
+    "title": "Full-Stack Developer",
+    "description": "Own features end to end — from database and API to the pixels the user clicks.",
+    "seniority": "Mid",
+    "category": "Software Engineering",
+    "required_skills": ["JavaScript", "TypeScript", "React", "Node.js", "Express", "SQL", "REST API"],
+    "nice_to_have": ["Next.js", "Docker", "Git", "MongoDB", "GraphQL"]
+  },
+  {
+    "id": "software_engineer",
+    "title": "Software Engineer",
+    "description": "Write, test and ship production software across the stack with strong engineering discipline.",
+    "seniority": "Mid",
+    "category": "Software Engineering",
+    "required_skills": ["Python", "Java", "JavaScript", "SQL", "Git", "REST API", "Docker"],
+    "nice_to_have": ["Go", "C++", "Microservices", "Kubernetes"]
+  },
+  {
+    "id": "android_dev",
+    "title": "Android Developer",
+    "description": "Build native Android apps with Kotlin and modern Android tooling.",
+    "seniority": "Mid",
+    "category": "Software Engineering",
+    "required_skills": ["Kotlin", "Android Development", "Java", "REST API", "SQL", "Git"],
+    "nice_to_have": ["Firebase", "Python", "FastAPI", "Kotlin Multiplatform"]
+  },
+  {
+    "id": "ios_dev",
+    "title": "iOS Developer",
+    "description": "Build native iOS apps with Swift and SwiftUI for iPhone and iPad.",
+    "seniority": "Mid",
+    "category": "Software Engineering",
+    "required_skills": ["Swift", "SwiftUI", "iOS Development", "REST API", "SQL", "Git"],
+    "nice_to_have": ["Objective-C", "JavaScript", "Firebase", "Figma"]
+  },
+  {
+    "id": "cross_platform_dev",
+    "title": "Cross-Platform Developer",
+    "description": "Build one app for Android, iOS and web using React Native or Flutter.",
+    "seniority": "Mid",
+    "category": "Software Engineering",
+    "required_skills": ["React Native", "Flutter", "Dart", "JavaScript", "REST API", "Git"],
+    "nice_to_have": ["TypeScript", "SwiftUI", "Firebase", "Figma"]
+  },
+  {
+    "id": "game_developer",
+    "title": "Game Developer",
+    "description": "Design and build games with real-time rendering and game engines.",
+    "seniority": "Mid",
+    "category": "Software Engineering",
+    "required_skills": ["C++", "C#", "Unity", "Unreal Engine", "Python"],
+    "nice_to_have": ["Rust", "AR/VR", "Math", "Computer Networking"]
+  },
+  {
+    "id": "embedded_engineer",
+    "title": "Embedded Systems Engineer",
+    "description": "Program the hardware — firmware, drivers and low-level systems.",
+    "seniority": "Senior",
+    "category": "Software Engineering",
+    "required_skills": ["C", "C++", "Embedded Systems", "IoT", "Computer Networking", "Linux"],
+    "nice_to_have": ["Python", "ROS", "Rust", "Edge Computing"]
+  },
+  {
+    "id": "data_scientist",
+    "title": "Data Scientist",
+    "description": "Analyze data and build models that surface insight and drive decisions.",
+    "seniority": "Mid",
+    "category": "Data & AI",
+    "required_skills": ["Python", "Pandas", "Scikit-learn", "SQL", "Statistics", "Machine Learning"],
+    "nice_to_have": ["TensorFlow", "Data Visualization", "Probability", "PyTorch", "NumPy"]
+  },
+  {
+    "id": "ml_engineer",
+    "title": "Machine Learning Engineer",
+    "description": "Productionize ML models — training pipelines, serving, monitoring and scale.",
+    "seniority": "Senior",
+    "category": "Data & AI",
+    "required_skills": ["Python", "PyTorch", "TensorFlow", "Docker", "Kubernetes", "MLflow"],
+    "nice_to_have": ["Feature Engineering", "Model Evaluation", "Apache Spark", "Kubeflow", "Terraform"]
+  },
+  {
+    "id": "data_engineer",
+    "title": "Data Engineer",
+    "description": "Build the pipelines that move, clean and transform data at scale.",
+    "seniority": "Mid",
+    "category": "Data & AI",
+    "required_skills": ["Python", "SQL", "Apache Spark", "Airflow", "dbt", "AWS", "Docker"],
+    "nice_to_have": ["Kafka", "BigQuery", "PostgreSQL", "Terraform", "Data Governance"]
+  },
+  {
+    "id": "ai_engineer_llm",
+    "title": "AI Engineer (LLM)",
+    "description": "Build AI products on large language models — RAG, agents, prompt pipelines and evaluation.",
+    "seniority": "Senior",
+    "category": "Data & AI",
+    "required_skills": ["Python", "LLM", "Prompt Engineering", "RAG", "Vector Databases", "PyTorch", "REST API"],
+    "nice_to_have": ["Docker", "FastAPI", "NLP", "Machine Learning", "LangChain"]
+  },
+  {
+    "id": "data_analyst",
+    "title": "Data Analyst",
+    "description": "Turn raw data into reports, dashboards and decisions that stakeholders trust.",
+    "seniority": "Mid",
+    "category": "Data & AI",
+    "required_skills": ["SQL", "Excel", "Tableau", "Data Visualization", "Statistics", "Power BI"],
+    "nice_to_have": ["Python", "Looker", "Data Storytelling", "Pandas"]
+  },
+  {
+    "id": "bi_analyst",
+    "title": "Business Intelligence Analyst",
+    "description": "Build the metrics layer and dashboards that power company decisions.",
+    "seniority": "Mid",
+    "category": "Data & AI",
+    "required_skills": ["SQL", "Tableau", "Power BI", "Looker", "KPI Design", "Data Visualization"],
+    "nice_to_have": ["Excel", "dbt", "BigQuery", "Data Storytelling"]
+  },
+  {
+    "id": "mlops_engineer",
+    "title": "MLOps Engineer",
+    "description": "Own the infrastructure that trains, deploys and monitors ML in production.",
+    "seniority": "Senior",
+    "category": "Data & AI",
+    "required_skills": ["Python", "Docker", "Kubernetes", "CI/CD", "MLflow", "Kubeflow", "Terraform"],
+    "nice_to_have": ["AWS", "Prometheus", "Grafana", "Apache Spark", "ArgoCD"]
+  },
+  {
+    "id": "computer_vision_engineer",
+    "title": "Computer Vision Engineer",
+    "description": "Build systems that see — detection, segmentation, tracking and image understanding.",
+    "seniority": "Senior",
+    "category": "Data & AI",
+    "required_skills": ["Python", "Computer Vision", "PyTorch", "TensorFlow", "Deep Learning", "NumPy"],
+    "nice_to_have": ["OpenCV", "MLflow", "Edge Computing", "RAG"]
+  },
+  {
+    "id": "devops_engineer",
+    "title": "DevOps Engineer",
+    "description": "Automate delivery, manage infrastructure and keep systems reliable.",
+    "seniority": "Mid",
+    "category": "Cloud & Infrastructure",
+    "required_skills": ["Docker", "Kubernetes", "CI/CD", "Terraform", "AWS"],
+    "nice_to_have": ["Ansible", "Git", "Jenkins", "Prometheus", "Grafana", "Linux"]
+  },
+  {
+    "id": "cloud_architect",
+    "title": "Cloud Architect",
+    "description": "Design scalable, secure cloud architectures and migration strategies.",
+    "seniority": "Senior",
+    "category": "Cloud & Infrastructure",
+    "required_skills": ["AWS", "Azure", "GCP", "Terraform", "Kubernetes", "Serverless", "Microservices"],
+    "nice_to_have": ["CloudFormation", "Docker", "Computer Networking", "IAM"]
+  },
+  {
+    "id": "sre",
+    "title": "Site Reliability Engineer",
+    "description": "Keep production systems fast, available and observable through automation.",
+    "seniority": "Senior",
+    "category": "Cloud & Infrastructure",
+    "required_skills": ["Kubernetes", "Prometheus", "Grafana", "Linux", "CI/CD", "Python"],
+    "nice_to_have": ["AWS", "Terraform", "OpenTelemetry", "ELK Stack", "Go"]
+  },
+  {
+    "id": "platform_engineer",
+    "title": "Platform Engineer",
+    "description": "Build the internal developer platform — golden paths, environments and tooling.",
+    "seniority": "Senior",
+    "category": "Cloud & Infrastructure",
+    "required_skills": ["Kubernetes", "Docker", "Helm", "Terraform", "ArgoCD", "CI/CD", "Go"],
+    "nice_to_have": ["AWS", "Python", "Prometheus", "GitLab CI"]
+  },
+  {
+    "id": "solutions_architect",
+    "title": "Solutions Architect",
+    "description": "Translate business requirements into robust technical designs across the stack.",
+    "seniority": "Senior",
+    "category": "Cloud & Infrastructure",
+    "required_skills": ["AWS", "Azure", "GCP", "REST API", "Microservices", "SQL", "Docker"],
+    "nice_to_have": ["Terraform", "Kubernetes", "Serverless", "Computer Networking"]
+  },
+  {
+    "id": "network_engineer",
+    "title": "Network Engineer",
+    "description": "Design, deploy and troubleshoot the networks that connect everything.",
+    "seniority": "Mid",
+    "category": "Cloud & Infrastructure",
+    "required_skills": ["Computer Networking", "Linux", "Nginx", "Network Security", "Firewalls", "AWS"],
+    "nice_to_have": ["Docker", "ELK Stack", "Zero Trust", "IAM"]
+  },
+  {
+    "id": "security_analyst",
+    "title": "Security Analyst",
+    "description": "Monitor, detect and respond to security threats across the organization.",
+    "seniority": "Mid",
+    "category": "Cybersecurity",
+    "required_skills": ["Network Security", "SIEM", "Incident Response", "Threat Modeling", "IAM", "Firewalls"],
+    "nice_to_have": ["NIST Framework", "ISO 27001", "Cloud Security", "Malware Analysis"]
+  },
+  {
+    "id": "pentester",
+    "title": "Penetration Tester",
+    "description": "Legally break into systems to find and report vulnerabilities before attackers do.",
+    "seniority": "Mid",
+    "category": "Cybersecurity",
+    "required_skills": ["Penetration Testing", "OWASP", "Network Security", "Ethical Hacking", "Bug Bounty", "Secure Coding"],
+    "nice_to_have": ["Python", "Cryptography", "Malware Analysis", "Cloud Security"]
+  },
+  {
+    "id": "security_engineer",
+    "title": "Security Engineer",
+    "description": "Build and operate secure systems, identity controls and detection tooling.",
+    "seniority": "Mid",
+    "category": "Cybersecurity",
+    "required_skills": ["OWASP", "Secure Coding", "IAM", "Cloud Security", "DevSecOps", "Cryptography"],
+    "nice_to_have": ["NIST Framework", "Threat Modeling", "SIEM", "Zero Trust"]
+  },
+  {
+    "id": "devsecops_engineer",
+    "title": "DevSecOps Engineer",
+    "description": "Embed security into every stage of the CI/CD pipeline.",
+    "seniority": "Senior",
+    "category": "Cybersecurity",
+    "required_skills": ["CI/CD", "Docker", "Kubernetes", "Secure Coding", "DevSecOps", "OWASP", "AWS"],
+    "nice_to_have": ["Terraform", "Threat Modeling", "IAM", "Network Security"]
+  },
+  {
+    "id": "security_architect",
+    "title": "Security Architect",
+    "description": "Design enterprise security architecture, controls and zero-trust models.",
+    "seniority": "Senior",
+    "category": "Cybersecurity",
+    "required_skills": ["Threat Modeling", "Zero Trust", "Cryptography", "IAM", "Cloud Security", "ISO 27001", "NIST Framework"],
+    "nice_to_have": ["OWASP", "SIEM", "DevSecOps", "Network Security"]
+  },
+  {
+    "id": "product_manager",
+    "title": "Product Manager",
+    "description": "Own the product vision, roadmap and decisions that move the metrics that matter.",
+    "seniority": "Mid",
+    "category": "Product & Design",
+    "required_skills": ["Product Management", "OKRs", "A/B Testing", "User Interviews", "Product Analytics", "Agile", "Stakeholder Management"],
+    "nice_to_have": ["Jira", "Figma", "Jobs-to-be-Done", "Data Storytelling"]
+  },
+  {
+    "id": "technical_product_manager",
+    "title": "Technical Product Manager",
+    "description": "Bridge engineering and product with deep technical context and user focus.",
+    "seniority": "Mid",
+    "category": "Product & Design",
+    "required_skills": ["Product Management", "REST API", "SQL", "Agile", "User Interviews", "Product Analytics", "OKRs"],
+    "nice_to_have": ["Jira", "Microservices", "Figma", "Data Storytelling"]
+  },
+  {
+    "id": "product_designer",
+    "title": "Product Designer",
+    "description": "Design the interfaces, flows and systems people use every day.",
+    "seniority": "Mid",
+    "category": "Product & Design",
+    "required_skills": ["Figma", "Prototyping", "UI Design", "Design Systems", "UX Research", "Accessibility"],
+    "nice_to_have": ["Wireframing", "Design Thinking", "Motion Design", "User Interviews"]
+  },
+  {
+    "id": "ux_researcher",
+    "title": "UX Researcher",
+    "description": "Uncover how people think and behave to ground product decisions in evidence.",
+    "seniority": "Mid",
+    "category": "Product & Design",
+    "required_skills": ["UX Research", "User Interviews", "Usability Testing", "Information Architecture", "Jobs-to-be-Done", "User Personas"],
+    "nice_to_have": ["A/B Testing", "Figma", "Statistics", "Data Storytelling"]
+  },
+  {
+    "id": "ux_ui_designer",
+    "title": "UI/UX Designer",
+    "description": "Combine research, visual design and prototyping into polished, usable products.",
+    "seniority": "Mid",
+    "category": "Product & Design",
+    "required_skills": ["Figma", "UI Design", "UX Research", "Prototyping", "Design Thinking", "Accessibility", "Design Systems"],
+    "nice_to_have": ["Wireframing", "User Interviews", "Motion Design", "Usability Testing"]
+  },
+  {
+    "id": "business_analyst",
+    "title": "Business Analyst",
+    "description": "Translate business needs into requirements, analysis and executable plans.",
+    "seniority": "Mid",
+    "category": "Business & Analytics",
+    "required_skills": ["SQL", "Excel", "Data Visualization", "Market Research", "Stakeholder Management", "Presentations", "Jira"],
+    "nice_to_have": ["Competitive Analysis", "Financial Modeling", "Agile", "Data Storytelling"]
+  },
+  {
+    "id": "management_consultant",
+    "title": "Management Consultant",
+    "description": "Solve complex business problems with structured analysis and clear communication.",
+    "seniority": "Mid",
+    "category": "Business & Analytics",
+    "required_skills": ["Market Research", "Financial Modeling", "Competitive Analysis", "Stakeholder Management", "Communication", "Presentations"],
+    "nice_to_have": ["Excel", "Data Storytelling", "Operations Management", "Negotiation"]
+  },
+  {
+    "id": "product_analyst",
+    "title": "Product Analyst",
+    "description": "Measure product usage, run experiments and connect metrics to decisions.",
+    "seniority": "Mid",
+    "category": "Business & Analytics",
+    "required_skills": ["SQL", "Product Analytics", "A/B Testing", "Excel", "Tableau", "Funnel Analysis"],
+    "nice_to_have": ["Python", "KPI Design", "Data Storytelling", "GA4"]
+  },
+  {
+    "id": "growth_manager",
+    "title": "Growth Manager",
+    "description": "Own the experiment roadmap that compounds acquisition, activation and retention.",
+    "seniority": "Mid",
+    "category": "Business & Analytics",
+    "required_skills": ["A/B Testing", "Growth Hacking", "Product Analytics", "Conversion Rate Optimization", "Funnel Analysis", "Marketing Analytics"],
+    "nice_to_have": ["SEO", "Email Marketing", "SQL", "Social Media Marketing"]
+  },
+  {
+    "id": "operations_manager",
+    "title": "Operations Manager",
+    "description": "Design and run the processes, people and systems that keep the business moving.",
+    "seniority": "Mid",
+    "category": "Business & Analytics",
+    "required_skills": ["Operations Management", "Supply Chain", "KPI Design", "Stakeholder Management", "Communication", "Excel"],
+    "nice_to_have": ["Data Governance", "Six Sigma", "Financial Analysis", "Negotiation"]
+  },
+  {
+    "id": "scrum_master",
+    "title": "Agile / Scrum Master",
+    "description": "Coach teams to ship iteratively, remove blockers and improve relentlessly.",
+    "seniority": "Mid",
+    "category": "Business & Analytics",
+    "required_skills": ["Scrum", "Agile", "Kanban", "Jira", "Confluence", "Stakeholder Management", "Communication"],
+    "nice_to_have": ["Leadership", "Negotiation", "OKRs", "Data Storytelling"]
+  },
+  {
+    "id": "project_manager",
+    "title": "Project Manager",
+    "description": "Plan, schedule and deliver projects on time, on scope and on budget.",
+    "seniority": "Mid",
+    "category": "Business & Analytics",
+    "required_skills": ["Agile", "Scrum", "Kanban", "Jira", "Stakeholder Management", "Communication", "Risk Management"],
+    "nice_to_have": ["Confluence", "Budgeting", "Excel", "Leadership"]
+  },
+  {
+    "id": "digital_marketing_manager",
+    "title": "Digital Marketing Manager",
+    "description": "Own the full-funnel digital strategy across paid, owned and earned channels.",
+    "seniority": "Mid",
+    "category": "Marketing & Growth",
+    "required_skills": ["SEO", "SEM", "Google Ads", "Social Media Marketing", "Content Marketing", "Marketing Analytics", "Email Marketing"],
+    "nice_to_have": ["GA4", "Funnel Analysis", "Branding", "Copywriting"]
+  },
+  {
+    "id": "growth_marketer",
+    "title": "Growth Marketer",
+    "description": "Run the experiment flywheel that turns visitors into loyal users.",
+    "seniority": "Mid",
+    "category": "Marketing & Growth",
+    "required_skills": ["Growth Hacking", "Conversion Rate Optimization", "A/B Testing", "Email Marketing", "Social Media Marketing", "Marketing Analytics"],
+    "nice_to_have": ["SEO", "Funnel Analysis", "GA4", "Content Marketing"]
+  },
+  {
+    "id": "seo_specialist",
+    "title": "SEO Specialist",
+    "description": "Grow organic visibility through technical SEO, content and authority.",
+    "seniority": "Mid",
+    "category": "Marketing & Growth",
+    "required_skills": ["SEO", "GA4", "Content Marketing", "Copywriting", "Marketing Analytics"],
+    "nice_to_have": ["SEM", "Google Ads", "Funnel Analysis", "WordPress"]
+  },
+  {
+    "id": "performance_marketer",
+    "title": "Performance Marketing Specialist",
+    "description": "Manage paid campaigns end to end with obsessive focus on CAC and ROAS.",
+    "seniority": "Mid",
+    "category": "Marketing & Growth",
+    "required_skills": ["Google Ads", "Facebook Ads", "SEM", "Conversion Rate Optimization", "GA4", "Marketing Analytics"],
+    "nice_to_have": ["A/B Testing", "Funnel Analysis", "Excel", "Growth Hacking"]
+  },
+  {
+    "id": "content_strategist",
+    "title": "Content Strategist",
+    "description": "Plan, create and distribute content that attracts and converts an audience.",
+    "seniority": "Mid",
+    "category": "Marketing & Growth",
+    "required_skills": ["Content Marketing", "Copywriting", "Branding", "SEO", "Social Media Marketing", "Funnel Analysis"],
+    "nice_to_have": ["Email Marketing", "Marketing Analytics", "PR", "Community Management"]
+  },
+  {
+    "id": "brand_manager",
+    "title": "Brand Manager",
+    "description": "Protect and grow a brand's identity, equity and voice across every touchpoint.",
+    "seniority": "Mid",
+    "category": "Marketing & Growth",
+    "required_skills": ["Branding", "Content Marketing", "Social Media Marketing", "Market Research", "PR", "Copywriting"],
+    "nice_to_have": ["Influencer Marketing", "Marketing Analytics", "Community Management", "Design Thinking"]
+  },
+  {
+    "id": "financial_analyst",
+    "title": "Financial Analyst",
+    "description": "Model performance, forecast outcomes and guide capital decisions.",
+    "seniority": "Mid",
+    "category": "Finance & Accounting",
+    "required_skills": ["Financial Analysis", "Financial Modeling", "Excel", "Forecasting", "Valuation", "Accounting", "FP&A"],
+    "nice_to_have": ["Budgeting", "Data Visualization", "SQL", "Presentations"]
+  },
+  {
+    "id": "investment_analyst",
+    "title": "Investment Banking Analyst",
+    "description": "Build valuations, pitch books and transaction models at deal speed.",
+    "seniority": "Mid",
+    "category": "Finance & Accounting",
+    "required_skills": ["Financial Modeling", "Valuation", "Equity Research", "Financial Analysis", "Excel", "Forecasting"],
+    "nice_to_have": ["Presentations", "Risk Management", "Accounting", "Negotiation"]
+  },
+  {
+    "id": "risk_manager",
+    "title": "Risk Manager",
+    "description": "Identify, measure and mitigate the risks that could hurt the business.",
+    "seniority": "Senior",
+    "category": "Finance & Accounting",
+    "required_skills": ["Risk Management", "Financial Analysis", "Compliance", "Statistics", "Financial Modeling", "Data Governance"],
+    "nice_to_have": ["Excel", "Forecasting", "Cryptography", "Leadership"]
+  },
+  {
+    "id": "accountant",
+    "title": "Accountant",
+    "description": "Keep the books accurate, compliant and audit-ready through the full cycle.",
+    "seniority": "Mid",
+    "category": "Finance & Accounting",
+    "required_skills": ["Accounting", "Bookkeeping", "Taxation", "QuickBooks", "Xero", "Excel", "Compliance"],
+    "nice_to_have": ["Financial Analysis", "Budgeting", "Forecasting", "Auditing"]
+  },
+  {
+    "id": "biostatistician",
+    "title": "Biostatistician",
+    "description": "Design studies and analyze clinical and biological data with rigor.",
+    "seniority": "Senior",
+    "category": "Healthcare & Life Sciences",
+    "required_skills": ["Biostatistics", "Statistics", "Python", "R", "Clinical Research", "Regression", "Data Visualization"],
+    "nice_to_have": ["Epidemiology", "Probability", "Genomics", "Time Series Analysis"]
+  },
+  {
+    "id": "health_informatics",
+    "title": "Health Informatics Specialist",
+    "description": "Make health data flow, interoperate and drive better patient outcomes.",
+    "seniority": "Mid",
+    "category": "Healthcare & Life Sciences",
+    "required_skills": ["Health Informatics", "Electronic Health Records", "HIPAA Compliance", "SQL", "Python", "Data Governance", "Statistics"],
+    "nice_to_have": ["Machine Learning", "BigQuery", "Data Visualization", "Public Health"]
+  },
+  {
+    "id": "clinical_data_manager",
+    "title": "Clinical Data Manager",
+    "description": "Own the accuracy, integrity and compliance of clinical trial data.",
+    "seniority": "Mid",
+    "category": "Healthcare & Life Sciences",
+    "required_skills": ["Clinical Research", "Data Governance", "Statistics", "SQL", "Electronic Health Records", "Compliance"],
+    "nice_to_have": ["Excel", "Biostatistics", "Epidemiology", "R"]
+  },
+  {
+    "id": "blockchain_developer",
+    "title": "Blockchain Developer",
+    "description": "Build decentralized apps, smart contracts and Web3 infrastructure.",
+    "seniority": "Mid",
+    "category": "Emerging Tech",
+    "required_skills": ["Blockchain", "Solidity", "Smart Contracts", "Web3", "Cryptography", "Rust", "Node.js"],
+    "nice_to_have": ["JavaScript", "Python", "Docker", "TypeScript"]
+  },
+  {
+    "id": "iot_engineer",
+    "title": "IoT Engineer",
+    "description": "Connect devices, sensors and cloud platforms into working systems.",
+    "seniority": "Mid",
+    "category": "Emerging Tech",
+    "required_skills": ["IoT", "Embedded Systems", "C++", "Python", "Computer Networking", "Edge Computing", "Linux"],
+    "nice_to_have": ["Rust", "AWS", "Firewalls", "Go"]
+  },
+  {
+    "id": "ai_product_manager",
+    "title": "AI Product Manager",
+    "description": "Ship AI products that are useful, responsible and measurable.",
+    "seniority": "Mid",
+    "category": "Product & Design",
+    "required_skills": ["Product Management", "LLM", "Machine Learning", "A/B Testing", "Product Analytics", "Prompt Engineering", "OKRs"],
+    "nice_to_have": ["RAG", "User Interviews", "Figma", "Data Storytelling"]
+  }
+]

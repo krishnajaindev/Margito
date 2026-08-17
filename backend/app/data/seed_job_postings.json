@@ -1,0 +1,2122 @@
+[
+  {
+    "id": "job-1",
+    "title": "Backend Developer",
+    "company": "Acme Corp",
+    "location": "Remote",
+    "employment_type": "Full-time",
+    "posted_at": "2026-08-06",
+    "description": "Backend Developer at Acme Corp — responsible for tasks related to Python, Django, REST, SQL, Docker.",
+    "required_skills": [
+      "Python",
+      "Django",
+      "REST",
+      "SQL",
+      "Docker"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/1",
+    "source": "seed"
+  },
+  {
+    "id": "job-2",
+    "title": "Frontend Developer",
+    "company": "BetaSoft",
+    "location": "Bengaluru, India",
+    "employment_type": "Contract",
+    "posted_at": "2026-08-05",
+    "description": "Frontend Developer at BetaSoft — responsible for tasks related to JavaScript, React, TypeScript, CSS, HTML.",
+    "required_skills": [
+      "JavaScript",
+      "React",
+      "TypeScript",
+      "CSS",
+      "HTML"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/2",
+    "source": "seed"
+  },
+  {
+    "id": "job-3",
+    "title": "Data Analyst",
+    "company": "Gamma Systems",
+    "location": "New York, USA",
+    "employment_type": "Part-time",
+    "posted_at": "2026-08-04",
+    "description": "Data Analyst at Gamma Systems — responsible for tasks related to SQL, Python, Excel, Tableau.",
+    "required_skills": [
+      "SQL",
+      "Python",
+      "Excel",
+      "Tableau"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/3",
+    "source": "seed"
+  },
+  {
+    "id": "job-4",
+    "title": "Data Scientist",
+    "company": "DeltaWorks",
+    "location": "London, UK",
+    "employment_type": "Internship",
+    "posted_at": "2026-08-03",
+    "description": "Data Scientist at DeltaWorks — responsible for tasks related to Python, Pandas, Scikit-learn, SQL, Statistics.",
+    "required_skills": [
+      "Python",
+      "Pandas",
+      "Scikit-learn",
+      "SQL",
+      "Statistics"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/4",
+    "source": "seed"
+  },
+  {
+    "id": "job-5",
+    "title": "Machine Learning Engineer",
+    "company": "Epsilon Labs",
+    "location": "Berlin, Germany",
+    "employment_type": "Full-time",
+    "posted_at": "2026-08-02",
+    "description": "Machine Learning Engineer at Epsilon Labs — responsible for tasks related to Python, TensorFlow, PyTorch, Docker, Kubernetes.",
+    "required_skills": [
+      "Python",
+      "TensorFlow",
+      "PyTorch",
+      "Docker",
+      "Kubernetes"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/5",
+    "source": "seed"
+  },
+  {
+    "id": "job-6",
+    "title": "DevOps Engineer",
+    "company": "Zeta Solutions",
+    "location": "Remote",
+    "employment_type": "Contract",
+    "posted_at": "2026-08-01",
+    "description": "DevOps Engineer at Zeta Solutions — responsible for tasks related to Docker, Kubernetes, CI/CD, Terraform, AWS.",
+    "required_skills": [
+      "Docker",
+      "Kubernetes",
+      "CI/CD",
+      "Terraform",
+      "AWS"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/6",
+    "source": "seed"
+  },
+  {
+    "id": "job-7",
+    "title": "Cloud Engineer",
+    "company": "Theta Tech",
+    "location": "Bengaluru, India",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-31",
+    "description": "Cloud Engineer at Theta Tech — responsible for tasks related to AWS, Docker, Kubernetes, Terraform.",
+    "required_skills": [
+      "AWS",
+      "Docker",
+      "Kubernetes",
+      "Terraform"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/7",
+    "source": "seed"
+  },
+  {
+    "id": "job-8",
+    "title": "QA Engineer",
+    "company": "Iota Innovations",
+    "location": "New York, USA",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-30",
+    "description": "QA Engineer at Iota Innovations — responsible for tasks related to Testing, Selenium, JavaScript.",
+    "required_skills": [
+      "Testing",
+      "Selenium",
+      "JavaScript"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/8",
+    "source": "seed"
+  },
+  {
+    "id": "job-9",
+    "title": "Product Manager",
+    "company": "Kappa Enterprises",
+    "location": "London, UK",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-29",
+    "description": "Product Manager at Kappa Enterprises — responsible for tasks related to Product Management, Roadmapping, Stakeholder Management.",
+    "required_skills": [
+      "Product Management",
+      "Roadmapping",
+      "Stakeholder Management"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/9",
+    "source": "seed"
+  },
+  {
+    "id": "job-10",
+    "title": "UX Designer",
+    "company": "Lambda LLC",
+    "location": "Berlin, Germany",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-28",
+    "description": "UX Designer at Lambda LLC — responsible for tasks related to Figma, UX Research, Prototyping.",
+    "required_skills": [
+      "Figma",
+      "UX Research",
+      "Prototyping"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/10",
+    "source": "seed"
+  },
+  {
+    "id": "job-11",
+    "title": "Backend Developer",
+    "company": "Acme Corp",
+    "location": "Remote",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-27",
+    "description": "Backend Developer at Acme Corp — responsible for tasks related to Python, Django, REST, SQL, Docker.",
+    "required_skills": [
+      "Python",
+      "Django",
+      "REST",
+      "SQL",
+      "Docker"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/11",
+    "source": "seed"
+  },
+  {
+    "id": "job-12",
+    "title": "Frontend Developer",
+    "company": "BetaSoft",
+    "location": "Bengaluru, India",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-26",
+    "description": "Frontend Developer at BetaSoft — responsible for tasks related to JavaScript, React, TypeScript, CSS, HTML.",
+    "required_skills": [
+      "JavaScript",
+      "React",
+      "TypeScript",
+      "CSS",
+      "HTML"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/12",
+    "source": "seed"
+  },
+  {
+    "id": "job-13",
+    "title": "Data Analyst",
+    "company": "Gamma Systems",
+    "location": "New York, USA",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-25",
+    "description": "Data Analyst at Gamma Systems — responsible for tasks related to SQL, Python, Excel, Tableau.",
+    "required_skills": [
+      "SQL",
+      "Python",
+      "Excel",
+      "Tableau"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/13",
+    "source": "seed"
+  },
+  {
+    "id": "job-14",
+    "title": "Data Scientist",
+    "company": "DeltaWorks",
+    "location": "London, UK",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-24",
+    "description": "Data Scientist at DeltaWorks — responsible for tasks related to Python, Pandas, Scikit-learn, SQL, Statistics.",
+    "required_skills": [
+      "Python",
+      "Pandas",
+      "Scikit-learn",
+      "SQL",
+      "Statistics"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/14",
+    "source": "seed"
+  },
+  {
+    "id": "job-15",
+    "title": "Machine Learning Engineer",
+    "company": "Epsilon Labs",
+    "location": "Berlin, Germany",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-23",
+    "description": "Machine Learning Engineer at Epsilon Labs — responsible for tasks related to Python, TensorFlow, PyTorch, Docker, Kubernetes.",
+    "required_skills": [
+      "Python",
+      "TensorFlow",
+      "PyTorch",
+      "Docker",
+      "Kubernetes"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/15",
+    "source": "seed"
+  },
+  {
+    "id": "job-16",
+    "title": "DevOps Engineer",
+    "company": "Zeta Solutions",
+    "location": "Remote",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-22",
+    "description": "DevOps Engineer at Zeta Solutions — responsible for tasks related to Docker, Kubernetes, CI/CD, Terraform, AWS.",
+    "required_skills": [
+      "Docker",
+      "Kubernetes",
+      "CI/CD",
+      "Terraform",
+      "AWS"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/16",
+    "source": "seed"
+  },
+  {
+    "id": "job-17",
+    "title": "Cloud Engineer",
+    "company": "Theta Tech",
+    "location": "Bengaluru, India",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-21",
+    "description": "Cloud Engineer at Theta Tech — responsible for tasks related to AWS, Docker, Kubernetes, Terraform.",
+    "required_skills": [
+      "AWS",
+      "Docker",
+      "Kubernetes",
+      "Terraform"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/17",
+    "source": "seed"
+  },
+  {
+    "id": "job-18",
+    "title": "QA Engineer",
+    "company": "Iota Innovations",
+    "location": "New York, USA",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-20",
+    "description": "QA Engineer at Iota Innovations — responsible for tasks related to Testing, Selenium, JavaScript.",
+    "required_skills": [
+      "Testing",
+      "Selenium",
+      "JavaScript"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/18",
+    "source": "seed"
+  },
+  {
+    "id": "job-19",
+    "title": "Product Manager",
+    "company": "Kappa Enterprises",
+    "location": "London, UK",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-19",
+    "description": "Product Manager at Kappa Enterprises — responsible for tasks related to Product Management, Roadmapping, Stakeholder Management.",
+    "required_skills": [
+      "Product Management",
+      "Roadmapping",
+      "Stakeholder Management"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/19",
+    "source": "seed"
+  },
+  {
+    "id": "job-20",
+    "title": "UX Designer",
+    "company": "Lambda LLC",
+    "location": "Berlin, Germany",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-18",
+    "description": "UX Designer at Lambda LLC — responsible for tasks related to Figma, UX Research, Prototyping.",
+    "required_skills": [
+      "Figma",
+      "UX Research",
+      "Prototyping"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/20",
+    "source": "seed"
+  },
+  {
+    "id": "job-21",
+    "title": "Backend Developer",
+    "company": "Acme Corp",
+    "location": "Remote",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-17",
+    "description": "Backend Developer at Acme Corp — responsible for tasks related to Python, Django, REST, SQL, Docker.",
+    "required_skills": [
+      "Python",
+      "Django",
+      "REST",
+      "SQL",
+      "Docker"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/21",
+    "source": "seed"
+  },
+  {
+    "id": "job-22",
+    "title": "Frontend Developer",
+    "company": "BetaSoft",
+    "location": "Bengaluru, India",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-16",
+    "description": "Frontend Developer at BetaSoft — responsible for tasks related to JavaScript, React, TypeScript, CSS, HTML.",
+    "required_skills": [
+      "JavaScript",
+      "React",
+      "TypeScript",
+      "CSS",
+      "HTML"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/22",
+    "source": "seed"
+  },
+  {
+    "id": "job-23",
+    "title": "Data Analyst",
+    "company": "Gamma Systems",
+    "location": "New York, USA",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-15",
+    "description": "Data Analyst at Gamma Systems — responsible for tasks related to SQL, Python, Excel, Tableau.",
+    "required_skills": [
+      "SQL",
+      "Python",
+      "Excel",
+      "Tableau"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/23",
+    "source": "seed"
+  },
+  {
+    "id": "job-24",
+    "title": "Data Scientist",
+    "company": "DeltaWorks",
+    "location": "London, UK",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-14",
+    "description": "Data Scientist at DeltaWorks — responsible for tasks related to Python, Pandas, Scikit-learn, SQL, Statistics.",
+    "required_skills": [
+      "Python",
+      "Pandas",
+      "Scikit-learn",
+      "SQL",
+      "Statistics"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/24",
+    "source": "seed"
+  },
+  {
+    "id": "job-25",
+    "title": "Machine Learning Engineer",
+    "company": "Epsilon Labs",
+    "location": "Berlin, Germany",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-13",
+    "description": "Machine Learning Engineer at Epsilon Labs — responsible for tasks related to Python, TensorFlow, PyTorch, Docker, Kubernetes.",
+    "required_skills": [
+      "Python",
+      "TensorFlow",
+      "PyTorch",
+      "Docker",
+      "Kubernetes"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/25",
+    "source": "seed"
+  },
+  {
+    "id": "job-26",
+    "title": "DevOps Engineer",
+    "company": "Zeta Solutions",
+    "location": "Remote",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-12",
+    "description": "DevOps Engineer at Zeta Solutions — responsible for tasks related to Docker, Kubernetes, CI/CD, Terraform, AWS.",
+    "required_skills": [
+      "Docker",
+      "Kubernetes",
+      "CI/CD",
+      "Terraform",
+      "AWS"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/26",
+    "source": "seed"
+  },
+  {
+    "id": "job-27",
+    "title": "Cloud Engineer",
+    "company": "Theta Tech",
+    "location": "Bengaluru, India",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-11",
+    "description": "Cloud Engineer at Theta Tech — responsible for tasks related to AWS, Docker, Kubernetes, Terraform.",
+    "required_skills": [
+      "AWS",
+      "Docker",
+      "Kubernetes",
+      "Terraform"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/27",
+    "source": "seed"
+  },
+  {
+    "id": "job-28",
+    "title": "QA Engineer",
+    "company": "Iota Innovations",
+    "location": "New York, USA",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-10",
+    "description": "QA Engineer at Iota Innovations — responsible for tasks related to Testing, Selenium, JavaScript.",
+    "required_skills": [
+      "Testing",
+      "Selenium",
+      "JavaScript"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/28",
+    "source": "seed"
+  },
+  {
+    "id": "job-29",
+    "title": "Product Manager",
+    "company": "Kappa Enterprises",
+    "location": "London, UK",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-09",
+    "description": "Product Manager at Kappa Enterprises — responsible for tasks related to Product Management, Roadmapping, Stakeholder Management.",
+    "required_skills": [
+      "Product Management",
+      "Roadmapping",
+      "Stakeholder Management"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/29",
+    "source": "seed"
+  },
+  {
+    "id": "job-30",
+    "title": "UX Designer",
+    "company": "Lambda LLC",
+    "location": "Berlin, Germany",
+    "employment_type": "Contract",
+    "posted_at": "2026-08-07",
+    "description": "UX Designer at Lambda LLC — responsible for tasks related to Figma, UX Research, Prototyping.",
+    "required_skills": [
+      "Figma",
+      "UX Research",
+      "Prototyping"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/30",
+    "source": "seed"
+  },
+  {
+    "id": "job-31",
+    "title": "Backend Developer",
+    "company": "Acme Corp",
+    "location": "Remote",
+    "employment_type": "Part-time",
+    "posted_at": "2026-08-06",
+    "description": "Backend Developer at Acme Corp — responsible for tasks related to Python, Django, REST, SQL, Docker.",
+    "required_skills": [
+      "Python",
+      "Django",
+      "REST",
+      "SQL",
+      "Docker"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/31",
+    "source": "seed"
+  },
+  {
+    "id": "job-32",
+    "title": "Frontend Developer",
+    "company": "BetaSoft",
+    "location": "Bengaluru, India",
+    "employment_type": "Internship",
+    "posted_at": "2026-08-05",
+    "description": "Frontend Developer at BetaSoft — responsible for tasks related to JavaScript, React, TypeScript, CSS, HTML.",
+    "required_skills": [
+      "JavaScript",
+      "React",
+      "TypeScript",
+      "CSS",
+      "HTML"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/32",
+    "source": "seed"
+  },
+  {
+    "id": "job-33",
+    "title": "Data Analyst",
+    "company": "Gamma Systems",
+    "location": "New York, USA",
+    "employment_type": "Full-time",
+    "posted_at": "2026-08-04",
+    "description": "Data Analyst at Gamma Systems — responsible for tasks related to SQL, Python, Excel, Tableau.",
+    "required_skills": [
+      "SQL",
+      "Python",
+      "Excel",
+      "Tableau"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/33",
+    "source": "seed"
+  },
+  {
+    "id": "job-34",
+    "title": "Data Scientist",
+    "company": "DeltaWorks",
+    "location": "London, UK",
+    "employment_type": "Contract",
+    "posted_at": "2026-08-03",
+    "description": "Data Scientist at DeltaWorks — responsible for tasks related to Python, Pandas, Scikit-learn, SQL, Statistics.",
+    "required_skills": [
+      "Python",
+      "Pandas",
+      "Scikit-learn",
+      "SQL",
+      "Statistics"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/34",
+    "source": "seed"
+  },
+  {
+    "id": "job-35",
+    "title": "Machine Learning Engineer",
+    "company": "Epsilon Labs",
+    "location": "Berlin, Germany",
+    "employment_type": "Part-time",
+    "posted_at": "2026-08-02",
+    "description": "Machine Learning Engineer at Epsilon Labs — responsible for tasks related to Python, TensorFlow, PyTorch, Docker, Kubernetes.",
+    "required_skills": [
+      "Python",
+      "TensorFlow",
+      "PyTorch",
+      "Docker",
+      "Kubernetes"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/35",
+    "source": "seed"
+  },
+  {
+    "id": "job-36",
+    "title": "DevOps Engineer",
+    "company": "Zeta Solutions",
+    "location": "Remote",
+    "employment_type": "Internship",
+    "posted_at": "2026-08-01",
+    "description": "DevOps Engineer at Zeta Solutions — responsible for tasks related to Docker, Kubernetes, CI/CD, Terraform, AWS.",
+    "required_skills": [
+      "Docker",
+      "Kubernetes",
+      "CI/CD",
+      "Terraform",
+      "AWS"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/36",
+    "source": "seed"
+  },
+  {
+    "id": "job-37",
+    "title": "Cloud Engineer",
+    "company": "Theta Tech",
+    "location": "Bengaluru, India",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-31",
+    "description": "Cloud Engineer at Theta Tech — responsible for tasks related to AWS, Docker, Kubernetes, Terraform.",
+    "required_skills": [
+      "AWS",
+      "Docker",
+      "Kubernetes",
+      "Terraform"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/37",
+    "source": "seed"
+  },
+  {
+    "id": "job-38",
+    "title": "QA Engineer",
+    "company": "Iota Innovations",
+    "location": "New York, USA",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-30",
+    "description": "QA Engineer at Iota Innovations — responsible for tasks related to Testing, Selenium, JavaScript.",
+    "required_skills": [
+      "Testing",
+      "Selenium",
+      "JavaScript"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/38",
+    "source": "seed"
+  },
+  {
+    "id": "job-39",
+    "title": "Product Manager",
+    "company": "Kappa Enterprises",
+    "location": "London, UK",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-29",
+    "description": "Product Manager at Kappa Enterprises — responsible for tasks related to Product Management, Roadmapping, Stakeholder Management.",
+    "required_skills": [
+      "Product Management",
+      "Roadmapping",
+      "Stakeholder Management"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/39",
+    "source": "seed"
+  },
+  {
+    "id": "job-40",
+    "title": "UX Designer",
+    "company": "Lambda LLC",
+    "location": "Berlin, Germany",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-28",
+    "description": "UX Designer at Lambda LLC — responsible for tasks related to Figma, UX Research, Prototyping.",
+    "required_skills": [
+      "Figma",
+      "UX Research",
+      "Prototyping"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/40",
+    "source": "seed"
+  },
+  {
+    "id": "job-41",
+    "title": "Backend Developer",
+    "company": "Acme Corp",
+    "location": "Remote",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-27",
+    "description": "Backend Developer at Acme Corp — responsible for tasks related to Python, Django, REST, SQL, Docker.",
+    "required_skills": [
+      "Python",
+      "Django",
+      "REST",
+      "SQL",
+      "Docker"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/41",
+    "source": "seed"
+  },
+  {
+    "id": "job-42",
+    "title": "Frontend Developer",
+    "company": "BetaSoft",
+    "location": "Bengaluru, India",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-26",
+    "description": "Frontend Developer at BetaSoft — responsible for tasks related to JavaScript, React, TypeScript, CSS, HTML.",
+    "required_skills": [
+      "JavaScript",
+      "React",
+      "TypeScript",
+      "CSS",
+      "HTML"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/42",
+    "source": "seed"
+  },
+  {
+    "id": "job-43",
+    "title": "Data Analyst",
+    "company": "Gamma Systems",
+    "location": "New York, USA",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-25",
+    "description": "Data Analyst at Gamma Systems — responsible for tasks related to SQL, Python, Excel, Tableau.",
+    "required_skills": [
+      "SQL",
+      "Python",
+      "Excel",
+      "Tableau"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/43",
+    "source": "seed"
+  },
+  {
+    "id": "job-44",
+    "title": "Data Scientist",
+    "company": "DeltaWorks",
+    "location": "London, UK",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-24",
+    "description": "Data Scientist at DeltaWorks — responsible for tasks related to Python, Pandas, Scikit-learn, SQL, Statistics.",
+    "required_skills": [
+      "Python",
+      "Pandas",
+      "Scikit-learn",
+      "SQL",
+      "Statistics"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/44",
+    "source": "seed"
+  },
+  {
+    "id": "job-45",
+    "title": "Machine Learning Engineer",
+    "company": "Epsilon Labs",
+    "location": "Berlin, Germany",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-23",
+    "description": "Machine Learning Engineer at Epsilon Labs — responsible for tasks related to Python, TensorFlow, PyTorch, Docker, Kubernetes.",
+    "required_skills": [
+      "Python",
+      "TensorFlow",
+      "PyTorch",
+      "Docker",
+      "Kubernetes"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/45",
+    "source": "seed"
+  },
+  {
+    "id": "job-46",
+    "title": "DevOps Engineer",
+    "company": "Zeta Solutions",
+    "location": "Remote",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-22",
+    "description": "DevOps Engineer at Zeta Solutions — responsible for tasks related to Docker, Kubernetes, CI/CD, Terraform, AWS.",
+    "required_skills": [
+      "Docker",
+      "Kubernetes",
+      "CI/CD",
+      "Terraform",
+      "AWS"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/46",
+    "source": "seed"
+  },
+  {
+    "id": "job-47",
+    "title": "Cloud Engineer",
+    "company": "Theta Tech",
+    "location": "Bengaluru, India",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-21",
+    "description": "Cloud Engineer at Theta Tech — responsible for tasks related to AWS, Docker, Kubernetes, Terraform.",
+    "required_skills": [
+      "AWS",
+      "Docker",
+      "Kubernetes",
+      "Terraform"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/47",
+    "source": "seed"
+  },
+  {
+    "id": "job-48",
+    "title": "QA Engineer",
+    "company": "Iota Innovations",
+    "location": "New York, USA",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-20",
+    "description": "QA Engineer at Iota Innovations — responsible for tasks related to Testing, Selenium, JavaScript.",
+    "required_skills": [
+      "Testing",
+      "Selenium",
+      "JavaScript"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/48",
+    "source": "seed"
+  },
+  {
+    "id": "job-49",
+    "title": "Product Manager",
+    "company": "Kappa Enterprises",
+    "location": "London, UK",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-19",
+    "description": "Product Manager at Kappa Enterprises — responsible for tasks related to Product Management, Roadmapping, Stakeholder Management.",
+    "required_skills": [
+      "Product Management",
+      "Roadmapping",
+      "Stakeholder Management"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/49",
+    "source": "seed"
+  },
+  {
+    "id": "job-50",
+    "title": "UX Designer",
+    "company": "Lambda LLC",
+    "location": "Berlin, Germany",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-18",
+    "description": "UX Designer at Lambda LLC — responsible for tasks related to Figma, UX Research, Prototyping.",
+    "required_skills": [
+      "Figma",
+      "UX Research",
+      "Prototyping"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/50",
+    "source": "seed"
+  },
+  {
+    "id": "job-51",
+    "title": "Backend Developer",
+    "company": "Acme Corp",
+    "location": "Remote",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-17",
+    "description": "Backend Developer at Acme Corp — responsible for tasks related to Python, Django, REST, SQL, Docker.",
+    "required_skills": [
+      "Python",
+      "Django",
+      "REST",
+      "SQL",
+      "Docker"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/51",
+    "source": "seed"
+  },
+  {
+    "id": "job-52",
+    "title": "Frontend Developer",
+    "company": "BetaSoft",
+    "location": "Bengaluru, India",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-16",
+    "description": "Frontend Developer at BetaSoft — responsible for tasks related to JavaScript, React, TypeScript, CSS, HTML.",
+    "required_skills": [
+      "JavaScript",
+      "React",
+      "TypeScript",
+      "CSS",
+      "HTML"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/52",
+    "source": "seed"
+  },
+  {
+    "id": "job-53",
+    "title": "Data Analyst",
+    "company": "Gamma Systems",
+    "location": "New York, USA",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-15",
+    "description": "Data Analyst at Gamma Systems — responsible for tasks related to SQL, Python, Excel, Tableau.",
+    "required_skills": [
+      "SQL",
+      "Python",
+      "Excel",
+      "Tableau"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/53",
+    "source": "seed"
+  },
+  {
+    "id": "job-54",
+    "title": "Data Scientist",
+    "company": "DeltaWorks",
+    "location": "London, UK",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-14",
+    "description": "Data Scientist at DeltaWorks — responsible for tasks related to Python, Pandas, Scikit-learn, SQL, Statistics.",
+    "required_skills": [
+      "Python",
+      "Pandas",
+      "Scikit-learn",
+      "SQL",
+      "Statistics"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/54",
+    "source": "seed"
+  },
+  {
+    "id": "job-55",
+    "title": "Machine Learning Engineer",
+    "company": "Epsilon Labs",
+    "location": "Berlin, Germany",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-13",
+    "description": "Machine Learning Engineer at Epsilon Labs — responsible for tasks related to Python, TensorFlow, PyTorch, Docker, Kubernetes.",
+    "required_skills": [
+      "Python",
+      "TensorFlow",
+      "PyTorch",
+      "Docker",
+      "Kubernetes"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/55",
+    "source": "seed"
+  },
+  {
+    "id": "job-56",
+    "title": "DevOps Engineer",
+    "company": "Zeta Solutions",
+    "location": "Remote",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-12",
+    "description": "DevOps Engineer at Zeta Solutions — responsible for tasks related to Docker, Kubernetes, CI/CD, Terraform, AWS.",
+    "required_skills": [
+      "Docker",
+      "Kubernetes",
+      "CI/CD",
+      "Terraform",
+      "AWS"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/56",
+    "source": "seed"
+  },
+  {
+    "id": "job-57",
+    "title": "Cloud Engineer",
+    "company": "Theta Tech",
+    "location": "Bengaluru, India",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-11",
+    "description": "Cloud Engineer at Theta Tech — responsible for tasks related to AWS, Docker, Kubernetes, Terraform.",
+    "required_skills": [
+      "AWS",
+      "Docker",
+      "Kubernetes",
+      "Terraform"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/57",
+    "source": "seed"
+  },
+  {
+    "id": "job-58",
+    "title": "QA Engineer",
+    "company": "Iota Innovations",
+    "location": "New York, USA",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-10",
+    "description": "QA Engineer at Iota Innovations — responsible for tasks related to Testing, Selenium, JavaScript.",
+    "required_skills": [
+      "Testing",
+      "Selenium",
+      "JavaScript"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/58",
+    "source": "seed"
+  },
+  {
+    "id": "job-59",
+    "title": "Product Manager",
+    "company": "Kappa Enterprises",
+    "location": "London, UK",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-09",
+    "description": "Product Manager at Kappa Enterprises — responsible for tasks related to Product Management, Roadmapping, Stakeholder Management.",
+    "required_skills": [
+      "Product Management",
+      "Roadmapping",
+      "Stakeholder Management"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/59",
+    "source": "seed"
+  },
+  {
+    "id": "job-60",
+    "title": "UX Designer",
+    "company": "Lambda LLC",
+    "location": "Berlin, Germany",
+    "employment_type": "Internship",
+    "posted_at": "2026-08-07",
+    "description": "UX Designer at Lambda LLC — responsible for tasks related to Figma, UX Research, Prototyping.",
+    "required_skills": [
+      "Figma",
+      "UX Research",
+      "Prototyping"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/60",
+    "source": "seed"
+  },
+  {
+    "id": "job-61",
+    "title": "Backend Developer",
+    "company": "Acme Corp",
+    "location": "Remote",
+    "employment_type": "Full-time",
+    "posted_at": "2026-08-06",
+    "description": "Backend Developer at Acme Corp — responsible for tasks related to Python, Django, REST, SQL, Docker.",
+    "required_skills": [
+      "Python",
+      "Django",
+      "REST",
+      "SQL",
+      "Docker"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/61",
+    "source": "seed"
+  },
+  {
+    "id": "job-62",
+    "title": "Frontend Developer",
+    "company": "BetaSoft",
+    "location": "Bengaluru, India",
+    "employment_type": "Contract",
+    "posted_at": "2026-08-05",
+    "description": "Frontend Developer at BetaSoft — responsible for tasks related to JavaScript, React, TypeScript, CSS, HTML.",
+    "required_skills": [
+      "JavaScript",
+      "React",
+      "TypeScript",
+      "CSS",
+      "HTML"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/62",
+    "source": "seed"
+  },
+  {
+    "id": "job-63",
+    "title": "Data Analyst",
+    "company": "Gamma Systems",
+    "location": "New York, USA",
+    "employment_type": "Part-time",
+    "posted_at": "2026-08-04",
+    "description": "Data Analyst at Gamma Systems — responsible for tasks related to SQL, Python, Excel, Tableau.",
+    "required_skills": [
+      "SQL",
+      "Python",
+      "Excel",
+      "Tableau"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/63",
+    "source": "seed"
+  },
+  {
+    "id": "job-64",
+    "title": "Data Scientist",
+    "company": "DeltaWorks",
+    "location": "London, UK",
+    "employment_type": "Internship",
+    "posted_at": "2026-08-03",
+    "description": "Data Scientist at DeltaWorks — responsible for tasks related to Python, Pandas, Scikit-learn, SQL, Statistics.",
+    "required_skills": [
+      "Python",
+      "Pandas",
+      "Scikit-learn",
+      "SQL",
+      "Statistics"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/64",
+    "source": "seed"
+  },
+  {
+    "id": "job-65",
+    "title": "Machine Learning Engineer",
+    "company": "Epsilon Labs",
+    "location": "Berlin, Germany",
+    "employment_type": "Full-time",
+    "posted_at": "2026-08-02",
+    "description": "Machine Learning Engineer at Epsilon Labs — responsible for tasks related to Python, TensorFlow, PyTorch, Docker, Kubernetes.",
+    "required_skills": [
+      "Python",
+      "TensorFlow",
+      "PyTorch",
+      "Docker",
+      "Kubernetes"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/65",
+    "source": "seed"
+  },
+  {
+    "id": "job-66",
+    "title": "DevOps Engineer",
+    "company": "Zeta Solutions",
+    "location": "Remote",
+    "employment_type": "Contract",
+    "posted_at": "2026-08-01",
+    "description": "DevOps Engineer at Zeta Solutions — responsible for tasks related to Docker, Kubernetes, CI/CD, Terraform, AWS.",
+    "required_skills": [
+      "Docker",
+      "Kubernetes",
+      "CI/CD",
+      "Terraform",
+      "AWS"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/66",
+    "source": "seed"
+  },
+  {
+    "id": "job-67",
+    "title": "Cloud Engineer",
+    "company": "Theta Tech",
+    "location": "Bengaluru, India",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-31",
+    "description": "Cloud Engineer at Theta Tech — responsible for tasks related to AWS, Docker, Kubernetes, Terraform.",
+    "required_skills": [
+      "AWS",
+      "Docker",
+      "Kubernetes",
+      "Terraform"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/67",
+    "source": "seed"
+  },
+  {
+    "id": "job-68",
+    "title": "QA Engineer",
+    "company": "Iota Innovations",
+    "location": "New York, USA",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-30",
+    "description": "QA Engineer at Iota Innovations — responsible for tasks related to Testing, Selenium, JavaScript.",
+    "required_skills": [
+      "Testing",
+      "Selenium",
+      "JavaScript"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/68",
+    "source": "seed"
+  },
+  {
+    "id": "job-69",
+    "title": "Product Manager",
+    "company": "Kappa Enterprises",
+    "location": "London, UK",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-29",
+    "description": "Product Manager at Kappa Enterprises — responsible for tasks related to Product Management, Roadmapping, Stakeholder Management.",
+    "required_skills": [
+      "Product Management",
+      "Roadmapping",
+      "Stakeholder Management"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/69",
+    "source": "seed"
+  },
+  {
+    "id": "job-70",
+    "title": "UX Designer",
+    "company": "Lambda LLC",
+    "location": "Berlin, Germany",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-28",
+    "description": "UX Designer at Lambda LLC — responsible for tasks related to Figma, UX Research, Prototyping.",
+    "required_skills": [
+      "Figma",
+      "UX Research",
+      "Prototyping"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/70",
+    "source": "seed"
+  },
+  {
+    "id": "job-71",
+    "title": "Backend Developer",
+    "company": "Acme Corp",
+    "location": "Remote",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-27",
+    "description": "Backend Developer at Acme Corp — responsible for tasks related to Python, Django, REST, SQL, Docker.",
+    "required_skills": [
+      "Python",
+      "Django",
+      "REST",
+      "SQL",
+      "Docker"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/71",
+    "source": "seed"
+  },
+  {
+    "id": "job-72",
+    "title": "Frontend Developer",
+    "company": "BetaSoft",
+    "location": "Bengaluru, India",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-26",
+    "description": "Frontend Developer at BetaSoft — responsible for tasks related to JavaScript, React, TypeScript, CSS, HTML.",
+    "required_skills": [
+      "JavaScript",
+      "React",
+      "TypeScript",
+      "CSS",
+      "HTML"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/72",
+    "source": "seed"
+  },
+  {
+    "id": "job-73",
+    "title": "Data Analyst",
+    "company": "Gamma Systems",
+    "location": "New York, USA",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-25",
+    "description": "Data Analyst at Gamma Systems — responsible for tasks related to SQL, Python, Excel, Tableau.",
+    "required_skills": [
+      "SQL",
+      "Python",
+      "Excel",
+      "Tableau"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/73",
+    "source": "seed"
+  },
+  {
+    "id": "job-74",
+    "title": "Data Scientist",
+    "company": "DeltaWorks",
+    "location": "London, UK",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-24",
+    "description": "Data Scientist at DeltaWorks — responsible for tasks related to Python, Pandas, Scikit-learn, SQL, Statistics.",
+    "required_skills": [
+      "Python",
+      "Pandas",
+      "Scikit-learn",
+      "SQL",
+      "Statistics"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/74",
+    "source": "seed"
+  },
+  {
+    "id": "job-75",
+    "title": "Machine Learning Engineer",
+    "company": "Epsilon Labs",
+    "location": "Berlin, Germany",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-23",
+    "description": "Machine Learning Engineer at Epsilon Labs — responsible for tasks related to Python, TensorFlow, PyTorch, Docker, Kubernetes.",
+    "required_skills": [
+      "Python",
+      "TensorFlow",
+      "PyTorch",
+      "Docker",
+      "Kubernetes"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/75",
+    "source": "seed"
+  },
+  {
+    "id": "job-76",
+    "title": "DevOps Engineer",
+    "company": "Zeta Solutions",
+    "location": "Remote",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-22",
+    "description": "DevOps Engineer at Zeta Solutions — responsible for tasks related to Docker, Kubernetes, CI/CD, Terraform, AWS.",
+    "required_skills": [
+      "Docker",
+      "Kubernetes",
+      "CI/CD",
+      "Terraform",
+      "AWS"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/76",
+    "source": "seed"
+  },
+  {
+    "id": "job-77",
+    "title": "Cloud Engineer",
+    "company": "Theta Tech",
+    "location": "Bengaluru, India",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-21",
+    "description": "Cloud Engineer at Theta Tech — responsible for tasks related to AWS, Docker, Kubernetes, Terraform.",
+    "required_skills": [
+      "AWS",
+      "Docker",
+      "Kubernetes",
+      "Terraform"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/77",
+    "source": "seed"
+  },
+  {
+    "id": "job-78",
+    "title": "QA Engineer",
+    "company": "Iota Innovations",
+    "location": "New York, USA",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-20",
+    "description": "QA Engineer at Iota Innovations — responsible for tasks related to Testing, Selenium, JavaScript.",
+    "required_skills": [
+      "Testing",
+      "Selenium",
+      "JavaScript"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/78",
+    "source": "seed"
+  },
+  {
+    "id": "job-79",
+    "title": "Product Manager",
+    "company": "Kappa Enterprises",
+    "location": "London, UK",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-19",
+    "description": "Product Manager at Kappa Enterprises — responsible for tasks related to Product Management, Roadmapping, Stakeholder Management.",
+    "required_skills": [
+      "Product Management",
+      "Roadmapping",
+      "Stakeholder Management"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/79",
+    "source": "seed"
+  },
+  {
+    "id": "job-80",
+    "title": "UX Designer",
+    "company": "Lambda LLC",
+    "location": "Berlin, Germany",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-18",
+    "description": "UX Designer at Lambda LLC — responsible for tasks related to Figma, UX Research, Prototyping.",
+    "required_skills": [
+      "Figma",
+      "UX Research",
+      "Prototyping"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/80",
+    "source": "seed"
+  },
+  {
+    "id": "job-81",
+    "title": "Backend Developer",
+    "company": "Acme Corp",
+    "location": "Remote",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-17",
+    "description": "Backend Developer at Acme Corp — responsible for tasks related to Python, Django, REST, SQL, Docker.",
+    "required_skills": [
+      "Python",
+      "Django",
+      "REST",
+      "SQL",
+      "Docker"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/81",
+    "source": "seed"
+  },
+  {
+    "id": "job-82",
+    "title": "Frontend Developer",
+    "company": "BetaSoft",
+    "location": "Bengaluru, India",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-16",
+    "description": "Frontend Developer at BetaSoft — responsible for tasks related to JavaScript, React, TypeScript, CSS, HTML.",
+    "required_skills": [
+      "JavaScript",
+      "React",
+      "TypeScript",
+      "CSS",
+      "HTML"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/82",
+    "source": "seed"
+  },
+  {
+    "id": "job-83",
+    "title": "Data Analyst",
+    "company": "Gamma Systems",
+    "location": "New York, USA",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-15",
+    "description": "Data Analyst at Gamma Systems — responsible for tasks related to SQL, Python, Excel, Tableau.",
+    "required_skills": [
+      "SQL",
+      "Python",
+      "Excel",
+      "Tableau"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/83",
+    "source": "seed"
+  },
+  {
+    "id": "job-84",
+    "title": "Data Scientist",
+    "company": "DeltaWorks",
+    "location": "London, UK",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-14",
+    "description": "Data Scientist at DeltaWorks — responsible for tasks related to Python, Pandas, Scikit-learn, SQL, Statistics.",
+    "required_skills": [
+      "Python",
+      "Pandas",
+      "Scikit-learn",
+      "SQL",
+      "Statistics"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/84",
+    "source": "seed"
+  },
+  {
+    "id": "job-85",
+    "title": "Machine Learning Engineer",
+    "company": "Epsilon Labs",
+    "location": "Berlin, Germany",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-13",
+    "description": "Machine Learning Engineer at Epsilon Labs — responsible for tasks related to Python, TensorFlow, PyTorch, Docker, Kubernetes.",
+    "required_skills": [
+      "Python",
+      "TensorFlow",
+      "PyTorch",
+      "Docker",
+      "Kubernetes"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/85",
+    "source": "seed"
+  },
+  {
+    "id": "job-86",
+    "title": "DevOps Engineer",
+    "company": "Zeta Solutions",
+    "location": "Remote",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-12",
+    "description": "DevOps Engineer at Zeta Solutions — responsible for tasks related to Docker, Kubernetes, CI/CD, Terraform, AWS.",
+    "required_skills": [
+      "Docker",
+      "Kubernetes",
+      "CI/CD",
+      "Terraform",
+      "AWS"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/86",
+    "source": "seed"
+  },
+  {
+    "id": "job-87",
+    "title": "Cloud Engineer",
+    "company": "Theta Tech",
+    "location": "Bengaluru, India",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-11",
+    "description": "Cloud Engineer at Theta Tech — responsible for tasks related to AWS, Docker, Kubernetes, Terraform.",
+    "required_skills": [
+      "AWS",
+      "Docker",
+      "Kubernetes",
+      "Terraform"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/87",
+    "source": "seed"
+  },
+  {
+    "id": "job-88",
+    "title": "QA Engineer",
+    "company": "Iota Innovations",
+    "location": "New York, USA",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-10",
+    "description": "QA Engineer at Iota Innovations — responsible for tasks related to Testing, Selenium, JavaScript.",
+    "required_skills": [
+      "Testing",
+      "Selenium",
+      "JavaScript"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/88",
+    "source": "seed"
+  },
+  {
+    "id": "job-89",
+    "title": "Product Manager",
+    "company": "Kappa Enterprises",
+    "location": "London, UK",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-09",
+    "description": "Product Manager at Kappa Enterprises — responsible for tasks related to Product Management, Roadmapping, Stakeholder Management.",
+    "required_skills": [
+      "Product Management",
+      "Roadmapping",
+      "Stakeholder Management"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/89",
+    "source": "seed"
+  },
+  {
+    "id": "job-90",
+    "title": "UX Designer",
+    "company": "Lambda LLC",
+    "location": "Berlin, Germany",
+    "employment_type": "Contract",
+    "posted_at": "2026-08-07",
+    "description": "UX Designer at Lambda LLC — responsible for tasks related to Figma, UX Research, Prototyping.",
+    "required_skills": [
+      "Figma",
+      "UX Research",
+      "Prototyping"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/90",
+    "source": "seed"
+  },
+  {
+    "id": "job-91",
+    "title": "Backend Developer",
+    "company": "Acme Corp",
+    "location": "Remote",
+    "employment_type": "Part-time",
+    "posted_at": "2026-08-06",
+    "description": "Backend Developer at Acme Corp — responsible for tasks related to Python, Django, REST, SQL, Docker.",
+    "required_skills": [
+      "Python",
+      "Django",
+      "REST",
+      "SQL",
+      "Docker"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/91",
+    "source": "seed"
+  },
+  {
+    "id": "job-92",
+    "title": "Frontend Developer",
+    "company": "BetaSoft",
+    "location": "Bengaluru, India",
+    "employment_type": "Internship",
+    "posted_at": "2026-08-05",
+    "description": "Frontend Developer at BetaSoft — responsible for tasks related to JavaScript, React, TypeScript, CSS, HTML.",
+    "required_skills": [
+      "JavaScript",
+      "React",
+      "TypeScript",
+      "CSS",
+      "HTML"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/92",
+    "source": "seed"
+  },
+  {
+    "id": "job-93",
+    "title": "Data Analyst",
+    "company": "Gamma Systems",
+    "location": "New York, USA",
+    "employment_type": "Full-time",
+    "posted_at": "2026-08-04",
+    "description": "Data Analyst at Gamma Systems — responsible for tasks related to SQL, Python, Excel, Tableau.",
+    "required_skills": [
+      "SQL",
+      "Python",
+      "Excel",
+      "Tableau"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/93",
+    "source": "seed"
+  },
+  {
+    "id": "job-94",
+    "title": "Data Scientist",
+    "company": "DeltaWorks",
+    "location": "London, UK",
+    "employment_type": "Contract",
+    "posted_at": "2026-08-03",
+    "description": "Data Scientist at DeltaWorks — responsible for tasks related to Python, Pandas, Scikit-learn, SQL, Statistics.",
+    "required_skills": [
+      "Python",
+      "Pandas",
+      "Scikit-learn",
+      "SQL",
+      "Statistics"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/94",
+    "source": "seed"
+  },
+  {
+    "id": "job-95",
+    "title": "Machine Learning Engineer",
+    "company": "Epsilon Labs",
+    "location": "Berlin, Germany",
+    "employment_type": "Part-time",
+    "posted_at": "2026-08-02",
+    "description": "Machine Learning Engineer at Epsilon Labs — responsible for tasks related to Python, TensorFlow, PyTorch, Docker, Kubernetes.",
+    "required_skills": [
+      "Python",
+      "TensorFlow",
+      "PyTorch",
+      "Docker",
+      "Kubernetes"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/95",
+    "source": "seed"
+  },
+  {
+    "id": "job-96",
+    "title": "DevOps Engineer",
+    "company": "Zeta Solutions",
+    "location": "Remote",
+    "employment_type": "Internship",
+    "posted_at": "2026-08-01",
+    "description": "DevOps Engineer at Zeta Solutions — responsible for tasks related to Docker, Kubernetes, CI/CD, Terraform, AWS.",
+    "required_skills": [
+      "Docker",
+      "Kubernetes",
+      "CI/CD",
+      "Terraform",
+      "AWS"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/96",
+    "source": "seed"
+  },
+  {
+    "id": "job-97",
+    "title": "Cloud Engineer",
+    "company": "Theta Tech",
+    "location": "Bengaluru, India",
+    "employment_type": "Full-time",
+    "posted_at": "2026-07-31",
+    "description": "Cloud Engineer at Theta Tech — responsible for tasks related to AWS, Docker, Kubernetes, Terraform.",
+    "required_skills": [
+      "AWS",
+      "Docker",
+      "Kubernetes",
+      "Terraform"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/97",
+    "source": "seed"
+  },
+  {
+    "id": "job-98",
+    "title": "QA Engineer",
+    "company": "Iota Innovations",
+    "location": "New York, USA",
+    "employment_type": "Contract",
+    "posted_at": "2026-07-30",
+    "description": "QA Engineer at Iota Innovations — responsible for tasks related to Testing, Selenium, JavaScript.",
+    "required_skills": [
+      "Testing",
+      "Selenium",
+      "JavaScript"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/98",
+    "source": "seed"
+  },
+  {
+    "id": "job-99",
+    "title": "Product Manager",
+    "company": "Kappa Enterprises",
+    "location": "London, UK",
+    "employment_type": "Part-time",
+    "posted_at": "2026-07-29",
+    "description": "Product Manager at Kappa Enterprises — responsible for tasks related to Product Management, Roadmapping, Stakeholder Management.",
+    "required_skills": [
+      "Product Management",
+      "Roadmapping",
+      "Stakeholder Management"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/99",
+    "source": "seed"
+  },
+  {
+    "id": "job-100",
+    "title": "UX Designer",
+    "company": "Lambda LLC",
+    "location": "Berlin, Germany",
+    "employment_type": "Internship",
+    "posted_at": "2026-07-28",
+    "description": "UX Designer at Lambda LLC — responsible for tasks related to Figma, UX Research, Prototyping.",
+    "required_skills": [
+      "Figma",
+      "UX Research",
+      "Prototyping"
+    ],
+    "nice_to_have": [
+      "Communication",
+      "Teamwork"
+    ],
+    "url": "https://jobs.example.com/100",
+    "source": "seed"
+  }
+]

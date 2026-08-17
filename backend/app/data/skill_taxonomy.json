@@ -1,0 +1,214 @@
+{
+  "categories": [
+    {
+      "name": "Programming Fundamentals",
+      "skills": [
+        "Python", "Java", "C", "C++", "C#", "Go", "Rust", "JavaScript",
+        "TypeScript", "Kotlin", "Swift", "Ruby", "PHP", "R", "MATLAB",
+        "Bash", "PowerShell", "SQL", "Solidity", "Dart", "Lua", "Scala",
+        "Groovy", "Elixir", "Haskell", "Clojure", "Objective-C", "Math"
+      ]
+    },
+    {
+      "name": "Web Development",
+      "skills": [
+        "HTML", "CSS", "Sass", "Tailwind CSS", "Bootstrap", "React",
+        "Angular", "Vue.js", "Svelte", "Next.js", "Node.js", "Express",
+        "NestJS", "Django", "Flask", "FastAPI", "GraphQL", "REST API",
+        "WebSocket", "Redux", "Zustand", "Remix", "Nuxt.js", "Astro",
+        "Webpack", "Vite", "Storybook", "jQuery", "Framer Motion", "Firebase",
+        "WordPress"
+      ]
+    },
+    {
+      "name": "Data & AI",
+      "skills": [
+        "Pandas", "NumPy", "Scikit-learn", "TensorFlow", "PyTorch", "Keras",
+        "Data Visualization", "Matplotlib", "Seaborn", "Plotly", "Tableau",
+        "Power BI", "D3.js", "Apache Spark", "Hadoop", "Airflow", "dbt",
+        "BigQuery", "Natural Language Processing", "Computer Vision",
+        "Deep Learning", "Reinforcement Learning",         "LLM", "Prompt Engineering",
+        "Vector Databases", "RAG", "MLflow", "Kubeflow", "Statistics",
+        "Probability", "Linear Algebra", "Regression", "Time Series Analysis",
+        "Recommendation Systems", "Data Mining", "Feature Engineering",
+        "Model Evaluation", "Optimization", "Machine Learning", "Data Science",
+        "MongoDB", "PostgreSQL", "MySQL", "OpenCV", "LangChain"
+      ]
+    },
+    {
+      "name": "Cloud & DevOps",
+      "skills": [
+        "AWS", "Azure", "GCP", "Google Cloud Platform", "Docker", "Kubernetes", "Terraform", "Ansible",
+        "CI/CD", "Jenkins", "GitHub Actions", "GitLab CI", "Prometheus",
+        "Grafana", "ELK Stack", "Datadog", "Serverless", "AWS Lambda",
+        "CloudFormation", "Pulumi", "Helm", "ArgoCD", "OpenTelemetry",
+        "Linux", "Nginx", "Redis", "RabbitMQ", "Kafka", "Git", "Microservices"
+      ]
+    },
+    {
+      "name": "Cybersecurity",
+      "skills": [
+        "Network Security", "OWASP", "Penetration Testing", "Cryptography",
+        "Ethical Hacking", "Security Auditing", "Threat Modeling", "Zero Trust",
+        "IAM", "SIEM", "Incident Response", "DevSecOps", "Malware Analysis",
+        "Blockchain Security", "Bug Bounty", "Secure Coding", "NIST Framework",
+        "ISO 27001", "Firewalls", "Cloud Security"
+      ]
+    },
+    {
+      "name": "Mobile & Emerging Tech",
+      "skills": [
+        "React Native", "Flutter", "SwiftUI", "Kotlin Multiplatform",
+        "Android Development", "iOS Development", "AR/VR", "Unity",
+        "Unreal Engine", "Blockchain", "Web3", "Smart Contracts", "IoT",
+        "Embedded Systems", "ROS", "Edge Computing", "Computer Networking",
+        "Quantum Computing", "5G"
+      ]
+    },
+    {
+      "name": "Product & Design",
+      "skills": [
+        "UX Research", "Figma", "Prototyping", "Product Management",
+        "Product Analytics", "A/B Testing", "User Interviews", "Wireframing",
+        "Design Systems", "Accessibility", "UI Design", "Motion Design",
+        "Information Architecture", "Usability Testing", "Jobs-to-be-Done",
+        "OKRs", "User Personas", "Design Thinking"
+      ]
+    },
+    {
+      "name": "Business & Analytics",
+      "skills": [
+        "Excel", "Looker", "Business Intelligence", "Financial Modeling",
+        "Market Research", "Competitive Analysis", "Data Storytelling",
+        "KPI Design", "Salesforce", "HubSpot", "CRM", "Supply Chain",
+        "Operations Management", "Six Sigma", "Agile", "Scrum", "Kanban",
+        "Jira", "Confluence", "Stakeholder Management", "Communication",
+        "Leadership", "Negotiation", "Data Governance", "Presentations"
+      ]
+    },
+    {
+      "name": "Marketing & Growth",
+      "skills": [
+        "SEO", "SEM", "Google Ads", "Facebook Ads", "Content Marketing",
+        "Email Marketing", "Growth Hacking", "Conversion Rate Optimization",
+        "Social Media Marketing", "Copywriting", "Branding", "PR",
+        "Influencer Marketing", "Marketing Analytics", "GA4", "Funnel Analysis",
+        "Retention Marketing", "Community Management", "Affiliate Marketing"
+      ]
+    },
+    {
+      "name": "Finance & Accounting",
+      "skills": [
+        "Financial Analysis", "Valuation", "Accounting", "Bookkeeping",
+        "QuickBooks", "Xero", "Taxation", "Auditing", "Risk Management",
+        "Portfolio Management", "Investment Banking", "Equity Research",
+        "FP&A", "Budgeting", "Forecasting", "Compliance", "Payments", "Fintech"
+      ]
+    },
+    {
+      "name": "Healthcare & Life Sciences",
+      "skills": [
+        "Clinical Research", "Bioinformatics", "Biostatistics", "Genomics",
+        "Medical Imaging", "Health Informatics", "Epidemiology", "Pharmacology",
+        "Nursing", "Public Health", "Telemedicine", "HIPAA Compliance",
+        "Electronic Health Records", "Radiology"
+      ]
+    }
+  ],
+  "aliases": {
+    "js": "JavaScript",
+    "ts": "TypeScript",
+    "py": "Python",
+    "c++": "C++",
+    "cpp": "C++",
+    "c#": "C#",
+    "node": "Node.js",
+    "nodejs": "Node.js",
+    "reactjs": "React",
+    "react.js": "React",
+    "react native": "React Native",
+    "angularjs": "Angular",
+    "vue": "Vue.js",
+    "nuxt": "Nuxt.js",
+    "nextjs": "Next.js",
+    "expressjs": "Express",
+    "express.js": "Express",
+    "flask": "Flask",
+    "django": "Django",
+    "fastapi": "FastAPI",
+    "graph ql": "GraphQL",
+    "restful api": "REST API",
+    "rest apis": "REST API",
+    "restful": "REST API",
+    "apis": "REST API",
+    "tailwind": "Tailwind CSS",
+    "tailwindcss": "Tailwind CSS",
+    "scikit learn": "Scikit-learn",
+    "sklearn": "Scikit-learn",
+    "tf": "TensorFlow",
+    "tensor flow": "TensorFlow",
+    "pytorch": "PyTorch",
+    "ml": "Machine Learning",
+    "nlp": "Natural Language Processing",
+    "cv": "Computer Vision",
+    "data vis": "Data Visualization",
+    "data visualisation": "Data Visualization",
+    "powerpoint": "Presentations",
+    "sql server": "SQL",
+    "postgres": "SQL",
+    "postgresql": "SQL",
+    "mysql": "SQL",
+    "mongo": "MongoDB",
+    "mongodb": "MongoDB",
+    "aws cloud": "AWS",
+    "amazon web services": "AWS",
+    "gcp": "Google Cloud Platform",
+    "azure cloud": "Azure",
+    "k8s": "Kubernetes",
+    "kubernetes": "Kubernetes",
+    "github": "Git",
+    "gitlab": "Git",
+    "kafka": "Kafka",
+    "k8": "Kubernetes",
+    "docker": "Docker",
+    "cloud computing": "AWS",
+    "cicd": "CI/CD",
+    "ci/cd": "CI/CD",
+    "figma": "Figma",
+    "ui ux": "UI Design",
+    "ux": "UX Research",
+    "product ownership": "Product Management",
+    "pm": "Product Management",
+    "data science": "Data Science",
+    "mlops": "MLflow",
+    "excel": "Excel",
+    "google sheets": "Excel",
+    "big data": "Apache Spark",
+    "deep learning": "Deep Learning",
+    "generative ai": "LLM",
+    "genai": "LLM",
+    "chatgpt": "Prompt Engineering",
+    "blockchain": "Blockchain",
+    "crypto": "Blockchain",
+    "cyber security": "Network Security",
+    "infosec": "Network Security",
+    "security": "Network Security",
+    "pen testing": "Penetration Testing",
+    "pentesting": "Penetration Testing",
+    "agile": "Agile",
+    "scrum": "Scrum",
+    "jira": "Jira",
+    "content writing": "Copywriting",
+    "seo": "SEO",
+    "marketing analytics": "Marketing Analytics",
+    "financial modelling": "Financial Modeling",
+    "modeling": "Financial Modeling",
+    "quick books": "QuickBooks",
+    "tableau": "Tableau",
+    "looker": "Looker",
+    "spark": "Apache Spark",
+    "pyspark": "Apache Spark",
+    "hadoop": "Hadoop",
+    "sql": "SQL"
+  }
+}
