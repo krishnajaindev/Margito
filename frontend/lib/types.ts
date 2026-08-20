@@ -31,6 +31,7 @@ export interface ProfileInput {
   certifications?: string[]
   languages?: string[]
   links?: Record<string, string>
+  location?: string | null
 }
 
 export interface ProfileOutput extends ProfileInput {
@@ -119,6 +120,8 @@ export interface JobMatch {
   employer_website?: string
   description?: string
   salary?: string
+  min_salary?: number
+  max_salary?: number
   is_remote?: boolean
   benefits?: string[]
 }

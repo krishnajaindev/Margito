@@ -5,13 +5,20 @@ from typing import List, Dict, Optional
 import httpx
 
 from ..config import settings
-from ..services.embedding_service import get_embedding
 
 logger = logging.getLogger("margito.job_fetcher")
 
 JSEARCH_BASE = "https://jsearch.p.rapidapi.com"
 _CACHE: Dict[str, List[Dict]] = {}
 _CACHE_TTL = 3600
+
+SENIORITY_QUERIES = {
+    "intern": "intern",
+    "entry_level": "entry level junior",
+    "mid_level": "mid level",
+    "senior": "senior lead",
+    "executive": "director VP executive",
+}
 
 
 def _cache_key(query: str, location: str, page: int) -> str:
@@ -88,22 +95,14 @@ def _parse_job(raw: Dict) -> Dict:
         "employer_website": raw.get("employer_website") or "",
         "is_remote": bool(raw.get("job_is_remote")),
         "salary": salary_str,
+        "min_salary": min_sal,
+        "max_salary": max_sal,
         "benefits": raw.get("job_benefits_strings") or raw.get("job_benefits") or [],
     }
 
 
-async def search_jobs(
-    query: str,
-    location: str = "",
-    page: int = 1,
-    num_pages: int = 1,
-) -> List[Dict]:
-    cache_key = _cache_key(query, location, page)
-    if cache_key in _CACHE:
-        return _CACHE[cache_key]
-
+async def _jsearch_request(query: str, location: str = "", page: int = 1, num_pages: int = 1) -> List[Dict]:
     if not settings.JSEARCH_API_KEY:
-        logger.warning("JSEARCH_API_KEY not configured")
         return []
 
     params = {
@@ -113,6 +112,7 @@ async def search_jobs(
     }
     if location:
         params["location"] = location
+        params["num_pages"] = "1"
     else:
         params["country"] = "us"
 
@@ -129,16 +129,29 @@ async def search_jobs(
                 headers=headers,
             )
             if resp.status_code != 200:
-                logger.warning("JSearch returned %s: %s", resp.status_code, resp.text[:200])
+                logger.warning("JSearch returned %s for query=%s", resp.status_code, query)
                 return []
             data = resp.json()
-            raw_jobs = data.get("data") or []
-            jobs = [_parse_job(j) for j in raw_jobs]
-            _CACHE[cache_key] = jobs
-            return jobs
+            return [_parse_job(j) for j in (data.get("data") or [])]
     except Exception as exc:
-        logger.warning("JSearch API failed: %s", exc)
+        logger.warning("JSearch API failed for query=%s: %s", query, exc)
         return []
+
+
+async def search_jobs(
+    query: str,
+    location: str = "",
+    page: int = 1,
+    num_pages: int = 1,
+) -> List[Dict]:
+    cache_key = _cache_key(query, location, page)
+    if cache_key in _CACHE:
+        return _CACHE[cache_key]
+
+    jobs = await _jsearch_request(query, location=location, page=page, num_pages=num_pages)
+    if jobs:
+        _CACHE[cache_key] = jobs
+    return jobs
 
 
 def _skill_overlap(profile_skills: List[str], job_skills: List[str]) -> float:
@@ -171,6 +184,136 @@ def _text_skill_extract(text: str, max_skills: int = 20) -> List[str]:
             if len(found) >= max_skills:
                 break
     return found
+
+
+def _build_smart_queries(profile: Dict) -> List[Dict]:
+    skills = profile.get("skills") or []
+    interests = profile.get("interests") or []
+    location = profile.get("location") or ""
+    work_mode = profile.get("work_mode") or []
+    employment_type = profile.get("employment_type") or []
+    seniority = profile.get("target_seniority") or ""
+    career_stage = profile.get("career_stage") or ""
+
+    top_skills = skills[:3] if isinstance(skills[0] if skills else None, str) else [
+        s.get("name", s) if isinstance(s, dict) else str(s)
+        for s in skills[:3]
+    ]
+
+    seniority_term = SENIORITY_QUERIES.get(seniority or career_stage or "", "")
+    is_remote = any("remote" in (m or "").lower() for m in work_mode)
+
+    queries = []
+
+    if top_skills:
+        q = " ".join(top_skills[:2])
+        if seniority_term:
+            q += f" {seniority_term}"
+        queries.append({"query": q, "location": "" if is_remote else location})
+
+    if interests:
+        for interest in interests[:1]:
+            q = interest
+            if seniority_term:
+                q += f" {seniority_term}"
+            queries.append({"query": q, "location": "" if is_remote else location})
+
+    if not queries:
+        queries.append({"query": "software engineer", "location": ""})
+
+    return queries
+
+
+def _score_job(job: Dict, profile: Dict) -> float:
+    profile_skills = profile.get("skills") or []
+    if isinstance(profile_skills[0] if profile_skills else None, str):
+        skill_names = [s.lower() for s in profile_skills]
+    else:
+        skill_names = [(s.get("name", "") if isinstance(s, dict) else str(s)).lower() for s in profile_skills]
+
+    job_skills_lower = [s.lower() for s in (job.get("required_skills") or [])]
+
+    skill_score = 0.0
+    if job_skills_lower and skill_names:
+        matched = sum(1 for s in job_skills_lower if s in skill_names)
+        skill_score = matched / len(job_skills_lower) * 60
+
+    emp_type = (job.get("employment_type") or "").lower()
+    desired_types = [t.lower() for t in (profile.get("employment_type") or [])]
+    emp_score = 0.0
+    if desired_types:
+        if any(t in emp_type for t in desired_types):
+            emp_score = 15
+        elif emp_type in ["full-time", "full_time"]:
+            emp_score = 8
+    else:
+        emp_score = 10
+
+    is_remote_job = job.get("is_remote", False)
+    work_modes = [m.lower() for m in (profile.get("work_mode") or [])]
+    mode_score = 0.0
+    if work_modes:
+        if is_remote_job and any("remote" in m for m in work_modes):
+            mode_score = 15
+        elif not is_remote_job and any(("onsite" in m or "in-office" in m or "hybrid" in m) for m in work_modes):
+            mode_score = 15
+        elif "hybrid" in work_modes:
+            mode_score = 10
+    else:
+        mode_score = 10
+
+    return round(min(100.0, skill_score + emp_score + mode_score), 1)
+
+
+def _deduplicate_jobs(jobs: List[Dict]) -> List[Dict]:
+    seen = set()
+    unique = []
+    for job in jobs:
+        key = f"{(job.get('title') or '').lower()}|{(job.get('company') or '').lower()}"
+        if key not in seen:
+            seen.add(key)
+            unique.append(job)
+    return unique
+
+
+async def auto_fetch_jobs(profile: Dict, top_k: int = 30) -> List[Dict]:
+    queries = _build_smart_queries(profile)
+    all_jobs = []
+
+    for q in queries:
+        jobs = await search_jobs(
+            query=q["query"],
+            location=q.get("location", ""),
+            page=1,
+            num_pages=1,
+        )
+        all_jobs.extend(jobs)
+
+    unique = _deduplicate_jobs(all_jobs)
+
+    for job in unique:
+        job["match_score"] = _score_job(job, profile)
+        profile_skills = profile.get("skills") or []
+        if isinstance(profile_skills[0] if profile_skills else None, str):
+            skill_names = [s.lower() for s in profile_skills]
+        else:
+            skill_names = [(s.get("name", "") if isinstance(s, dict) else str(s)).lower() for s in profile_skills]
+
+        job_skills_lower = [s.lower() for s in (job.get("required_skills") or [])]
+        matched = [s for s in (job.get("required_skills") or []) if s.lower() in skill_names]
+        missing = [s for s in (job.get("required_skills") or []) if s.lower() not in skill_names]
+        job["matched_skills"] = matched
+        job["missing_skills"] = missing
+
+        if job["match_score"] >= 60:
+            job["explanation"] = f"Strong match — you cover {len(matched)}/{len(job_skills_lower)} required skills."
+        elif job["match_score"] >= 30:
+            job["explanation"] = f"Partial match — you have {len(matched)}/{len(job_skills_lower)} of the skills."
+        else:
+            job["explanation"] = "Stretch role — builds on your existing skills."
+
+    unique.sort(key=lambda j: j["match_score"], reverse=True)
+    return unique[:top_k]
 
 
 async def search_and_match(

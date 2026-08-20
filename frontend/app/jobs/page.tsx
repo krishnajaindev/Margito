@@ -1,8 +1,13 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
-import { Briefcase, Globe, RefreshCw, Search, SlidersHorizontal, Target, ExternalLink, Heart } from 'lucide-react'
+import {
+  Briefcase, Globe, RefreshCw, SlidersHorizontal, Target,
+  ArrowUpDown, DollarSign, MapPin, Building2, Wifi, Clock,
+  ChevronDown, X, Sparkles, TrendingUp, ArrowUp, ArrowDown,
+  Search
+} from 'lucide-react'
 import { apiGet, apiPost, errorMessage } from '../../lib/api-client'
 import type { JobMatch } from '../../lib/types'
 import { Button } from '../../components/ui/button'
@@ -10,132 +15,185 @@ import { Input } from '../../components/ui/input'
 import JobCard from '../../components/features/job-card'
 import LoadingState from '../../components/features/loading-state'
 import EmptyState from '../../components/features/empty-state'
+import { loadCachedJobs, saveCachedJobs } from '../../lib/job-cache'
 import { cn } from '../../lib/utils'
 
-const THRESHOLDS = [
-  { value: 0, label: 'Any match' },
-  { value: 40, label: '40%+' },
-  { value: 60, label: '60%+' },
-  { value: 75, label: '75%+' }
-]
+type SortKey = 'relevance' | 'salary_high' | 'salary_low' | 'recent'
 
-type Tab = 'search' | 'profile' | 'saved'
+interface Filters {
+  remote: boolean
+  onsite: boolean
+  hybrid: boolean
+  employmentTypes: string[]
+  minSalary: number
+  publishers: string[]
+}
+
+const EMPTY_FILTERS: Filters = {
+  remote: false,
+  onsite: false,
+  hybrid: false,
+  employmentTypes: [],
+  minSalary: 0,
+  publishers: [],
+}
+
+const EMPLOYMENT_OPTIONS = ['Full-time', 'Part-time', 'Contract', 'Internship', 'Temporary']
+const PUBLISHER_OPTIONS = ['LinkedIn', 'Indeed', 'Glassdoor', 'ZipRecruiter', 'Wellfound']
 
 export default function JobsPage() {
   const reduce = useReducedMotion()
-  const [profileText, setProfileText] = useState('')
-  const [searchQuery, setSearchQuery] = useState('')
-  const [locationFilter, setLocationFilter] = useState('')
-  const [loading, setLoading] = useState(false)
-  const [initialLoading, setInitialLoading] = useState(true)
-  const [matches, setMatches] = useState<JobMatch[]>([])
-  const [savedJobs, setSavedJobs] = useState<JobMatch[]>([])
+  const [jobs, setJobs] = useState<JobMatch[]>([])
+  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [hasSearched, setHasSearched] = useState(false)
-  const [threshold, setThreshold] = useState(0)
-  const [tab, setTab] = useState<Tab>('search')
-  const [savedUrls, setSavedUrls] = useState<Set<string>>(new Set())
+  const [fetchedAt, setFetchedAt] = useState<number | null>(null)
+  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS)
+  const [sort, setSort] = useState<SortKey>('relevance')
+  const [showFilters, setShowFilters] = useState(false)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [manualSearch, setManualSearch] = useState(false)
+  const [profile, setProfile] = useState<Record<string, unknown> | null>(null)
+  const fetchedRef = useRef(false)
+
+  const fetchJobs = useCallback(async (prof: Record<string, unknown>, override = false) => {
+    setLoading(true)
+    setError(null)
+    try {
+      if (!override) {
+        const cached = loadCachedJobs(prof)
+        if (cached && cached.length > 0) {
+          setJobs(cached)
+          setFetchedAt(Date.now())
+          setLoading(false)
+          fetchedRef.current = true
+          return
+        }
+      }
+      const res = await apiGet<{ matches: JobMatch[]; total: number }>('/jobs/auto-fetch?top_k=30')
+      const matches = res.matches || []
+      setJobs(matches)
+      setFetchedAt(Date.now())
+      saveCachedJobs(matches, prof)
+    } catch (err) {
+      setError(errorMessage(err))
+    } finally {
+      setLoading(false)
+      fetchedRef.current = true
+    }
+  }, [])
 
   useEffect(() => {
+    if (fetchedRef.current) return
     let active = true
     ;(async () => {
       try {
-        const [jobsRes, savedRes] = await Promise.allSettled([
-          apiGet<{ matches: JobMatch[] }>('/jobs/me'),
-          apiGet<{ saved: JobMatch[] }>('/jobs/saved'),
-        ])
-        if (active) {
-          if (jobsRes.status === 'fulfilled') setMatches(jobsRes.value.matches || [])
-          if (savedRes.status === 'fulfilled') {
-            setSavedJobs(savedRes.value.saved || [])
-            setSavedUrls(new Set((savedRes.value.saved || []).map((j) => j.url)))
-          }
-          setHasSearched(true)
-        }
+        const prof = await apiGet<Record<string, unknown>>('/profiles/me')
+        if (!active) return
+        setProfile(prof)
+        await fetchJobs(prof)
       } catch {
-        /* no profile yet */
-      } finally {
-        if (active) setInitialLoading(false)
+        if (active) {
+          setError('Complete your profile to get personalized job matches.')
+          setLoading(false)
+        }
       }
     })()
     return () => { active = false }
-  }, [])
+  }, [fetchJobs])
 
-  async function handleProfileMatch(e: React.FormEvent) {
-    e.preventDefault()
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await apiPost<{ matches: JobMatch[] }>('/jobs/match', {
-        profile_text: profileText,
-        top_k: 12
+  function toggleFilter(key: keyof Filters, value?: string) {
+    setFilters((prev) => {
+      if (key === 'remote') return { ...prev, remote: !prev.remote, onsite: false, hybrid: false }
+      if (key === 'onsite') return { ...prev, onsite: !prev.onsite, remote: false, hybrid: false }
+      if (key === 'hybrid') return { ...prev, hybrid: !prev.hybrid, remote: false, onsite: false }
+      if (key === 'employmentTypes' && value) {
+        const has = prev.employmentTypes.includes(value)
+        return { ...prev, employmentTypes: has ? prev.employmentTypes.filter((v) => v !== value) : [...prev.employmentTypes, value] }
+      }
+      if (key === 'publishers' && value) {
+        const has = prev.publishers.includes(value)
+        return { ...prev, publishers: has ? prev.publishers.filter((v) => v !== value) : [...prev.publishers, value] }
+      }
+      return prev
+    })
+  }
+
+  const activeFilterCount = useMemo(() => {
+    let count = 0
+    if (filters.remote || filters.onsite || filters.hybrid) count++
+    count += filters.employmentTypes.length
+    count += filters.publishers.length
+    if (filters.minSalary > 0) count++
+    return count
+  }, [filters])
+
+  const filtered = useMemo(() => {
+    let result = [...jobs]
+
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase()
+      result = result.filter(
+        (j) =>
+          j.title.toLowerCase().includes(q) ||
+          j.company.toLowerCase().includes(q) ||
+          (j.description || '').toLowerCase().includes(q)
+      )
+    }
+
+    if (filters.remote || filters.onsite || filters.hybrid) {
+      result = result.filter((j) => {
+        if (filters.remote) return j.is_remote
+        if (filters.onsite) return !j.is_remote
+        if (filters.hybrid) return !j.is_remote
+        return true
       })
-      setMatches(res.matches || [])
-      setHasSearched(true)
-    } catch (err) {
-      setError(errorMessage(err))
-    } finally {
-      setLoading(false)
     }
-  }
 
-  async function handleLiveSearch(e: React.FormEvent) {
-    e.preventDefault()
-    if (!searchQuery.trim()) return
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await apiPost<{ matches: JobMatch[]; total: number }>('/jobs/live-search', {
-        query: searchQuery.trim(),
-        location: locationFilter.trim(),
-        top_k: 20
+    if (filters.employmentTypes.length > 0) {
+      result = result.filter((j) =>
+        filters.employmentTypes.some((t) => (j.employment_type || '').toLowerCase().includes(t.toLowerCase()))
+      )
+    }
+
+    if (filters.publishers.length > 0) {
+      result = result.filter((j) =>
+        filters.publishers.some((p) => (j.source || '').toLowerCase().includes(p.toLowerCase()))
+      )
+    }
+
+    if (filters.minSalary > 0) {
+      result = result.filter((j) => (j.max_salary || j.min_salary || 0) >= filters.minSalary)
+    }
+
+    if (sort === 'salary_high') {
+      result.sort((a, b) => (b.max_salary || b.min_salary || 0) - (a.max_salary || a.min_salary || 0))
+    } else if (sort === 'salary_low') {
+      result.sort((a, b) => (a.min_salary || a.max_salary || 0) - (b.min_salary || b.max_salary || 0))
+    } else if (sort === 'recent') {
+      result.sort((a, b) => {
+        if (!a.posted_at) return 1
+        if (!b.posted_at) return -1
+        return new Date(b.posted_at).getTime() - new Date(a.posted_at).getTime()
       })
-      setMatches(res.matches || [])
-      setHasSearched(true)
-    } catch (err) {
-      setError(errorMessage(err))
-    } finally {
-      setLoading(false)
+    } else {
+      result.sort((a, b) => b.match_score - a.match_score)
     }
-  }
 
-  async function handleRefreshFromProfile() {
-    setLoading(true)
-    setError(null)
-    try {
-      const res = await apiGet<{ matches: JobMatch[] }>('/jobs/me')
-      setMatches(res.matches || [])
-      setHasSearched(true)
-    } catch (err) {
-      setError(errorMessage(err))
-    } finally {
-      setLoading(false)
-    }
-  }
+    return result
+  }, [jobs, searchQuery, filters, sort])
 
-  async function loadSavedJobs() {
+  const savedUrls = useMemo(() => {
     try {
-      const res = await apiGet<{ saved: JobMatch[] }>('/jobs/saved')
-      setSavedJobs(res.saved || [])
-      setSavedUrls(new Set((res.saved || []).map((j) => j.url)))
+      const raw = localStorage.getItem('margito_saved_urls')
+      return raw ? new Set<string>(JSON.parse(raw)) : new Set<string>()
     } catch {
-      /* ignore */
+      return new Set<string>()
     }
-  }
-
-  const filtered = useMemo(
-    () => matches.filter((m) => m.match_score >= threshold),
-    [matches, threshold]
-  )
-
-  const tabs: { key: Tab; label: string; icon: React.ReactNode; count?: number }[] = [
-    { key: 'search', label: 'Search live jobs', icon: <Search className="h-4 w-4" /> },
-    { key: 'profile', label: 'Match my profile', icon: <Target className="h-4 w-4" /> },
-    { key: 'saved', label: 'Saved', icon: <Heart className="h-4 w-4" />, count: savedJobs.length },
-  ]
+  }, [])
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16">
+      {/* Header */}
       <motion.div
         initial={reduce ? undefined : { opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
@@ -143,230 +201,242 @@ export default function JobsPage() {
         className="mx-auto max-w-2xl text-center"
       >
         <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary-400/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary-300">
-          <Globe className="h-3.5 w-3.5" /> Live job search
+          <Sparkles className="h-3.5 w-3.5" /> Personalized for you
         </span>
         <h1 className="font-display text-4xl font-bold text-ink-fg md:text-5xl">
-          Real jobs, <span className="text-gradient">real companies</span>
+          Jobs matched to <span className="text-gradient">your profile</span>
         </h1>
         <p className="mx-auto mt-4 max-w-lg text-[15px] leading-relaxed text-ink-muted">
-          Search live job listings from LinkedIn, Indeed, and Glassdoor — matched to your skills and experience.
+          Automatically matched to your skills, location, and preferences. Filter and sort to find the right fit.
         </p>
       </motion.div>
 
-      {/* Tab bar */}
-      <div className="mx-auto mt-8 flex max-w-lg justify-center gap-1 rounded-2xl border border-white/10 bg-white/4 p-1">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            onClick={() => {
-              setTab(t.key)
-              if (t.key === 'saved') loadSavedJobs()
-            }}
-            className={cn(
-              'flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all flex-1 justify-center',
-              tab === t.key
-                ? 'bg-primary-500/20 text-primary-200 shadow-sm'
-                : 'text-ink-muted hover:text-ink-fg'
-            )}
-          >
-            {t.icon}
-            {t.label}
-            {t.count !== undefined && t.count > 0 && (
-              <span className="ml-1 inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary-400/25 px-1.5 text-[10px] font-bold text-primary-200">
-                {t.count}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
-
-      {/* Search live jobs */}
-      {tab === 'search' && (
-        <motion.form
-          onSubmit={handleLiveSearch}
-          initial={reduce ? undefined : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.05 }}
-          className="glass-deep relative mx-auto mt-8 max-w-3xl overflow-hidden rounded-3xl p-6 shadow-lift sm:p-7"
-        >
-          <div aria-hidden className="absolute -right-16 -top-16 h-44 w-44 rounded-full bg-cyan-glow/10 blur-[70px]" />
-          <div className="relative space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <Input
-                label="Job title or skills"
-                id="search-query"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="e.g. Python developer, React frontend, ML engineer…"
-              />
-              <Input
-                label="Location (optional)"
-                id="search-location"
-                value={locationFilter}
-                onChange={(e) => setLocationFilter(e.target.value)}
-                placeholder="e.g. Remote, New York, Berlin…"
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <SlidersHorizontal className="h-4 w-4 text-ink-faint" />
-              <div className="flex flex-wrap gap-1.5">
-                {THRESHOLDS.map((t) => (
-                  <button
-                    key={t.value}
-                    type="button"
-                    onClick={() => setThreshold(t.value)}
-                    className={cn(
-                      'rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200',
-                      threshold === t.value
-                        ? 'bg-primary-500/20 text-primary-200 ring-1 ring-inset ring-primary-400/40'
-                        : 'text-ink-muted hover:text-ink-fg'
-                    )}
-                  >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <Button type="submit" loading={loading} className="w-full sm:w-auto">
-              {!loading && <Search className="h-4 w-4" />}
-              {loading ? 'Searching live jobs…' : 'Search real jobs'}
-            </Button>
-          </div>
-        </motion.form>
-      )}
-
-      {/* Match my profile */}
-      {tab === 'profile' && (
-        <motion.form
-          onSubmit={handleProfileMatch}
-          initial={reduce ? undefined : { opacity: 0, y: 18 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.05 }}
-          className="glass-deep relative mx-auto mt-8 max-w-3xl overflow-hidden rounded-3xl p-6 shadow-lift sm:p-7"
-        >
-          <div aria-hidden className="absolute -right-16 -top-16 h-44 w-44 rounded-full bg-cyan-glow/10 blur-[70px]" />
-          <div className="relative">
-            <Input
-              label="Your profile summary"
-              id="profile"
-              value={profileText}
-              onChange={(e) => setProfileText(e.target.value)}
-              placeholder="e.g. Python developer with Django, REST APIs, SQL and Docker experience…"
+      {/* Toolbar */}
+      <div className="mx-auto mt-8 max-w-5xl">
+        {/* Search + controls row */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="relative flex-1">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Filter results by keyword…"
+              className="h-11 w-full rounded-xl border border-white/10 bg-white/4 pl-10 pr-4 text-sm text-ink-fg placeholder:text-ink-faint/70 outline-none transition-all focus:border-primary-400/60 focus:ring-4 focus:ring-primary-400/10"
             />
-            <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-center gap-2">
-                <SlidersHorizontal className="h-4 w-4 text-ink-faint" />
+          </div>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setShowFilters((v) => !v)}
+              className={cn(
+                'inline-flex h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-all',
+                showFilters || activeFilterCount > 0
+                  ? 'border-primary-400/40 bg-primary-500/15 text-primary-200'
+                  : 'border-white/10 bg-white/4 text-ink-muted hover:text-ink-fg'
+              )}
+            >
+              <SlidersHorizontal className="h-4 w-4" />
+              Filters
+              {activeFilterCount > 0 && (
+                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary-400/30 px-1.5 text-[10px] font-bold text-primary-100">
+                  {activeFilterCount}
+                </span>
+              )}
+            </button>
+            <div className="relative">
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as SortKey)}
+                className="h-11 appearance-none rounded-xl border border-white/10 bg-white/4 pl-4 pr-9 text-sm font-semibold text-ink-muted outline-none transition-all focus:border-primary-400/60"
+              >
+                <option value="relevance">Best match</option>
+                <option value="salary_high">Salary: high to low</option>
+                <option value="salary_low">Salary: low to high</option>
+                <option value="recent">Most recent</option>
+              </select>
+              <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
+            </div>
+          </div>
+        </div>
+
+        {/* Filter panel */}
+        {showFilters && (
+          <motion.div
+            initial={reduce ? undefined : { opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-5"
+          >
+            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {/* Work mode */}
+              <div>
+                <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-ink-faint">Work mode</p>
                 <div className="flex flex-wrap gap-1.5">
-                  {THRESHOLDS.map((t) => (
+                  {[
+                    { key: 'remote' as const, label: 'Remote', icon: Wifi },
+                    { key: 'onsite' as const, label: 'In-office', icon: Building2 },
+                    { key: 'hybrid' as const, label: 'Hybrid', icon: MapPin },
+                  ].map(({ key, label, icon: Icon }) => (
                     <button
-                      key={t.value}
-                      type="button"
-                      onClick={() => setThreshold(t.value)}
+                      key={key}
+                      onClick={() => toggleFilter(key)}
                       className={cn(
-                        'rounded-full px-3 py-1.5 text-xs font-semibold transition-all duration-200',
-                        threshold === t.value
-                          ? 'bg-primary-500/20 text-primary-200 ring-1 ring-inset ring-primary-400/40'
-                          : 'text-ink-muted hover:text-ink-fg'
+                        'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ring-1 ring-inset',
+                        filters[key]
+                          ? 'bg-primary-500/20 text-primary-200 ring-primary-400/40'
+                          : 'bg-white/5 text-ink-muted ring-white/8 hover:text-ink-fg'
                       )}
                     >
-                      {t.label}
+                      <Icon className="h-3 w-3" /> {label}
                     </button>
                   ))}
                 </div>
               </div>
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  onClick={handleRefreshFromProfile}
-                  disabled={loading}
-                  className="w-full sm:w-auto"
-                >
-                  <RefreshCw className="h-4 w-4" />
-                  Use my saved profile
-                </Button>
-                <Button type="submit" loading={loading} className="w-full sm:w-auto">
-                  {!loading && <Target className="h-4 w-4" />}
-                  {loading ? 'Matching jobs…' : 'Find my matches'}
-                </Button>
+
+              {/* Employment type */}
+              <div>
+                <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-ink-faint">Employment</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {EMPLOYMENT_OPTIONS.map((type) => (
+                    <button
+                      key={type}
+                      onClick={() => toggleFilter('employmentTypes', type)}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ring-1 ring-inset',
+                        filters.employmentTypes.includes(type)
+                          ? 'bg-primary-500/20 text-primary-200 ring-primary-400/40'
+                          : 'bg-white/5 text-ink-muted ring-white/8 hover:text-ink-fg'
+                      )}
+                    >
+                      {type}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Source */}
+              <div>
+                <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-ink-faint">Source</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {PUBLISHER_OPTIONS.map((pub) => (
+                    <button
+                      key={pub}
+                      onClick={() => toggleFilter('publishers', pub)}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ring-1 ring-inset',
+                        filters.publishers.includes(pub)
+                          ? 'bg-primary-500/20 text-primary-200 ring-primary-400/40'
+                          : 'bg-white/5 text-ink-muted ring-white/8 hover:text-ink-fg'
+                      )}
+                    >
+                      {pub}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Salary minimum */}
+              <div>
+                <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-ink-faint">Min salary</p>
+                <div className="flex flex-wrap gap-1.5">
+                  {[0, 50000, 75000, 100000, 125000, 150000].map((val) => (
+                    <button
+                      key={val}
+                      onClick={() => setFilters((p) => ({ ...p, minSalary: val }))}
+                      className={cn(
+                        'inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ring-1 ring-inset',
+                        filters.minSalary === val
+                          ? 'bg-primary-500/20 text-primary-200 ring-primary-400/40'
+                          : 'bg-white/5 text-ink-muted ring-white/8 hover:text-ink-fg'
+                      )}
+                    >
+                      {val === 0 ? 'Any' : `$${(val / 1000).toFixed(0)}k+`}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
-          </div>
-        </motion.form>
-      )}
 
-      {/* Saved jobs */}
-      {tab === 'saved' && (
-        <div className="mx-auto mt-8 max-w-3xl">
-          {savedJobs.length > 0 ? (
-            <p className="mb-4 text-sm text-ink-muted">
-              {savedJobs.length} saved job{savedJobs.length !== 1 ? 's' : ''} — bookmark any job to save it here.
-            </p>
-          ) : (
-            <EmptyState
-              icon={Heart}
-              title="No saved jobs yet"
-              description="Bookmark jobs you like — they'll show up here for easy access."
-            />
-          )}
+            {/* Clear filters */}
+            {activeFilterCount > 0 && (
+              <div className="mt-4 flex items-center justify-end">
+                <button
+                  onClick={() => setFilters(EMPTY_FILTERS)}
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-soft/80 transition-colors hover:text-rose-soft"
+                >
+                  <X className="h-3.5 w-3.5" /> Clear all filters
+                </button>
+              </div>
+            )}
+          </motion.div>
+        )}
+
+        {/* Refresh + cache info */}
+        <div className="mt-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            {fetchedAt && (
+              <p className="text-xs text-ink-faint">
+                Loaded {jobs.length} jobs{fetchedAt ? ` · ${new Date(fetchedAt).toLocaleTimeString()}` : ''}
+              </p>
+            )}
+          </div>
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => profile && fetchJobs(profile, true)}
+            disabled={loading}
+          >
+            <RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />
+            Refresh
+          </Button>
         </div>
-      )}
+      </div>
 
       {error && (
         <motion.p
           initial={reduce ? undefined : { opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mx-auto mt-6 max-w-3xl rounded-xl border border-rose-soft/25 bg-rose-soft/8 px-4 py-3 text-sm text-rose-soft"
+          className="mx-auto mt-6 max-w-5xl rounded-xl border border-rose-soft/25 bg-rose-soft/8 px-4 py-3 text-sm text-rose-soft"
         >
           {error}
         </motion.p>
       )}
 
-      <div className="mt-12">
-        {loading || initialLoading ? (
+      {/* Results */}
+      <div className="mx-auto mt-8 max-w-5xl">
+        {loading ? (
           <LoadingState rows={4} />
-        ) : tab === 'saved' ? (
-          savedJobs.length > 0 ? (
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {savedJobs.map((job, idx) => (
-                <JobCard key={job.url} job={job} delay={idx * 0.05} isSaved={true} />
-              ))}
-            </div>
-          ) : null
         ) : filtered.length > 0 ? (
           <>
-            <div className="mb-8 flex items-center justify-between">
+            <div className="mb-6 flex items-center justify-between">
               <h2 className="font-display text-xl font-bold text-ink-fg">
-                {filtered.length} of {matches.length} jobs match
+                {filtered.length} job{filtered.length !== 1 ? 's' : ''}
+                {activeFilterCount > 0 && <span className="ml-2 text-sm font-normal text-ink-muted">filtered from {jobs.length}</span>}
               </h2>
-              <span className="flex items-center gap-1.5 text-xs text-ink-faint">
-                <ExternalLink className="h-3.5 w-3.5" />
-                Click &quot;Apply&quot; to go to the original listing
-              </span>
             </div>
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
               {filtered.map((job, idx) => (
                 <JobCard
                   key={job.id}
                   job={job}
-                  delay={idx * 0.05}
+                  delay={Math.min(idx * 0.04, 0.4)}
                   isSaved={savedUrls.has(job.url)}
                 />
               ))}
             </div>
           </>
-        ) : hasSearched ? (
+        ) : (
           <EmptyState
             icon={Briefcase}
-            title={tab === 'search' ? 'No jobs found' : 'No matches found'}
+            title={jobs.length > 0 ? 'No jobs match your filters' : 'No jobs found yet'}
             description={
-              tab === 'search'
-                ? 'Try different keywords — use specific skills like Python, React, or SQL for better results.'
-                : 'Try different profile keywords to find matching roles.'
+              jobs.length > 0
+                ? 'Try adjusting your filters or clearing them to see more results.'
+                : 'Update your profile skills and location, then hit Refresh to search for matching roles.'
             }
           />
-        ) : null}
+        )}
       </div>
     </div>
   )

@@ -121,6 +121,7 @@ interface WizardState {
   certifications: string[]
   languages: string[]
   links: { linkedin: string; github: string; portfolio: string }
+  location: string
 }
 
 const initialState: WizardState = {
@@ -144,7 +145,8 @@ const initialState: WizardState = {
   projects: [],
   certifications: [],
   languages: [],
-  links: { linkedin: '', github: '', portfolio: '' }
+  links: { linkedin: '', github: '', portfolio: '' },
+  location: '',
 }
 
 /* ------------------------------------------------------------------ */
@@ -181,6 +183,7 @@ export default function OnboardingWizard() {
           work_mode: p.work_mode || [],
           employment_type: p.employment_type || [],
           target_seniority: p.target_seniority || '',
+          location: p.location || '',
           availability: p.availability || '',
           target_role: p.pinned_role || null,
           career_goal: p.career_goal || '',
@@ -329,7 +332,8 @@ export default function OnboardingWizard() {
       languages: form.languages,
       links: Object.fromEntries(
         Object.entries(form.links).filter(([, v]) => v && v.trim().length > 0)
-      )
+      ),
+      location: form.location.trim() || null,
     }
   }
 
@@ -617,6 +621,13 @@ export default function OnboardingWizard() {
                       <MultiSelect name="Employment type" options={EMPLOYMENT_TYPES} values={form.employment_type} onChange={(v) => update('employment_type', v)} />
                     </div>
                   </div>
+                  <Input
+                    label="Your location (city or country)"
+                    id="location"
+                    value={form.location}
+                    onChange={(e) => update('location', e.target.value)}
+                    placeholder="e.g. Mumbai, India · New York, US · Berlin, Germany"
+                  />
                 </div>
               </div>
             )}
@@ -865,6 +876,7 @@ export default function OnboardingWizard() {
                     <ReviewRow label="Interests" value={form.interests.join(', ') || '—'} />
                     <ReviewRow label="Work mode" value={form.work_mode.join(', ') || '—'} />
                     <ReviewRow label="Employment" value={form.employment_type.join(', ') || '—'} />
+                    <ReviewRow label="Location" value={form.location || '—'} />
                   </ReviewGroup>
                   <ReviewGroup title="Goals">
                     <ReviewRow label="Target role" value={form.target_role || '—'} />

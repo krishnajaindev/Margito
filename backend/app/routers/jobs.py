@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from ..db import get_db
 from ..db_models import Profile, SavedJob, User
 from ..deps import get_current_user
-from ..services.job_fetcher import search_and_match, search_jobs
+from ..services.job_fetcher import search_and_match, search_jobs, auto_fetch_jobs
 from ..services.job_matcher import match_jobs, seed_embeddings_for_jobs
 from ..services.profile_text import build_profile_text
 
@@ -145,6 +145,37 @@ async def search_jobs_public(
     except Exception as exc:
         logger.warning("Job search failed: %s", exc)
         raise HTTPException(status_code=500, detail="Failed to search jobs.")
+
+
+@router.get("/auto-fetch")
+async def auto_fetch(
+    top_k: int = Query(default=30, ge=1, le=50),
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    try:
+        result = await db.execute(select(Profile).where(Profile.user_id == user.id))
+        profile = result.scalar_one_or_none()
+        if profile is None:
+            raise HTTPException(status_code=404, detail="No profile found. Complete onboarding first.")
+
+        profile_data = {
+            "skills": profile.normalized_skills or profile.skills or [],
+            "interests": profile.interests or [],
+            "location": profile.location or "",
+            "work_mode": profile.work_mode or [],
+            "employment_type": profile.employment_type or [],
+            "target_seniority": profile.target_seniority or "",
+            "career_stage": profile.career_stage or "",
+        }
+
+        matches = await auto_fetch_jobs(profile_data, top_k=top_k)
+        return {"matches": matches, "total": len(matches)}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.warning("Auto-fetch failed: %s", exc)
+        raise HTTPException(status_code=500, detail="Failed to fetch jobs.")
 
 
 @router.post("/save")

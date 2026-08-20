@@ -35,6 +35,7 @@ class ProfileIn(BaseModel):
     certifications: List[str] = []
     languages: List[str] = []
     links: Dict[str, str] = {}
+    location: Optional[str] = None
 
 
 class ProfileOut(ProfileIn):

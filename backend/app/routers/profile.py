@@ -43,6 +43,7 @@ def _profile_out(p: Profile) -> ProfileOut:
         links=p.links or {},
         normalized_skills=p.normalized_skills or [],
         categories=p.categories or [],
+        location=p.location,
     )
 
 
@@ -81,6 +82,7 @@ def _apply_payload(profile: Profile, payload: ProfileIn) -> None:
     profile.links = payload.links
     profile.normalized_skills = normalized
     profile.categories = categories
+    profile.location = payload.location
 
 
 @router.get("/me", response_model=ProfileOut)
