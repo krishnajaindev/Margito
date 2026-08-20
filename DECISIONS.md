@@ -9,6 +9,25 @@ Format:
 
 ---
 
+- 2026-08-21 — **Seed jobs deleted, JSearch-only.** Removed the 100 fake seed
+  jobs (`seed_job_postings.json`) and all endpoints that served them
+  (`/jobs/match`, `/jobs/me`, `/jobs/seed-embeddings`). The frontend already
+  only called `/jobs/auto-fetch` (JSearch API). All jobs are now real,
+  sourced from LinkedIn/Indeed/Glassdoor via JSearch. The `job_postings`
+  table remains in the schema but is no longer seeded.
+
+- 2026-08-21 — **Job cards: compact + detail modal.** The old card tried to
+  show everything (description, skills, benefits, strengths/gaps, learning
+  path) in one card, causing wildly varying heights. Redesigned as compact
+  uniform cards (logo, title, company, location, score ring, 3 badges, 3
+  skill chips). Full details open in a slide-in panel on click.
+
+- 2026-08-21 — **ALTER TABLE migrations in init_db().** `create_all()` only
+  creates tables — it never adds columns. Columns added to ORM models after
+  initial deployment (location, resume_analysis, benefits) caused 500s on
+  Neon. Added `ALTER TABLE IF NOT EXISTS` in `init_db()` as a lightweight
+  migration strategy until alembic is set up.
+
 - 2026-08-08 — **MongoDB → PostgreSQL + pgvector.** The spec originally said
   MongoDB. We switched to PostgreSQL 17 on Neon free tier because we need real
   vector search for semantic job matching and roadmaps; one relational store

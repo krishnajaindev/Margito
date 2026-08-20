@@ -8,6 +8,9 @@ Format:
 
 ## Completed
 
+- 2026-08-21 — [done] Deleted 100 seed jobs, removed /jobs/match, /jobs/me, /jobs/seed-embeddings endpoints. Jobs now sourced exclusively from JSearch API. Rewrote job cards as compact uniform cards with click-to-detail slide-in modal. Build green.
+- 2026-08-21 — [done] Fixed 500 on /profiles/me: added ALTER TABLE IF NOT EXISTS migrations in init_db() for location, resume_analysis, benefits columns missing from Neon.
+
 ### Bootstrap (2026-08-07)
 - 2026-08-07 — [done] Created build plan and initial tracking files
 - 2026-08-07 — [done] Initialized repository and made initial commit
