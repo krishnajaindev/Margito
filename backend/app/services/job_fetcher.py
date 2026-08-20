@@ -5,6 +5,9 @@ from typing import List, Dict, Optional
 import httpx
 
 from ..config import settings
+from .job_recommender import rank_jobs
+
+logger = logging.getLogger("margito.job_fetcher")
 
 logger = logging.getLogger("margito.job_fetcher")
 
@@ -236,47 +239,6 @@ def _build_smart_queries(profile: Dict) -> List[Dict]:
     return queries
 
 
-def _score_job(job: Dict, profile: Dict) -> float:
-    profile_skills = profile.get("skills") or []
-    if isinstance(profile_skills[0] if profile_skills else None, str):
-        skill_names = [s.lower() for s in profile_skills]
-    else:
-        skill_names = [(s.get("name", "") if isinstance(s, dict) else str(s)).lower() for s in profile_skills]
-
-    job_skills_lower = [s.lower() for s in (job.get("required_skills") or [])]
-
-    skill_score = 0.0
-    if job_skills_lower and skill_names:
-        matched = sum(1 for s in job_skills_lower if s in skill_names)
-        skill_score = matched / len(job_skills_lower) * 60
-
-    emp_type = (job.get("employment_type") or "").lower()
-    desired_types = [t.lower() for t in (profile.get("employment_type") or [])]
-    emp_score = 0.0
-    if desired_types:
-        if any(t in emp_type for t in desired_types):
-            emp_score = 15
-        elif emp_type in ["full-time", "full_time"]:
-            emp_score = 8
-    else:
-        emp_score = 10
-
-    is_remote_job = job.get("is_remote", False)
-    work_modes = [m.lower() for m in (profile.get("work_mode") or [])]
-    mode_score = 0.0
-    if work_modes:
-        if is_remote_job and any("remote" in m for m in work_modes):
-            mode_score = 15
-        elif not is_remote_job and any(("onsite" in m or "in-office" in m or "hybrid" in m) for m in work_modes):
-            mode_score = 15
-        elif "hybrid" in work_modes:
-            mode_score = 10
-    else:
-        mode_score = 10
-
-    return round(min(100.0, skill_score + emp_score + mode_score), 1)
-
-
 def _deduplicate_jobs(jobs: List[Dict]) -> List[Dict]:
     seen = set()
     unique = []
@@ -310,30 +272,8 @@ async def auto_fetch_jobs(profile: Dict, top_k: int = 100) -> List[Dict]:
             all_jobs.extend(jobs_p2)
 
     unique = _deduplicate_jobs(all_jobs)
-
-    for job in unique:
-        job["match_score"] = _score_job(job, profile)
-        profile_skills = profile.get("skills") or []
-        if isinstance(profile_skills[0] if profile_skills else None, str):
-            skill_names = [s.lower() for s in profile_skills]
-        else:
-            skill_names = [(s.get("name", "") if isinstance(s, dict) else str(s)).lower() for s in profile_skills]
-
-        job_skills_lower = [s.lower() for s in (job.get("required_skills") or [])]
-        matched = [s for s in (job.get("required_skills") or []) if s.lower() in skill_names]
-        missing = [s for s in (job.get("required_skills") or []) if s.lower() not in skill_names]
-        job["matched_skills"] = matched
-        job["missing_skills"] = missing
-
-        if job["match_score"] >= 60:
-            job["explanation"] = f"Strong match — you cover {len(matched)}/{len(job_skills_lower)} required skills."
-        elif job["match_score"] >= 30:
-            job["explanation"] = f"Partial match — you have {len(matched)}/{len(job_skills_lower)} of the skills."
-        else:
-            job["explanation"] = "Stretch role — builds on your existing skills."
-
-    unique.sort(key=lambda j: j["match_score"], reverse=True)
-    return unique[:top_k]
+    ranked = rank_jobs(profile, unique, top_k=top_k)
+    return ranked
 
 
 async def search_and_match(
