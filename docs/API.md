@@ -199,6 +199,41 @@ Matching is pgvector semantic (cosine) with keyword fallback.
 ### GET /jobs/me?top_k=10 — auth
 Matches built from the stored profile text. `404` if no profile.
 
+### GET /jobs/auto-fetch?top_k=100 — auth
+5-stage recommendation pipeline:
+1. **Feature extraction** (31 features: skill, semantic, experience, preference, market, profile, structural)
+2. **Learning-to-rank** scoring with adaptive weights
+3. **MMR diversity** filtering (lambda=0.6)
+4. **LLM re-ranking** (top-20 via Groq, rule-based fallback)
+5. **Output assembly** with personalized explanations
+
+Returns `{ "matches": [ { ...job, "match_score", "explanation", "matched_skills", "missing_skills",
+"strengths": [], "gaps": [], "learning_path": [] } ], "total": N }`.
+
+Requires full profile (onboarding completed). Query params: `top_k` (1-150, default 100).
+
+### POST /jobs/live-search — auth
+```jsonc
+// request
+{ "query": "python developer", "location": "Remote", "page": 1, "top_k": 20 }
+```
+Real-time JSearch API query with profile-based scoring.
+
+### GET /jobs/search?q=python&location=&page=1
+Public job search via JSearch API. No auth required.
+
+### POST /jobs/save — auth
+```jsonc
+{ "job_id": "…", "title": "…", "company": "…", "url": "…", "match_score": 75.0, ... }
+```
+Save a job to the user's saved list. Returns `{ "saved": true, "id": N }`.
+
+### DELETE /jobs/save?url=... — auth
+Unsave a job by URL.
+
+### GET /jobs/saved — auth
+Returns all saved jobs for the current user.
+
 ### POST /jobs/seed-embeddings?force=false — auth
 Recomputes pgvector embeddings for all seed jobs. Returns `{ "updated": N }`.
 

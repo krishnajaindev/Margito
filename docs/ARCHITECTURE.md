@@ -33,7 +33,7 @@ Two deployments, one repo:
 | `app/deps.py`           | `get_current_user` — decodes JWT, loads user, 401 on failure |
 | `app/models/`           | Pydantic v2 schemas (user, profile, recommendation, roadmap, resume, job, interview) |
 | `app/routers/`          | One thin router per feature; validation + orchestration only |
-| `app/services/`         | Business logic: skill_extraction, profile_text, embedding_service, recommendation_engine, roadmap_generator, resume_scorer, resume_parser, job_matcher, llm_client, stt, tts, interview_service, auth_service |
+| `app/services/`         | Business logic: skill_extraction, profile_text, embedding_service, recommendation_engine, roadmap_generator, resume_scorer, resume_parser, job_matcher, job_fetcher, job_recommender pipeline (skill_graph, feature_engine, ranker, llm_reranker, recommender), llm_client, stt, tts, interview_service, auth_service |
 
 ### Service details
 
@@ -41,6 +41,12 @@ Two deployments, one repo:
 - **profile_text** — `build_profile_text()` renders the stored profile (skills, interests, career goal, plus the analysis-grade fields: education, experience, seniority, work preference, projects, certifications, languages, links) into the text embedded for job matching and used for interview context.
 - **embedding_service** — lazy singleton around scikit-learn HashingVectorizer (384-dim, L2-normalized). Returns `None` when unavailable so callers degrade gracefully.
 - **recommendation_engine** — hybrid fit scoring (skill coverage × semantic embedding similarity × interest boost); `enhance_recommendations()` rewrites explanations via Groq when a key is configured.
+- **skill_graph** — in-memory skill knowledge graph (267 nodes, 258 typed edges). Related skill edges, prerequisite chains, 11 domain clusters, industry importance scores. Loaded once from `data/skill_taxonomy.json` + curated edge lists.
+- **feature_engine** — extracts 31 numerical features per (profile, job) pair across 7 groups: skill (8), semantic (3), experience (4), preference (6), market (3), profile (4), structural (3). All features normalized to [0, 1].
+- **ranker** — learning-to-rank scorer with adaptive group weights (adjusts based on profile completeness). Sub-feature weights per group. MMR diversity filtering (lambda=0.6) removes redundant results.
+- **llm_reranker** — Groq-based re-ranking of top-20 candidates. Sends structured prompts, returns adjusted scores + strengths + gaps + learning paths + explanations. Falls back to rule-based enrichment when LLM unavailable.
+- **recommender** — orchestrator tying all 5 pipeline stages into a single `recommend()` async call.
+- **job_fetcher** — JSearch API integration (RapidAPI). Smart query generation from profile, deduplication, caching. Feeds candidates into the recommendation pipeline.
 - **roadmap_generator** — builds a 4-stage timeline (Foundations → Core Skills → Projects → Interview Prep) from `data/role_requirements.json` + `data/learning_resources.json`.
 - **resume_scorer** — heuristic ATS scoring (5 sub-scores); when a parsed `structure` is
   supplied it scores the **whole document** (experience, education, skills, projects, summary

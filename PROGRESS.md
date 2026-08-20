@@ -150,7 +150,20 @@ Format:
 - 2026-08-17 — [done] Rewrote README.md as showcase-quality documentation with architecture diagram, feature deep dives, deployment section.
 - 2026-08-17 — [done] Updated all docs: stale MAX_QUESTIONS refs, cookie name fixes, API.md/ARCHITECTURE.md corrections.
 
+### Research-grade recommendation engine (2026-08-20)
+- 2026-08-20 — [done] Built 5-stage recommendation pipeline replacing simple weighted scorer:
+  - **Stage 0 — Skill Knowledge Graph** (`skill_graph.py`): 267 nodes, 258 typed edges (related/prerequisite), 11 domain clusters, industry importance scoring. Graph traversal for related skill matching, prerequisite chain analysis, cluster-level fuzzy matching.
+  - **Stage 1 — Feature Engine** (`feature_engine.py`): 31 numerical features across 7 groups — skill (8: exact/category/related match, coverage, importance, trajectory, diversity, prerequisite satisfaction), semantic (3: cosine similarity, keyword overlap, bigram overlap), experience (4: seniority gap, title similarity, years fit, readiness), preference (6: work mode, employment, location, salary, career stage, field alignment), market (3: freshness, source reliability, benefits), profile (4: skill count, interest/goal signals, experience maturity), structural (3: description quality, skills listed, title keyword match).
+  - **Stage 2 — Learning-to-Rank Scorer** (`ranker.py`): Adaptive group weights (adjusts based on profile completeness), sub-feature weights per group, 7 group scores combined into final 0-100 score. Explainer generates human-readable summaries.
+  - **Stage 3 — MMR Diversity Filtering** (`ranker.py`): Maximal Marginal Relevance (lambda=0.6) removes redundant results (same title/skills cluster) to ensure diverse result sets.
+  - **Stage 4 — LLM Re-ranking** (`llm_reranker.py`): Groq-based personalized analysis of top-20 candidates. Returns adjusted score, strengths, gaps, learning path, and explanation. Falls back to rule-based enrichment when LLM unavailable.
+  - **Stage 5 — Orchestrator** (`recommender.py`): Ties all stages into a single `recommend()` async call. End-to-end pipeline tested.
+- 2026-08-20 — [done] Frontend job card updated: shows strengths, gaps, and learning path when expanded. `JobMatch` type updated with new fields.
+- 2026-08-20 — [done] Backend `auto-fetch` endpoint now passes full profile data (years_of_experience, current_job_title, field_of_study, career_goal) to feature engine.
+- 2026-08-20 — [done] Verified: all imports clean, frontend lint 0 errors, production build green. Test DB (margito_test) missing from Neon — pre-existing issue, not related to changes.
+
 ## In progress / next steps
 
+- [pending] Recreate margito_test DB on Neon and re-run full test suite
 - [pending] Resume builder: generate an ATS-ready resume PDF from the saved profile
 - [pending] Hardening: alembic migrations, e2e acceptance pass
