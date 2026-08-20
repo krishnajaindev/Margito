@@ -149,7 +149,7 @@ export default function InterviewPage() {
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const text = (answer || voice.final).trim()
+    const text = answer.trim()
     if (!text) return
     submitAnswer(text)
   }
@@ -168,7 +168,6 @@ export default function InterviewPage() {
 
   const interviewerCount = transcript.filter((m) => m.role === 'interviewer').length
   const speaking = voice.listening || loading
-  const liveText = answer || voice.final
 
   async function openReports() {
     setView('reports')
@@ -505,30 +504,16 @@ export default function InterviewPage() {
             <form onSubmit={handleSubmit} className="mt-6">
               <div className="rounded-2xl border border-white/10 bg-white/3 p-4 transition-colors focus-within:border-primary-400/60">
                 <Textarea
-                  label={voice.listening ? 'Listening… speak now' : 'Your answer'}
+                  label="Your answer"
                   id="answer"
                   rows={3}
-                  value={liveText}
+                  value={answer}
                   onChange={(e) => setAnswer(e.target.value)}
                   placeholder="Type your answer here. Be specific — mention skills, projects, and outcomes…"
                 />
                 <div className="mt-3 flex flex-wrap items-center gap-3">
-                  {voice.supported && (
-                    <Button
-                      type="button"
-                      variant={voice.listening ? 'danger' : 'secondary'}
-                      onClick={() => {
-                        if (voice.listening) { voice.stopListening(); setAnswer(voice.final || voice.interim) }
-                        else { voice.startListening() }
-                      }}
-                      disabled={loading}
-                    >
-                      {voice.listening ? <Square className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
-                      {voice.listening ? 'Stop' : 'Hold to talk'}
-                    </Button>
-                  )}
                   <div className="flex-1" />
-                  <Button type="submit" loading={loading} disabled={!liveText.trim() || loading} className="w-full sm:w-auto">
+                  <Button type="submit" loading={loading} disabled={!answer.trim() || loading} className="w-full sm:w-auto">
                     {!loading && <Send className="h-4 w-4" />}
                     {loading ? 'Sending…' : 'Send answer'}
                   </Button>
