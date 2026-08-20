@@ -149,7 +149,7 @@ async def search_jobs_public(
 
 @router.get("/auto-fetch")
 async def auto_fetch(
-    top_k: int = Query(default=30, ge=1, le=50),
+    top_k: int = Query(default=100, ge=1, le=150),
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):

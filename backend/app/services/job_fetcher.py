@@ -194,29 +194,41 @@ def _build_smart_queries(profile: Dict) -> List[Dict]:
     employment_type = profile.get("employment_type") or []
     seniority = profile.get("target_seniority") or ""
     career_stage = profile.get("career_stage") or ""
+    field_of_study = profile.get("field_of_study") or ""
 
-    top_skills = skills[:3] if isinstance(skills[0] if skills else None, str) else [
+    top_skills = skills[:5] if isinstance(skills[0] if skills else None, str) else [
         s.get("name", s) if isinstance(s, dict) else str(s)
-        for s in skills[:3]
+        for s in skills[:5]
     ]
 
     seniority_term = SENIORITY_QUERIES.get(seniority or career_stage or "", "")
     is_remote = any("remote" in (m or "").lower() for m in work_mode)
+    location_for_query = "" if is_remote else location
 
     queries = []
 
-    if top_skills:
-        q = " ".join(top_skills[:2])
+    if len(top_skills) >= 2:
+        queries.append({"query": f"{top_skills[0]} {top_skills[1]}", "location": location_for_query})
+    if len(top_skills) >= 3:
+        queries.append({"query": f"{top_skills[0]} {top_skills[2]}", "location": location_for_query})
+
+    for skill in top_skills[:3]:
+        q = skill
         if seniority_term:
             q += f" {seniority_term}"
-        queries.append({"query": q, "location": "" if is_remote else location})
+        queries.append({"query": q, "location": location_for_query})
 
-    if interests:
-        for interest in interests[:1]:
-            q = interest
-            if seniority_term:
-                q += f" {seniority_term}"
-            queries.append({"query": q, "location": "" if is_remote else location})
+    if top_skills:
+        queries.append({"query": top_skills[0], "location": location_for_query})
+
+    for interest in interests[:2]:
+        q = interest
+        if seniority_term:
+            q += f" {seniority_term}"
+        queries.append({"query": q, "location": location_for_query})
+
+    if field_of_study:
+        queries.append({"query": field_of_study, "location": location_for_query})
 
     if not queries:
         queries.append({"query": "software engineer", "location": ""})
@@ -276,18 +288,26 @@ def _deduplicate_jobs(jobs: List[Dict]) -> List[Dict]:
     return unique
 
 
-async def auto_fetch_jobs(profile: Dict, top_k: int = 30) -> List[Dict]:
+async def auto_fetch_jobs(profile: Dict, top_k: int = 100) -> List[Dict]:
     queries = _build_smart_queries(profile)
     all_jobs = []
 
     for q in queries:
-        jobs = await search_jobs(
+        jobs_p1 = await search_jobs(
             query=q["query"],
             location=q.get("location", ""),
             page=1,
             num_pages=1,
         )
-        all_jobs.extend(jobs)
+        all_jobs.extend(jobs_p1)
+        if len(jobs_p1) >= 10:
+            jobs_p2 = await search_jobs(
+                query=q["query"],
+                location=q.get("location", ""),
+                page=2,
+                num_pages=1,
+            )
+            all_jobs.extend(jobs_p2)
 
     unique = _deduplicate_jobs(all_jobs)
 

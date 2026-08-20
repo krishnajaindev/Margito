@@ -412,7 +412,7 @@ export default function JobsPage() {
             <div className="mb-6 flex items-center justify-between">
               <h2 className="font-display text-xl font-bold text-ink-fg">
                 {filtered.length} job{filtered.length !== 1 ? 's' : ''}
-                {activeFilterCount > 0 && <span className="ml-2 text-sm font-normal text-ink-muted">filtered from {jobs.length}</span>}
+                {activeFilterCount > 0 && <span className="ml-2 text-sm font-normal text-ink-muted">shown from {jobs.length} in pool</span>}
               </h2>
             </div>
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
