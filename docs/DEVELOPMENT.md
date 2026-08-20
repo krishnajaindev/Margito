@@ -103,7 +103,7 @@ npm run dev        # http://localhost:3000
 |---|---|
 | `numpy.dtype size changed / warning` | numpy 2 vs scikit-learn — keep the pinned versions in `requirements.txt`; rebuild venv if needed |
 | SSL errors on Neon | use `?sslmode=require` in `DATABASE_URL` |
-| Embeddings empty in DB | run `POST /jobs/seed-embeddings` (authenticated) or re-run `scripts.seed_db` |
+| Embeddings empty in DB | Jobs are now fetched live from JSearch API — no local seeding needed |
 | `margito_test` not found | create it in Neon SQL editor: `CREATE DATABASE margito_test;` |
 | Tests slow on first run | embedding model download (one-time) |
 | Frontend `npm run build` fails | run `npm run lint`; fix type errors; both must pass |

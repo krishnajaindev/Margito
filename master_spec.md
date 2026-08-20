@@ -350,7 +350,7 @@ Full reference with request/response examples: **`docs/API.md`**. Summary:
 | POST `/recommendations/`, GET `/recommendations/me` | ✓ | career matches |
 | POST `/roadmap/`, GET `/roadmap/me`, PUT `/roadmap/me/progress` | ✓ | roadmap + progress |
 | POST `/resume/analyze`, GET `/resume/me` | ✓ | ATS analysis (persisted) |
-| POST `/jobs/match`, GET `/jobs/me`, POST `/jobs/seed-embeddings` | ✓ | job matching |
+| POST `/jobs/live-search`, GET `/jobs/auto-fetch` | ✓ | job matching |
 | POST `/interview/sessions`, `/sessions/{id}/answer`, `/sessions/{id}/complete`, GET `/sessions`, GET `/sessions/{id}` | ✓ | mock interview |
 
 **Auth flow (frontend):** backend issues JWT (HS256, 7-day). The frontend stores it in an

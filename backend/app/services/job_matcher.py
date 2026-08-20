@@ -2,9 +2,7 @@
 Job matching using pgvector semantic search (cosine distance `<=>`),
 falling back to keyword-overlap scoring when embeddings are unavailable.
 """
-import json
 import logging
-from pathlib import Path
 from typing import List, Dict
 
 from sqlalchemy import select
@@ -14,17 +12,6 @@ from ..db_models import JobPosting
 from .embedding_service import get_embedding
 
 logger = logging.getLogger("margito.jobs")
-
-DATA_DIR = Path(__file__).resolve().parents[1] / "data"
-SEED_JOBS_PATH = DATA_DIR / "seed_job_postings.json"
-
-
-def _load_seed_jobs() -> List[Dict]:
-    if not SEED_JOBS_PATH.exists():
-        return []
-    with open(SEED_JOBS_PATH, "r", encoding="utf-8") as f:
-        data = json.load(f)
-    return data if isinstance(data, list) else []
 
 
 def _row_to_dict(row: JobPosting) -> Dict:
@@ -51,7 +38,7 @@ async def _load_jobs(db: AsyncSession) -> List[Dict]:
             return [_row_to_dict(r) for r in rows]
     except Exception:  # noqa: BLE001
         pass
-    return _load_seed_jobs()
+    return []
 
 
 def _keyword_score(profile_text: str, job: Dict) -> float:
@@ -83,6 +70,7 @@ def _format(job: Dict, score: float, profile_text: str, explanation: str) -> Dic
 
 
 async def match_jobs(db: AsyncSession, profile_text: str, top_k: int = 10) -> List[Dict]:
+    """Match profile against stored JobPosting rows using pgvector or keyword overlap."""
     emb = get_embedding(profile_text)
 
     # Path 1: pgvector semantic search when embeddings exist.
@@ -114,32 +102,3 @@ async def match_jobs(db: AsyncSession, profile_text: str, top_k: int = 10) -> Li
         results.append(_format(job, score, profile_text, "Skill overlap" if score > 0 else "No keyword overlap"))
     results.sort(key=lambda r: r["match_score"], reverse=True)
     return results[:top_k]
-
-
-async def seed_embeddings_for_jobs(db: AsyncSession, force: bool = False) -> int:
-    """Compute + store pgvector embeddings for all seed job postings."""
-    model_available = get_embedding("test") is not None
-    if not model_available:
-        return 0
-    jobs = await _load_jobs(db)
-    updated = 0
-    for job in jobs:
-        if job.get("embedding") and not force:
-            continue
-        text = " ".join(
-            [
-                job.get("title", ""),
-                job.get("description", ""),
-                " ".join(job.get("required_skills") or []),
-                " ".join(job.get("nice_to_have") or []),
-            ]
-        )
-        emb = get_embedding(text)
-        if emb:
-            row = (await db.execute(select(JobPosting).where(JobPosting.id == job["id"]))).scalar_one_or_none()
-            if row:
-                row.embedding = emb
-                updated += 1
-    if updated:
-        await db.commit()
-    return updated

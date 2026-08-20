@@ -187,18 +187,6 @@ with no readable text (the UI then asks the user to paste instead).
 
 ## Jobs
 
-### POST /jobs/match — auth
-```jsonc
-// request
-{ "profile_text": "…", "top_k": 10 }   // profile_text optional: falls back to stored profile
-```
-Returns `{ "matches": [ { "id", "title", "company", "location", "employment_type",
-"url", "match_score", "explanation", "matched_skills": [], "missing_skills": [] } ] }`.
-Matching is pgvector semantic (cosine) with keyword fallback.
-
-### GET /jobs/me?top_k=10 — auth
-Matches built from the stored profile text. `404` if no profile.
-
 ### GET /jobs/auto-fetch?top_k=100 — auth
 5-stage recommendation pipeline:
 1. **Feature extraction** (31 features: skill, semantic, experience, preference, market, profile, structural)
@@ -233,9 +221,6 @@ Unsave a job by URL.
 
 ### GET /jobs/saved — auth
 Returns all saved jobs for the current user.
-
-### POST /jobs/seed-embeddings?force=false — auth
-Recomputes pgvector embeddings for all seed jobs. Returns `{ "updated": N }`.
 
 ---
 

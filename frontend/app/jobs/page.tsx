@@ -3,16 +3,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import {
-  Briefcase, Globe, RefreshCw, SlidersHorizontal, Target,
-  ArrowUpDown, DollarSign, MapPin, Building2, Wifi, Clock,
-  ChevronDown, X, Sparkles, TrendingUp, ArrowUp, ArrowDown,
+  Briefcase, RefreshCw, SlidersHorizontal,
+  MapPin, Building2, Wifi,
+  ChevronDown, X, Sparkles,
   Search
 } from 'lucide-react'
-import { apiGet, apiPost, errorMessage } from '../../lib/api-client'
+import { apiGet, errorMessage } from '../../lib/api-client'
 import type { JobMatch } from '../../lib/types'
 import { Button } from '../../components/ui/button'
-import { Input } from '../../components/ui/input'
 import JobCard from '../../components/features/job-card'
+import JobDetailModal from '../../components/features/job-detail-modal'
 import LoadingState from '../../components/features/loading-state'
 import EmptyState from '../../components/features/empty-state'
 import { loadCachedJobs, saveCachedJobs } from '../../lib/job-cache'
@@ -51,8 +51,8 @@ export default function JobsPage() {
   const [sort, setSort] = useState<SortKey>('relevance')
   const [showFilters, setShowFilters] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
-  const [manualSearch, setManualSearch] = useState(false)
   const [profile, setProfile] = useState<Record<string, unknown> | null>(null)
+  const [selectedJob, setSelectedJob] = useState<JobMatch | null>(null)
   const fetchedRef = useRef(false)
 
   const fetchJobs = useCallback(async (prof: Record<string, unknown>, override = false) => {
@@ -421,7 +421,7 @@ export default function JobsPage() {
                   key={job.id}
                   job={job}
                   delay={Math.min(idx * 0.04, 0.4)}
-                  isSaved={savedUrls.has(job.url)}
+                  onClick={setSelectedJob}
                 />
               ))}
             </div>
@@ -438,6 +438,12 @@ export default function JobsPage() {
           />
         )}
       </div>
+      {/* Detail modal */}
+      <JobDetailModal
+        job={selectedJob}
+        onClose={() => setSelectedJob(null)}
+        isSaved={selectedJob ? savedUrls.has(selectedJob.url) : false}
+      />
     </div>
   )
 }

@@ -119,7 +119,7 @@ cd backend
 - Loads 100 jobs from `backend/app/data/seed_job_postings.json`.
 - Computes and stores embeddings for each job (using scikit-learn HashingVectorizer).
   model; skips gracefully if it can't load, embeddings can be backfilled later
-  with `POST /jobs/seed-embeddings`).
+  Jobs are now sourced exclusively from the JSearch API (LinkedIn, Indeed, Glassdoor). The `job_postings` table exists for schema compatibility but is no longer seeded.
 
 ## 5. Tests & test DB
 

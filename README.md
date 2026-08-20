@@ -356,8 +356,7 @@ A conversational AI agent, not a fixed Q&A loop:
 | `POST` | `/resume/analyze` | Analyze resume text |
 | `GET` | `/resume/me` | Get saved analysis |
 | `POST` | `/resume/upload` | Upload resume file |
-| `GET` | `/jobs/me` | Job matches |
-| `POST` | `/jobs/match` | Custom job matching |
+| `GET` | `/jobs/auto-fetch` | Auto-fetch real jobs |
 | `POST` | `/interview/sessions` | Create interview session |
 | `POST` | `/interview/sessions/{id}/answer` | Submit answer |
 | `POST` | `/interview/sessions/{id}/complete` | Generate report |
