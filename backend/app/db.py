@@ -61,6 +61,19 @@ async def init_db() -> None:
         await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         await conn.run_sync(Base.metadata.create_all)
 
+        # ALTER TABLE for columns added after initial table creation.
+        # create_all() only creates new tables — it never adds columns.
+        _migrations = [
+            "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS location VARCHAR(120)",
+            "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS resume_analysis JSON",
+            "ALTER TABLE saved_jobs ADD COLUMN IF NOT EXISTS benefits JSON DEFAULT '[]'::json",
+        ]
+        for stmt in _migrations:
+            try:
+                await conn.execute(text(stmt))
+            except Exception:
+                pass  # column already exists or table missing — safe to ignore
+
 
 async def dispose_engine() -> None:
     await engine.dispose()
