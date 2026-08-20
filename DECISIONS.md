@@ -9,12 +9,16 @@ Format:
 
 ---
 
-- 2026-08-21 — **Seed jobs deleted, JSearch-only.** Removed the 100 fake seed
-  jobs (`seed_job_postings.json`) and all endpoints that served them
-  (`/jobs/match`, `/jobs/me`, `/jobs/seed-embeddings`). The frontend already
-  only called `/jobs/auto-fetch` (JSearch API). All jobs are now real,
-  sourced from LinkedIn/Indeed/Glassdoor via JSearch. The `job_postings`
-  table remains in the schema but is no longer seeded.
+- 2026-08-21 — **LLM-powered job title generation.** The old approach
+  generated 7-9 blind skill-combo queries (e.g. "Python React", "React senior")
+  and sent each to JSearch — burning 12-18 API calls per user. With only
+  500 requests/month on JSearch free tier, that limited us to ~38 users.
+  New approach: send the full profile (skills, projects, experience,
+  education, career goal) to Groq LLM, which generates 5-8 specific
+  job titles with fit scores. A verification pipeline validates each
+  title (skill relevance, seniority alignment, dedup). Top 2-3 titles
+  are sent to JSearch (2-3 calls max). This stretches the free tier
+  from 38 to ~150-200 users/month while improving relevance.
 
 - 2026-08-21 — **Job cards: compact + detail modal.** The old card tried to
   show everything (description, skills, benefits, strengths/gaps, learning

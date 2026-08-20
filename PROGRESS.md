@@ -8,7 +8,7 @@ Format:
 
 ## Completed
 
-- 2026-08-21 — [done] Deleted 100 seed jobs, removed /jobs/match, /jobs/me, /jobs/seed-embeddings endpoints. Jobs now sourced exclusively from JSearch API. Rewrote job cards as compact uniform cards with click-to-detail slide-in modal. Build green.
+- 2026-08-21 — [done] LLM-powered job title generation: sends full profile to Groq → 5-8 titles → verification pipeline → top 2-3 to JSearch. Cuts API calls from 12-18 to 2-3 per user (80% reduction). Free tier capacity: 38 → 150-200 users/month.
 - 2026-08-21 — [done] Fixed 500 on /profiles/me: added ALTER TABLE IF NOT EXISTS migrations in init_db() for location, resume_analysis, benefits columns missing from Neon.
 
 ### Bootstrap (2026-08-07)
