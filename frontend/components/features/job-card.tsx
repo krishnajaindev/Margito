@@ -263,6 +263,51 @@ export default function JobCard({ job, delay = 0, isSaved: initialSaved }: { job
         <p className="mt-3 text-[13px] leading-relaxed text-ink-muted/80">{job.explanation}</p>
       )}
 
+      {/* Strengths + Gaps + Learning Path (expanded only) */}
+      {expanded && (
+        <div className="mt-3 space-y-2.5 border-t border-white/8 pt-3">
+          {(job.strengths || []).length > 0 && (
+            <div>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-emerald-400/70">Strengths</span>
+              <ul className="mt-1 space-y-0.5">
+                {job.strengths!.map((s, i) => (
+                  <li key={i} className="text-[12px] text-ink-muted/70 flex items-start gap-1.5">
+                    <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-400/60" />
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {(job.gaps || []).length > 0 && (
+            <div>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-amber-400/70">Gaps</span>
+              <ul className="mt-1 space-y-0.5">
+                {job.gaps!.map((g, i) => (
+                  <li key={i} className="text-[12px] text-ink-muted/70 flex items-start gap-1.5">
+                    <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-400/60" />
+                    {g}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {(job.learning_path || []).length > 0 && (
+            <div>
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-sky-400/70">Learning Path</span>
+              <ul className="mt-1 space-y-0.5">
+                {job.learning_path!.map((l, i) => (
+                  <li key={i} className="text-[12px] text-ink-muted/70 flex items-start gap-1.5">
+                    <span className="mt-0.5 h-1.5 w-1.5 shrink-0 rounded-full bg-sky-400/60" />
+                    {l}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Actions */}
       <div className="mt-5 flex items-center gap-2.5">
         <button

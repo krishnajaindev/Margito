@@ -113,6 +113,9 @@ export interface JobMatch {
   explanation: string
   matched_skills: string[]
   missing_skills: string[]
+  strengths?: string[]
+  gaps?: string[]
+  learning_path?: string[]
   employment_type?: string
   posted_at?: string
   source?: string

@@ -167,6 +167,10 @@ async def auto_fetch(
             "employment_type": profile.employment_type or [],
             "target_seniority": profile.target_seniority or "",
             "career_stage": profile.career_stage or "",
+            "years_of_experience": profile.years_of_experience or 0,
+            "current_job_title": profile.current_job_title or "",
+            "field_of_study": profile.field_of_study or "",
+            "career_goal": profile.career_goal or "",
         }
 
         matches = await auto_fetch_jobs(profile_data, top_k=top_k)

@@ -5,9 +5,7 @@ from typing import List, Dict, Optional
 import httpx
 
 from ..config import settings
-from .job_recommender import rank_jobs
-
-logger = logging.getLogger("margito.job_fetcher")
+from .recommender import recommend
 
 logger = logging.getLogger("margito.job_fetcher")
 
@@ -272,7 +270,7 @@ async def auto_fetch_jobs(profile: Dict, top_k: int = 100) -> List[Dict]:
             all_jobs.extend(jobs_p2)
 
     unique = _deduplicate_jobs(all_jobs)
-    ranked = rank_jobs(profile, unique, top_k=top_k)
+    ranked = await recommend(profile, unique, top_k=top_k)
     return ranked
 
 
