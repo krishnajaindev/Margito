@@ -4,7 +4,9 @@ import './globals.css'
 import Navbar from '../components/layout/Navbar'
 import Footer from '../components/layout/Footer'
 import AuroraBackground from '../components/motion/AuroraBackground'
+import GlowCursor from '../components/motion/GlowCursor'
 import { AuthProvider } from '../lib/auth'
+import { ThemeProvider } from '../lib/theme'
 
 const inter = Inter({
   subsets: ['latin'],
@@ -28,16 +30,19 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className={`${inter.variable} ${jakarta.variable} min-h-screen antialiased`}>
-        <AuroraBackground />
-        <AuthProvider>
-          <div className="relative z-10 flex min-h-screen flex-col">
-            <Navbar />
-            <main className="flex-1">{children}</main>
-            <Footer />
-          </div>
-        </AuthProvider>
+        <ThemeProvider>
+          <AuroraBackground />
+          <GlowCursor />
+          <AuthProvider>
+            <div className="relative z-10 flex min-h-screen flex-col">
+              <Navbar />
+              <main className="flex-1">{children}</main>
+              <Footer />
+            </div>
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   )

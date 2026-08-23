@@ -1,5 +1,10 @@
+'use client'
+
 import Link from 'next/link'
-import { Compass, Sparkles } from 'lucide-react'
+import Image from 'next/image'
+import { Sparkles } from 'lucide-react'
+import { useTheme } from '../../lib/theme'
+import { useMounted } from '../../lib/use-mounted'
 
 const footerLinks = [
   { href: '/onboarding', label: 'Onboarding' },
@@ -10,15 +15,26 @@ const footerLinks = [
 ]
 
 export default function Footer() {
+  const { theme } = useTheme()
+  const mounted = useMounted()
+  const dark = mounted ? theme === 'dark' : true
+
   return (
-    <footer className="relative mt-24 border-t border-white/8 bg-ink-950/60 backdrop-blur-xl">
+    <footer className={dark
+      ? 'relative mt-24 border-t border-white/6 bg-[#0c0a09]/60 backdrop-blur-xl'
+      : 'relative mt-24 border-t border-[rgba(120,100,60,0.08)] bg-[#faf8f5]/80 backdrop-blur-xl'
+    }>
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="flex flex-col justify-between gap-10 md:flex-row md:items-start">
           <div className="max-w-sm">
             <div className="flex items-center gap-2.5">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-primary-400 to-primary-600">
-                <Compass className="h-4 w-4 text-white" />
-              </span>
+              <Image
+                src="/icon.png"
+                alt="Margito"
+                width={32}
+                height={32}
+                className="rounded-lg"
+              />
               <span className="font-display text-[15px] font-bold text-ink-fg">
                 Margito
               </span>
@@ -41,12 +57,15 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/8 pt-6 sm:flex-row">
+        <div className={dark
+          ? 'mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/6 pt-6 sm:flex-row'
+          : 'mt-10 flex flex-col items-center justify-between gap-3 border-t border-[rgba(120,100,60,0.08)] pt-6 sm:flex-row'
+        }>
           <p className="text-xs text-ink-faint">
-            © {new Date().getFullYear()} Margito. Crafted for growth-focused journeys.
+            &copy; {new Date().getFullYear()} Margito. Crafted for growth-focused journeys.
           </p>
           <p className="inline-flex items-center gap-1.5 text-xs text-ink-faint">
-            <Sparkles className="h-3.5 w-3.5 text-primary-300" />
+            <Sparkles className="h-3.5 w-3.5 text-primary-400 dark:text-primary-300" />
             Powered by AI, guided by purpose
           </p>
         </div>
