@@ -33,7 +33,7 @@ interface UseVoiceAgentResult {
   supported: boolean
   state: VoiceAgentState
   error: string | null
-  start: (sessionId: string, callbacks: VoiceAgentCallbacks, options?: { initialText?: string }) => void
+  start: (sessionId: string, callbacks: VoiceAgentCallbacks, options?: { initialText?: string; token?: string | null }) => void
   stop: () => void
 }
 
@@ -223,7 +223,7 @@ export function useVoiceAgent(): UseVoiceAgentResult {
   }, [bargeIn, sendUserText, setError, stop])
 
   const start = useCallback(
-    (sessionId: string, callbacks: VoiceAgentCallbacks, options?: { initialText?: string }) => {
+    (sessionId: string, callbacks: VoiceAgentCallbacks, options?: { initialText?: string; token?: string | null }) => {
       setError(null)
       callbacksRef.current = callbacks
       if (!supported) {
@@ -243,7 +243,9 @@ export function useVoiceAgent(): UseVoiceAgentResult {
         /* no-op */
       }
 
-      const wsUrl = `${getWsBase()}/interview/sessions/${sessionId}/ws`
+      const wsBase = getWsBase()
+      const tokenParam = options?.token ? `?token=${encodeURIComponent(options.token)}` : ''
+      const wsUrl = `${wsBase}/interview/sessions/${sessionId}/ws${tokenParam}`
       const ws = new WebSocket(wsUrl)
       wsRef.current = ws
       setStateSafe('connecting')

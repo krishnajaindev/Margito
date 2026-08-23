@@ -261,7 +261,11 @@ async def interview_voice_ws(
                          JSON {"type": "error", "message"} on failure
     """
     await websocket.accept()
+    # Accept token from cookie (same-origin) or query parameter (cross-origin
+    # WebSocket from Vercel frontend → Render backend where cookies don't travel).
     token = websocket.cookies.get(settings.ACCESS_TOKEN_COOKIE)
+    if not token:
+        token = websocket.query_params.get("token")
     payload = decode_access_token(token) if token else None
     if not payload or not payload.get("sub"):
         await websocket.send_json({"type": "error", "message": "Not authenticated. Please sign in again."})

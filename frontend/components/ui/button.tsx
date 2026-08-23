@@ -15,9 +15,9 @@ const buttonVariants = cva(
         accent:
           'text-ink-950 bg-gradient-to-b from-cyan-glow to-sky-soft shadow-[0_8px_28px_-8px_rgba(34,211,238,0.5)] hover:shadow-[0_10px_36px_-8px_rgba(34,211,238,0.65)]',
         secondary: 'text-ink-fg glass hover:bg-white/10 hover:border-white/20',
-        ghost: 'text-ink-muted hover:text-ink-fg hover:bg-white/5',
+        ghost: 'text-ink-muted hover:text-ink-fg hover:bg-surface-raised',
         outline:
-          'text-ink-fg border border-white/12 bg-transparent hover:border-primary-400/50 hover:text-primary-200',
+          'text-ink-fg border border-border bg-transparent hover:border-primary-400/50 hover:text-primary-600 dark:hover:text-primary-300',
         danger:
           'text-white bg-gradient-to-b from-rose-soft to-rose-600/90 shadow-[0_8px_28px_-8px_rgba(251,113,133,0.5)]'
       },

@@ -20,6 +20,7 @@ import { StaggerGroup, StaggerItem } from '../../components/motion/Stagger'
 import { apiGet, errorMessage } from '../../lib/api-client'
 import type { DashboardStats } from '../../lib/types'
 import { cn } from '../../lib/utils'
+import { useAuth } from '../../lib/auth'
 
 const MODULES = [
   {
@@ -80,6 +81,7 @@ function pulseColor(v: number): 'primary' | 'cyan' | 'mint' | 'amber' {
 
 export default function DashboardPage() {
   const reduce = useReducedMotion()
+  const { user } = useAuth()
   const [stats, setStats] = useState<DashboardStats | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -112,11 +114,11 @@ export default function DashboardPage() {
         className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between"
       >
         <div>
-          <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary-400/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary-300">
+          <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary-400/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary-700 dark:text-primary-300">
             <Sparkles className="h-3.5 w-3.5" /> Your career cockpit
           </span>
           <h1 className="font-display text-4xl font-bold text-ink-fg md:text-5xl">
-            Welcome back <span className="text-gradient">pilot</span>
+            Welcome back <span className="text-gradient">{user?.name || 'pilot'}</span>
           </h1>
           <p className="mt-3 max-w-lg text-[15px] leading-relaxed text-ink-muted">
             Everything you need to grow, in one calm, focused place. Your stats are computed live from your profile.
@@ -180,7 +182,7 @@ export default function DashboardPage() {
             <div className="relative grid grid-cols-1 gap-8 lg:grid-cols-[1fr_auto]">
               <div>
                 <div className="flex flex-wrap items-center gap-3">
-                  <span className="inline-flex items-center gap-2 rounded-full border border-primary-400/30 bg-primary-500/12 px-3.5 py-1.5 text-[13px] font-semibold text-primary-200">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-primary-400/30 bg-primary-500/12 px-3.5 py-1.5 text-[13px] font-semibold text-primary-600 dark:text-primary-300">
                     <Target className="h-3.5 w-3.5" /> {titleize(stats.pinned_role)}
                   </span>
                   <span
@@ -284,10 +286,10 @@ export default function DashboardPage() {
                         )}
                       />
                       <div className="relative flex items-start justify-between">
-                        <span className={cn('inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 bg-white/5', mod.accent)}>
+                        <span className={cn('inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-border bg-surface-raised', mod.accent)}>
                           <mod.icon className="h-6 w-6" />
                         </span>
-                        <ArrowRight className="h-5 w-5 text-ink-faint transition-all duration-300 group-hover:translate-x-1 group-hover:text-primary-300" />
+                        <ArrowRight className="h-5 w-5 text-ink-faint transition-all duration-300 group-hover:translate-x-1 group-hover:text-primary-700 dark:group-hover:text-primary-300" />
                       </div>
                       <h3 className="relative mt-5 font-display text-lg font-bold text-ink-fg">{mod.title}</h3>
                       <p className="relative mt-1.5 text-sm leading-relaxed text-ink-muted">{mod.desc}</p>

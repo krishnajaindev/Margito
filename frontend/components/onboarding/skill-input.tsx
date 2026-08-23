@@ -107,7 +107,7 @@ export default function SkillInput({
             }
           }}
           placeholder="Search skills or type your own and press Enter…"
-          className="h-12 w-full rounded-xl border border-white/10 bg-ink-900/60 pl-10 pr-4 text-[15px] text-ink-fg placeholder:text-ink-faint/70 outline-none transition-all duration-300 hover:border-white/20 focus:border-primary-400/60 focus:ring-4 focus:ring-primary-400/10"
+          className="h-12 w-full rounded-xl border border-border bg-surface-raised pl-10 pr-4 text-[15px] text-ink-fg placeholder:text-ink-faint/70 outline-none transition-all duration-300 hover:border-border focus:border-primary-400/60 focus:ring-4 focus:ring-primary-400/10"
         />
       </div>
 
@@ -118,13 +118,13 @@ export default function SkillInput({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2 }}
-            className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-white/10 bg-ink-850 shadow-lift"
+            className="absolute z-20 mt-2 w-full overflow-hidden rounded-xl border border-border bg-surface-raised shadow-lift"
           >
             {flatMatches.map((s) => (
               <li key={s}>
                 <button
                   onMouseDown={() => addSkill(s)}
-                  className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm text-ink-muted transition-colors hover:bg-white/5 hover:text-ink-fg"
+                  className="flex w-full items-center justify-between px-4 py-2.5 text-left text-sm text-ink-muted transition-colors hover:bg-surface-raised hover:text-ink-fg"
                 >
                   {s}
                   <span className="text-xs text-ink-faint">Add +</span>
@@ -141,7 +141,7 @@ export default function SkillInput({
           {filteredCategories.map((cat) => {
             const open = openCategories.has(cat.name)
             return (
-              <div key={cat.name} className="overflow-hidden rounded-xl border border-white/8 bg-white/3">
+              <div key={cat.name} className="overflow-hidden rounded-xl border border-border bg-surface-raised">
                 <button
                   onClick={() => toggleCategory(cat.name)}
                   className="flex w-full items-center justify-between px-4 py-2.5 text-left"
@@ -170,8 +170,8 @@ export default function SkillInput({
                               className={cn(
                                 'rounded-full border px-2.5 py-1 text-[12px] font-medium transition-all',
                                 active
-                                  ? 'border-primary-400/50 bg-primary-500/15 text-primary-200'
-                                  : 'border-white/10 bg-white/3 text-ink-faint hover:border-primary-400/40 hover:text-primary-200'
+                                  ? 'border-primary-400/50 bg-primary-500/15 text-primary-600 dark:text-primary-300'
+                                  : 'border-border bg-surface-raised text-ink-faint hover:border-primary-400/40 hover:text-primary-600 dark:hover:text-primary-300'
                               )}
                             >
                               {s}
@@ -208,7 +208,7 @@ export default function SkillInput({
                 transition={{ type: 'spring', stiffness: 400, damping: 30 }}
                 className="flex items-center gap-3 rounded-xl border border-primary-400/20 bg-primary-500/8 px-3.5 py-2.5"
               >
-                <span className="min-w-0 flex-1 truncate text-sm font-medium text-primary-100">{skill.name}</span>
+                <span className="min-w-0 flex-1 truncate text-sm font-medium text-primary-700 dark:text-primary-300">{skill.name}</span>
                 <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5].map((p) => (
                     <button
@@ -218,8 +218,8 @@ export default function SkillInput({
                       className={cn(
                         'h-5 w-5 rounded-md border text-[10px] font-bold transition-all',
                         p <= skill.proficiency
-                          ? 'border-primary-400/50 bg-primary-500/30 text-primary-100'
-                          : 'border-white/10 bg-transparent text-ink-faint hover:border-white/25'
+                          ? 'border-primary-400/50 bg-primary-500/30 text-primary-700 dark:text-primary-300'
+                          : 'border-border bg-transparent text-ink-faint hover:border-border'
                       )}
                     >
                       {p}

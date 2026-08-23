@@ -17,7 +17,7 @@ export function SkillChip({ label, tone = 'neutral', className }: SkillChipProps
         tone === 'missing' &&
           'bg-rose-soft/8 text-rose-soft/90 ring-rose-soft/20',
         tone === 'neutral' &&
-          'bg-white/5 text-ink-muted ring-white/10',
+          'bg-surface-raised text-ink-muted ring-border',
         className
       )}
     >

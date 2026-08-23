@@ -74,7 +74,7 @@ export default function ResumeUploader({ onParsed, jobDescription = '', compact 
           'relative flex cursor-pointer flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-all duration-300',
           dragOver
             ? 'border-primary-400/70 bg-primary-500/12 shadow-glow'
-            : 'border-white/12 bg-white/3 hover:border-primary-400/40 hover:bg-primary-500/8',
+            : 'border-border bg-surface-raised hover:border-primary-400/40 hover:bg-primary-500/8',
           loading && 'pointer-events-none opacity-70'
         )}
       >
@@ -89,13 +89,13 @@ export default function ResumeUploader({ onParsed, jobDescription = '', compact 
           }}
         />
         {loading ? (
-          <Loader2 className="h-9 w-9 animate-spin text-primary-300" />
+          <Loader2 className="h-9 w-9 animate-spin text-primary-700 dark:text-primary-300" />
         ) : parsed ? (
           <span className="flex h-12 w-12 items-center justify-center rounded-2xl border border-mint/30 bg-mint/12">
             <FileText className="h-6 w-6 text-mint" />
           </span>
         ) : (
-          <UploadCloud className="h-9 w-9 text-primary-300" />
+          <UploadCloud className="h-9 w-9 text-primary-700 dark:text-primary-300" />
         )}
         <div>
           {loading ? (
@@ -104,7 +104,7 @@ export default function ResumeUploader({ onParsed, jobDescription = '', compact 
             <p className="text-sm font-semibold text-mint">{fileName} analyzed</p>
           ) : (
             <p className="text-sm font-semibold text-ink-fg">
-              Drag & drop your resume, or <span className="text-primary-300">browse</span>
+              Drag & drop your resume, or <span className="text-primary-700 dark:text-primary-300">browse</span>
             </p>
           )}
           {!loading && (
@@ -114,7 +114,7 @@ export default function ResumeUploader({ onParsed, jobDescription = '', compact 
           )}
         </div>
         {parsed && !loading && (
-          <span className="inline-flex items-center gap-1.5 rounded-lg border border-primary-400/30 bg-primary-500/10 px-3 py-1.5 text-xs font-semibold text-primary-200">
+          <span className="inline-flex items-center gap-1.5 rounded-lg border border-primary-400/30 bg-primary-500/10 px-3 py-1.5 text-xs font-semibold text-primary-600 dark:text-primary-300">
             <RefreshCw className="h-3 w-3" /> Upload a different file
           </span>
         )}

@@ -90,7 +90,7 @@ export default function AboutPage() {
     <div className="relative">
       <section className="relative mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 md:pt-24">
         <Reveal className="relative z-10 mx-auto max-w-3xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full border border-primary-400/30 bg-primary-500/10 px-4 py-1.5 text-[13px] font-medium text-primary-200">
+          <span className="inline-flex items-center gap-2 rounded-full border border-primary-400/30 bg-primary-500/10 px-4 py-1.5 text-[13px] font-medium text-primary-600 dark:text-primary-300">
             <Sparkles className="h-3.5 w-3.5 text-cyan-glow" />
             Who we are
           </span>

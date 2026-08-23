@@ -28,10 +28,21 @@ export interface ProfileInput {
   employment_type?: string[]
   availability?: string | null
   projects?: ProjectItem[]
+  experience?: string[]
+  summary?: string | null
+  email?: string | null
+  phone?: string | null
   certifications?: string[]
   languages?: string[]
   links?: Record<string, string>
   location?: string | null
+  achievements?: string[]
+  leadership?: string[]
+  training?: string[]
+  publications?: string[]
+  volunteer?: string[]
+  coursework?: string[]
+  competitions?: string[]
 }
 
 export interface ProfileOutput extends ProfileInput {
@@ -81,6 +92,10 @@ export interface ResumeAnalysis {
 }
 
 export interface ResumeExtract {
+  name: string
+  email: string
+  phone: string
+  location: string
   summary: string
   experience: string[]
   education: string[]
@@ -95,6 +110,16 @@ export interface ResumeExtract {
   certifications: string[]
   languages: string[]
   links: { linkedin: string; github: string; portfolio: string }
+  achievements?: string[]
+  leadership?: string[]
+  training?: string[]
+  publications?: string[]
+  volunteer?: string[]
+  interests?: string[]
+  coursework?: string[]
+  competitions?: string[]
+  references?: string[]
+  custom_sections?: Record<string, string[]>
 }
 
 export interface ResumeUploadResult {

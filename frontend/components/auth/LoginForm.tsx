@@ -102,7 +102,7 @@ export default function LoginForm() {
             New to Margito?{' '}
             <Link
               href="/signup"
-              className="inline-flex items-center gap-1 font-semibold text-primary-300 transition-colors hover:text-primary-200"
+              className="inline-flex items-center gap-1 font-semibold text-primary-600 dark:text-primary-300 transition-colors hover:text-primary-700 dark:hover:text-primary-200"
             >
               Create an account <ArrowRight className="h-3.5 w-3.5" />
             </Link>

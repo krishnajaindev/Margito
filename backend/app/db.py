@@ -67,6 +67,17 @@ async def init_db() -> None:
             "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS location VARCHAR(120)",
             "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS resume_analysis JSON",
             "ALTER TABLE saved_jobs ADD COLUMN IF NOT EXISTS benefits JSON DEFAULT '[]'::json",
+            "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS experience JSON DEFAULT '[]'::json",
+            "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS summary TEXT",
+            "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS email VARCHAR(320)",
+            "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS phone VARCHAR(40)",
+            "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS achievements JSON DEFAULT '[]'::json",
+            "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS leadership JSON DEFAULT '[]'::json",
+            "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS training JSON DEFAULT '[]'::json",
+            "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS publications JSON DEFAULT '[]'::json",
+            "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS volunteer JSON DEFAULT '[]'::json",
+            "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS coursework JSON DEFAULT '[]'::json",
+            "ALTER TABLE profiles ADD COLUMN IF NOT EXISTS competitions JSON DEFAULT '[]'::json",
         ]
         for stmt in _migrations:
             try:

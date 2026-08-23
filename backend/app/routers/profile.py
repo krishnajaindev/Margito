@@ -38,12 +38,23 @@ def _profile_out(p: Profile) -> ProfileOut:
         employment_type=p.employment_type or [],
         availability=p.availability,
         projects=p.projects or [],
+        experience=p.experience or [],
+        summary=p.summary,
+        email=p.email,
+        phone=p.phone,
         certifications=p.certifications or [],
         languages=p.languages or [],
         links=p.links or {},
         normalized_skills=p.normalized_skills or [],
         categories=p.categories or [],
         location=p.location,
+        achievements=p.achievements or [],
+        leadership=p.leadership or [],
+        training=p.training or [],
+        publications=p.publications or [],
+        volunteer=p.volunteer or [],
+        coursework=p.coursework or [],
+        competitions=p.competitions or [],
     )
 
 
@@ -77,12 +88,26 @@ def _apply_payload(profile: Profile, payload: ProfileIn) -> None:
     profile.employment_type = payload.employment_type
     profile.availability = payload.availability
     profile.projects = [p.model_dump() for p in payload.projects]
+    profile.experience = payload.experience
+    if payload.summary is not None:
+        profile.summary = payload.summary
+    if payload.email is not None:
+        profile.email = payload.email
+    if payload.phone is not None:
+        profile.phone = payload.phone
     profile.certifications = payload.certifications
     profile.languages = payload.languages
     profile.links = payload.links
     profile.normalized_skills = normalized
     profile.categories = categories
     profile.location = payload.location
+    profile.achievements = payload.achievements
+    profile.leadership = payload.leadership
+    profile.training = payload.training
+    profile.publications = payload.publications
+    profile.volunteer = payload.volunteer
+    profile.coursework = payload.coursework
+    profile.competitions = payload.competitions
 
 
 @router.get("/me", response_model=ProfileOut)

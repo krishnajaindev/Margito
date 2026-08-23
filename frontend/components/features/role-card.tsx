@@ -73,7 +73,7 @@ export default function RoleCard({
         <ScoreRing value={fitScore} size={92} strokeWidth={8} sublabel="fit" color={ringColor} />
       </div>
 
-      <div className="mt-5 space-y-3 border-t border-white/8 pt-5">
+      <div className="mt-5 space-y-3 border-t border-border pt-5">
         {matched.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
             <span className="mr-1 text-xs font-medium text-ink-faint">You have</span>
@@ -98,7 +98,7 @@ export default function RoleCard({
           'mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-xl border text-sm font-semibold transition-all duration-200',
           pinned
             ? 'border-mint/30 bg-mint/10 text-mint hover:bg-mint/15'
-            : 'border-white/10 bg-white/4 text-ink-muted hover:border-primary-400/40 hover:text-primary-200'
+            : 'border-border bg-surface-raised text-ink-muted hover:border-primary-400/40 hover:text-primary-600 dark:hover:text-primary-300'
         )}
       >
         {pinned ? (

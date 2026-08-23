@@ -33,6 +33,20 @@ async function proxy(req: NextRequest) {
     return NextResponse.json({ detail: 'Margito backend is unreachable.' }, { status: 502 })
   }
 
+  // Handle binary responses (PDF, images, etc.) — forward raw bytes
+  const resContentType = res.headers.get('content-type') ?? ''
+  if (resContentType.includes('application/pdf') || resContentType.includes('image/') || resContentType.includes('octet-stream')) {
+    const buffer = await res.arrayBuffer()
+    return new NextResponse(buffer, {
+      status: res.status,
+      headers: {
+        'Content-Type': resContentType,
+        ...(res.headers.get('content-disposition') ? { 'Content-Disposition': res.headers.get('content-disposition')! } : {}),
+      },
+    })
+  }
+
+  // JSON responses
   const data = await res.json().catch(() => null)
   return NextResponse.json(data, { status: res.status })
 }

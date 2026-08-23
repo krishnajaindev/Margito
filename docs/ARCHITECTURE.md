@@ -33,7 +33,7 @@ Two deployments, one repo:
 | `app/deps.py`           | `get_current_user` — decodes JWT, loads user, 401 on failure |
 | `app/models/`           | Pydantic v2 schemas (user, profile, recommendation, roadmap, resume, job, interview) |
 | `app/routers/`          | One thin router per feature; validation + orchestration only |
-| `app/services/`         | Business logic: skill_extraction, profile_text, embedding_service, recommendation_engine, roadmap_generator, resume_scorer, resume_parser, job_matcher, job_fetcher, job_recommender pipeline (skill_graph, feature_engine, ranker, llm_reranker, recommender), llm_client, stt, tts, interview_service, auth_service |
+| `app/services/`         | Business logic: skill_extraction, profile_text, embedding_service, recommendation_engine, roadmap_generator, resume_scorer, resume_parser, job_matcher, job_fetcher, job_api_manager (multi-API fallback), job_recommender pipeline (skill_graph, feature_engine, ranker, llm_reranker, recommender), llm_client, stt, tts, interview_service, auth_service |
 
 ### Service details
 
@@ -46,7 +46,8 @@ Two deployments, one repo:
 - **ranker** — learning-to-rank scorer with adaptive group weights (adjusts based on profile completeness). Sub-feature weights per group. MMR diversity filtering (lambda=0.6) removes redundant results.
 - **llm_reranker** — Groq-based re-ranking of top-20 candidates. Sends structured prompts, returns adjusted scores + strengths + gaps + learning paths + explanations. Falls back to rule-based enrichment when LLM unavailable.
 - **recommender** — orchestrator tying all 5 pipeline stages into a single `recommend()` async call.
-- **job_fetcher** — JSearch API integration (RapidAPI). Smart query generation from profile, deduplication, caching. Feeds candidates into the recommendation pipeline.
+- **job_fetcher** — Smart job fetching pipeline. LLM generates targeted titles from profile, verification pipeline validates them, top 2-3 queries go to `job_api_manager`. Deduplication, caching.
+- **job_api_manager** — Multi-API fallback orchestrator. Priority chain: JSearch (RapidAPI, 500/mo) → Jooble (free API key) → Adzuna (250/mo) → Remotive (free, no auth) → Arbeitnow (free, no auth). In-memory cache (24h TTL), per-API rate limit tracking, automatic failover on 429/exhaustion.
 - **roadmap_generator** — builds a 4-stage timeline (Foundations → Core Skills → Projects → Interview Prep) from `data/role_requirements.json` + `data/learning_resources.json`.
 - **resume_scorer** — heuristic ATS scoring (5 sub-scores); when a parsed `structure` is
   supplied it scores the **whole document** (experience, education, skills, projects, summary

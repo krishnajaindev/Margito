@@ -110,7 +110,7 @@ export default function RoadmapPage() {
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className="mx-auto max-w-2xl text-center"
       >
-        <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary-400/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary-300">
+        <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary-400/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary-600 dark:text-primary-300">
           <Map className="h-3.5 w-3.5" /> Learning roadmap generator
         </span>
         <h1 className="font-display text-4xl font-bold text-ink-fg md:text-5xl">
@@ -146,14 +146,14 @@ export default function RoadmapPage() {
                     'group relative flex items-center gap-3 rounded-2xl border px-4 py-3.5 text-left transition-all duration-200',
                     active
                       ? 'border-primary-400/50 bg-primary-500/12 shadow-glow'
-                      : 'border-white/10 bg-white/3 hover:border-white/20'
+                      : 'border-border bg-surface-raised hover:border-white/20'
                   )}
                 >
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/5 text-sm font-bold text-primary-300">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface-raised text-sm font-bold text-primary-700 dark:text-primary-300">
                     {role.title.charAt(0)}
                   </span>
                   <span className="min-w-0">
-                    <span className={cn('block truncate text-sm font-semibold', active ? 'text-primary-200' : 'text-ink-fg')}>
+                    <span className={cn('block truncate text-sm font-semibold', active ? 'text-primary-600 dark:text-primary-300' : 'text-ink-fg')}>
                       {role.title}
                     </span>
                     <span className="block truncate text-xs text-ink-muted">{role.category}</span>
@@ -209,7 +209,7 @@ export default function RoadmapPage() {
               </h2>
               <button
                 onClick={() => setRoadmap(null)}
-                className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/4 px-4 py-2 text-sm font-semibold text-ink-muted transition-all hover:border-primary-400/40 hover:text-primary-200"
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface-raised px-4 py-2 text-sm font-semibold text-ink-muted transition-all hover:border-primary-400/40 hover:text-primary-600 dark:hover:text-primary-300"
               >
                 <RefreshCw className="h-4 w-4" /> Regenerate
               </button>

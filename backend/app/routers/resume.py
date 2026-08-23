@@ -1,14 +1,19 @@
 import logging
 from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Form
+from fastapi.responses import Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..db import get_db
 from ..db_models import Profile, User
 from ..deps import get_current_user
-from ..models.resume import ResumeIn, ResumeOut, ResumeSubScores, ResumeUploadOut, ResumeExtract
+from ..models.resume import (
+    ResumeIn, ResumeOut, ResumeSubScores, ResumeUploadOut,
+    ResumeExtract, ResumeGenerateIn,
+)
 from ..services.resume_parser import extract_text_from_bytes, ensure_readable_text, extract_structure
 from ..services.resume_scorer import score_resume, enhance_suggestions
+from ..services.resume_builder import build_ats_resume
 
 router = APIRouter(prefix="/resume", tags=["resume"])
 logger = logging.getLogger(__name__)
@@ -99,13 +104,74 @@ async def upload_resume(
         raise HTTPException(status_code=400, detail="Could not parse this file.")
 
     try:
-        structure = extract_structure(text)
+        structure = await extract_structure(text)
         res = score_resume(text, job_description, structure=structure)
         suggestions = await enhance_suggestions(res, text, job_description)
         analysis = res.copy()
         analysis["suggestions"] = suggestions
         analysis["structure"] = structure
         await _save_analysis(db, user.id, text, analysis)
+
+        # Save ALL extracted data directly to profile for resume builder
+        result = await db.execute(select(Profile).where(Profile.user_id == user.id))
+        profile = result.scalar_one_or_none()
+        if profile:
+            if structure.get("name") and not profile.name:
+                profile.name = structure["name"]
+            if structure.get("email"):
+                profile.email = structure["email"]
+            if structure.get("phone"):
+                profile.phone = structure["phone"]
+            if structure.get("location"):
+                profile.location = structure["location"]
+            if structure.get("summary"):
+                profile.summary = structure["summary"]
+            if structure.get("experience"):
+                profile.experience = structure["experience"]
+            if structure.get("skills"):
+                profile.skills = [{"name": s, "proficiency": 3} for s in structure["skills"]]
+            if structure.get("projects"):
+                profile.projects = structure["projects"]
+            if structure.get("education"):
+                edu_fields = structure.get("education_fields") or {}
+                if edu_fields.get("education_level"):
+                    profile.education_level = edu_fields["education_level"]
+                if edu_fields.get("field_of_study"):
+                    profile.field_of_study = edu_fields["field_of_study"]
+                if edu_fields.get("education_institution"):
+                    profile.education_institution = edu_fields["education_institution"]
+                if edu_fields.get("graduation_year"):
+                    try:
+                        profile.graduation_year = int(edu_fields["graduation_year"])
+                    except (ValueError, TypeError):
+                        pass
+            if structure.get("certifications"):
+                profile.certifications = structure["certifications"]
+            if structure.get("languages"):
+                profile.languages = structure["languages"]
+            if structure.get("links"):
+                existing_links = profile.links or {}
+                for k, v in structure["links"].items():
+                    if v and not existing_links.get(k):
+                        existing_links[k] = v
+                profile.links = existing_links
+            # Extended sections
+            if structure.get("achievements"):
+                profile.achievements = structure["achievements"]
+            if structure.get("leadership"):
+                profile.leadership = structure["leadership"]
+            if structure.get("training"):
+                profile.training = structure["training"]
+            if structure.get("publications"):
+                profile.publications = structure["publications"]
+            if structure.get("volunteer"):
+                profile.volunteer = structure["volunteer"]
+            if structure.get("coursework"):
+                profile.coursework = structure["coursework"]
+            if structure.get("competitions"):
+                profile.competitions = structure["competitions"]
+            await db.commit()
+
         return ResumeUploadOut(
             analysis=_to_out(res, suggestions),
             resume_text=text,
@@ -116,3 +182,43 @@ async def upload_resume(
     except Exception as exc:
         logger.warning("Resume upload scoring failed: %s", exc)
         raise HTTPException(status_code=500, detail="Failed to score resume.")
+
+
+@router.post("/generate")
+async def generate_resume(
+    payload: ResumeGenerateIn,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    """Generate an ATS-optimized PDF resume from user-provided data.
+
+    Accepts full user info (name, experience, education, skills, etc.)
+    and optional job description. Uses AI to optimize content and
+    generates a professional PDF.
+    """
+    data = payload.model_dump()
+    # Use user name from auth if not provided
+    if not data.get("name"):
+        data["name"] = user.name or ""
+
+    if not data["name"]:
+        raise HTTPException(status_code=400, detail="Name is required.")
+
+    job_desc = data.pop("job_description", None) or None
+
+    try:
+        pdf_bytes = await build_ats_resume(data, job_desc)
+    except Exception as exc:
+        logger.warning("PDF generation failed: %s", exc)
+        raise HTTPException(status_code=500, detail="Failed to generate PDF resume.")
+
+    safe_name = (data["name"] or "resume").replace(" ", "_").replace("/", "_")[:30]
+    filename = f"{safe_name}_Resume.pdf"
+
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+        },
+    )

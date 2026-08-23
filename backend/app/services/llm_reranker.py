@@ -1,38 +1,98 @@
 """
-LLM Re-ranker — uses Groq to re-rank top candidates and generate rich explanations.
+LLM Re-ranker — uses Cohere Rerank (primary) + LLM explanations.
 
 Architecture:
-  1. Takes top-20 candidates from the ranker
-  2. Batch-sends structured prompts to Groq (2 batches of 10 to stay under token limits)
-  3. LLM returns: adjusted_score, strengths, gaps, learning_path, explanation
-  4. Falls back to rule-based explanations if LLM unavailable
+  1. Cohere Rerank re-scores top-20 candidates by neural relevance (fast, free)
+  2. LLM (Groq → Gemini fallback) generates personalized strengths/gaps/explanation
+  3. Falls back to rule-based explanations when neither is available
 
-The LLM call is optional — the system works fully without it. When available,
-it adds personalized, nuanced explanations that the rule-based system can't match.
+The Cohere call is optional — the system works fully without it. When available,
+it provides significantly better relevance scoring than cosine similarity alone.
 """
 import json
 import logging
-import math
 from typing import Dict, List, Optional
 
+import httpx
+
+from ..config import settings
 from .feature_engine import get_graph
 
 logger = logging.getLogger("margito.llm_reranker")
 
-_llm_client = None
 
+# ═══════════════════════════════════════════════════════════════════
+# Cohere Rerank (neural relevance scoring)
+# ═══════════════════════════════════════════════════════════════════
 
-def _get_llm():
-    global _llm_client
-    if _llm_client is not None:
-        return _llm_client
+async def _cohere_rerank(
+    query: str,
+    documents: List[str],
+    top_n: int = 20,
+) -> List[Dict]:
+    """Call Cohere Rerank API to get neural relevance scores.
+
+    Returns list of {"index": int, "relevance_score": float} sorted by score desc.
+    Returns empty list on any failure (graceful degradation).
+    """
+    if not settings.COHERE_API_KEY or not documents:
+        return []
+
     try:
-        from ..llm_client import llm_client
-        _llm_client = llm_client
-        return _llm_client
-    except Exception:
-        return None
+        async with httpx.AsyncClient(timeout=15) as client:
+            resp = await client.post(
+                "https://api.cohere.com/v2/rerank",
+                headers={
+                    "Authorization": f"Bearer {settings.COHERE_API_KEY}",
+                    "Content-Type": "application/json",
+                    "Accept": "application/json",
+                },
+                json={
+                    "model": settings.COHERE_RERANK_MODEL,
+                    "query": query,
+                    "documents": documents,
+                    "top_n": min(top_n, len(documents)),
+                    "return_documents": False,
+                },
+            )
+            if resp.status_code != 200:
+                logger.warning("Cohere rerank returned HTTP %d: %s", resp.status_code, resp.text[:200])
+                return []
+            data = resp.json()
+            results = data.get("results") or []
+            return [
+                {"index": r["index"], "relevance_score": r["relevance_score"]}
+                for r in results
+                if "index" in r and "relevance_score" in r
+            ]
+    except Exception as exc:
+        logger.warning("Cohere rerank failed: %s", exc)
+        return []
 
+
+def _build_cohere_query(profile: Dict) -> str:
+    """Build a natural-language query from the user's profile for Cohere."""
+    raw_skills = profile.get("skills") or []
+    if isinstance(raw_skills[0] if raw_skills else None, str):
+        skill_names = raw_skills[:10]
+    else:
+        skill_names = [s.get("name", "") if isinstance(s, dict) else str(s) for s in raw_skills[:10]]
+
+    goal = profile.get("career_goal") or ""
+    title = profile.get("current_job_title") or ""
+    parts = []
+    if title:
+        parts.append(title)
+    if skill_names:
+        parts.append(", ".join(skill_names))
+    if goal:
+        parts.append(goal)
+    return " ".join(parts) if parts else "software engineer"
+
+
+# ═══════════════════════════════════════════════════════════════════
+# LLM enrichment (Groq → Gemini fallback)
+# ═══════════════════════════════════════════════════════════════════
 
 def _build_rerank_prompt(profile: Dict, jobs: List[Dict]) -> str:
     raw_skills = profile.get("skills") or []
@@ -127,6 +187,34 @@ def _parse_llm_response(text: str) -> Optional[List[Dict]]:
     return None
 
 
+async def _llm_enrich_batch(profile: Dict, jobs: List[Dict]) -> Dict[int, Dict]:
+    """Send a batch of jobs to LLM for enrichment. Returns {index: enrichment}."""
+    from .llm_client import llm_complete
+
+    prompt = _build_rerank_prompt(profile, jobs)
+    system = "You are a career matching expert. Return only valid JSON arrays."
+
+    try:
+        response = await llm_complete(system, prompt, json_mode=False, max_tokens=4000, temperature=0.3)
+        if response:
+            parsed = _parse_llm_response(response)
+            if parsed:
+                result = {}
+                for item in parsed:
+                    idx = item.get("id", 1) - 1
+                    if 0 <= idx < len(jobs):
+                        result[idx] = item
+                return result
+    except Exception as exc:
+        logger.warning("LLM enrichment batch failed: %s", exc)
+
+    return {}
+
+
+# ═══════════════════════════════════════════════════════════════════
+# Rule-based enrichment (always available, no API needed)
+# ═══════════════════════════════════════════════════════════════════
+
 def _rule_based_enrichment(profile: Dict, job: Dict) -> Dict:
     g = get_graph()
     raw_skills = profile.get("skills") or []
@@ -197,62 +285,65 @@ def _rule_based_enrichment(profile: Dict, job: Dict) -> Dict:
     }
 
 
+# ═══════════════════════════════════════════════════════════════════
+# Main entry point
+# ═══════════════════════════════════════════════════════════════════
+
 async def rerank_with_llm(
     profile: Dict,
     candidates: List[Dict],
     batch_size: int = 10,
 ) -> List[Dict]:
-    llm = _get_llm()
+    """Re-rank candidates with Cohere (neural scoring) + LLM (explanations).
 
-    if llm is None:
+    Pipeline:
+      1. Cohere Rerank adjusts match_score based on neural relevance
+      2. LLM generates personalized strengths/gaps/explanation per job
+      3. Rule-based fallback when APIs unavailable
+    """
+    # ── Step 1: Cohere neural reranking ──
+    cohere_scores: Dict[int, float] = {}
+    if settings.COHERE_API_KEY and candidates:
+        query = _build_cohere_query(profile)
+        doc_texts = []
         for job in candidates:
-            enrichment = _rule_based_enrichment(profile, job)
-            job["llm_analysis"] = enrichment
-            job["match_score"] = enrichment["adjusted_score"]
-            job["explanation"] = enrichment["explanation"]
-            job["strengths"] = enrichment["strengths"]
-            job["gaps"] = enrichment["gaps"]
-            job["learning_path"] = enrichment["learning_path"]
-        return candidates
+            parts = [
+                job.get("title", ""),
+                job.get("company", ""),
+                job.get("description", "")[:500],
+                ", ".join((job.get("matched_skills") or [])[:5]),
+            ]
+            doc_texts.append(" | ".join(p for p in parts if p))
 
-    all_enrichments = {}
+        cohere_results = await _cohere_rerank(query, doc_texts, top_n=len(candidates))
+        for r in cohere_results:
+            idx = r["index"]
+            if 0 <= idx < len(candidates):
+                # Blend Cohere score (0-1) into existing match_score
+                old_score = candidates[idx].get("match_score", 50)
+                cohere_score = r["relevance_score"] * 100  # normalize to 0-100
+                # Weighted blend: 40% Cohere neural + 60% original
+                blended = old_score * 0.6 + cohere_score * 0.4
+                candidates[idx]["match_score"] = round(min(99.0, max(1.0, blended)), 1)
+                cohere_scores[idx] = r["relevance_score"]
 
+    # ── Step 2: LLM enrichment (strengths, gaps, explanations) ──
+    all_enrichments: Dict[int, Dict] = {}
     for batch_start in range(0, len(candidates), batch_size):
         batch = candidates[batch_start:batch_start + batch_size]
-        prompt = _build_rerank_prompt(profile, batch)
+        batch_enrichments = await _llm_enrich_batch(profile, batch)
+        for local_idx, enrichment in batch_enrichments.items():
+            all_enrichments[batch_start + local_idx] = enrichment
 
-        try:
-            if hasattr(llm, "generate"):
-                response = await llm.generate(
-                    prompt,
-                    system="You are a career matching expert. Return only valid JSON arrays.",
-                    temperature=0.3,
-                    max_tokens=4000,
-                )
-            elif hasattr(llm, "chat"):
-                messages = [
-                    {"role": "system", "content": "You are a career matching expert. Return only valid JSON arrays."},
-                    {"role": "user", "content": prompt},
-                ]
-                response = await llm.chat(messages, temperature=0.3, max_tokens=4000)
-            else:
-                response = None
-
-            if response:
-                parsed = _parse_llm_response(response)
-                if parsed:
-                    for item in parsed:
-                        idx = batch_start + (item.get("id", 1) - 1)
-                        if 0 <= idx < len(candidates):
-                            all_enrichments[idx] = item
-        except Exception as e:
-            logger.warning(f"LLM rerank batch failed: {e}")
-
+    # ── Step 3: Apply enrichments or rule-based fallback ──
     for i, job in enumerate(candidates):
         if i in all_enrichments:
             enrichment = all_enrichments[i]
             job["llm_analysis"] = enrichment
             adj = enrichment.get("adjusted_score", job.get("match_score", 50))
+            # If Cohere also scored, use Cohere as tiebreaker
+            if i in cohere_scores:
+                adj = adj * 0.7 + (cohere_scores[i] * 100) * 0.3
             job["match_score"] = round(min(99.0, max(1.0, float(adj))), 1)
             job["explanation"] = enrichment.get("explanation", job.get("explanation", ""))
             job["strengths"] = enrichment.get("strengths", [])

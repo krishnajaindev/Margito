@@ -3,7 +3,7 @@ from io import BytesIO
 import pytest
 from httpx import AsyncClient
 
-from app.services.resume_parser import extract_structure, extract_text_from_bytes
+from app.services.resume_parser import _extract_structure_regex, extract_text_from_bytes
 from app.services.resume_scorer import score_resume
 
 SAMPLE_RESUME = """\
@@ -48,7 +48,7 @@ def test_unsupported_extension_raises():
 
 
 def test_structure_extraction():
-    structure = extract_structure(SAMPLE_RESUME)
+    structure = _extract_structure_regex(SAMPLE_RESUME)
     assert "Python" in structure["skills"]
     assert "Docker" in structure["skills"]
     assert structure["experience"], "should find experience bullets"
@@ -63,7 +63,7 @@ def test_structure_extraction():
 
 
 def test_score_resume_with_structure():
-    structure = extract_structure(SAMPLE_RESUME)
+    structure = _extract_structure_regex(SAMPLE_RESUME)
     res = score_resume(SAMPLE_RESUME, structure=structure)
     assert res["ats_score"] > 0
     # A complete resume with quantified impact scores clearly above a bare one

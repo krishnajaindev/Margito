@@ -40,8 +40,8 @@ export default function MultiSelect({
             className={cn(
               'inline-flex items-center justify-center gap-1.5 rounded-full border px-3.5 py-1.5 text-[13px] font-medium transition-all duration-200',
               active
-                ? 'border-primary-400/50 bg-primary-500/12 text-primary-200'
-                : 'border-white/10 bg-white/3 text-ink-muted hover:border-white/20 hover:text-ink-fg'
+                ? 'border-primary-400/50 bg-primary-500/12 text-primary-600 dark:text-primary-300'
+                : 'border-border bg-surface-raised text-ink-muted hover:border-border hover:text-ink-fg'
             )}
           >
             <span

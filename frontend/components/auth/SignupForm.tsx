@@ -148,7 +148,7 @@ export default function SignupForm() {
             Already have an account?{' '}
             <Link
               href="/login"
-              className="inline-flex items-center gap-1 font-semibold text-primary-300 transition-colors hover:text-primary-200"
+              className="inline-flex items-center gap-1 font-semibold text-primary-600 dark:text-primary-300 transition-colors hover:text-primary-700 dark:hover:text-primary-200"
             >
               Log In <ArrowRight className="h-3.5 w-3.5" />
             </Link>

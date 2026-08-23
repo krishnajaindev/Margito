@@ -83,18 +83,19 @@ const INTERESTS = [
   { key: 'Marketing & Growth', icon: TrendingUp, color: 'text-amber-soft' },
   { key: 'Business & Analytics', icon: BarChart3, color: 'text-mint' },
   { key: 'Cybersecurity', icon: Shield, color: 'text-rose-soft' },
-  { key: 'Finance & Accounting', icon: Banknote, color: 'text-primary-200' },
-  { key: 'Healthcare & Life Sciences', icon: HeartPulse, color: 'text-primary-100' },
+  { key: 'Finance & Accounting', icon: Banknote, color: 'text-primary-600 dark:text-primary-300' },
+  { key: 'Healthcare & Life Sciences', icon: HeartPulse, color: 'text-primary-700 dark:text-primary-100' },
   { key: 'Emerging Tech', icon: BrainCircuit, color: 'text-mint' }
 ]
 
 const STEPS = [
+  { id: 'resume', label: 'Resume', icon: UploadCloud },
   { id: 'about', label: 'About you', icon: User },
   { id: 'education', label: 'Education', icon: GraduationCap },
   { id: 'skills', label: 'Skills', icon: Wrench },
   { id: 'interests', label: 'Interests & work', icon: Sparkles },
   { id: 'goals', label: 'Goals', icon: Target },
-  { id: 'story', label: 'Your story', icon: Briefcase },
+  { id: 'story', label: 'Experience', icon: Briefcase },
   { id: 'extras', label: 'Extras', icon: Link2 },
   { id: 'review', label: 'Review', icon: CheckCircle2 }
 ]
@@ -122,6 +123,17 @@ interface WizardState {
   languages: string[]
   links: { linkedin: string; github: string; portfolio: string }
   location: string
+  summary: string
+  experience: string[]
+  email: string
+  phone: string
+  achievements: string[]
+  leadership: string[]
+  training: string[]
+  publications: string[]
+  volunteer: string[]
+  coursework: string[]
+  competitions: string[]
 }
 
 const initialState: WizardState = {
@@ -147,6 +159,17 @@ const initialState: WizardState = {
   languages: [],
   links: { linkedin: '', github: '', portfolio: '' },
   location: '',
+  summary: '',
+  experience: [],
+  email: '',
+  phone: '',
+  achievements: [],
+  leadership: [],
+  training: [],
+  publications: [],
+  volunteer: [],
+  coursework: [],
+  competitions: [],
 }
 
 /* ------------------------------------------------------------------ */
@@ -195,7 +218,18 @@ export default function OnboardingWizard() {
             linkedin: p.links?.linkedin || '',
             github: p.links?.github || '',
             portfolio: p.links?.portfolio || ''
-          }
+          },
+          summary: p.summary || '',
+          experience: p.experience || [],
+          email: p.email || '',
+          phone: p.phone || '',
+          achievements: p.achievements || [],
+          leadership: p.leadership || [],
+          training: p.training || [],
+          publications: p.publications || [],
+          volunteer: p.volunteer || [],
+          coursework: p.coursework || [],
+          competitions: p.competitions || [],
         })
       })
       .catch(() => {
@@ -248,18 +282,38 @@ export default function OnboardingWizard() {
     if (!links.portfolio && structure.links.portfolio) links.portfolio = structure.links.portfolio
 
     const ef = structure.education_fields ?? {}
+
+    const mergeArr = (existing: string[], incoming: string[]) => {
+      const s = new Set(existing.map((x) => x.toLowerCase()))
+      return [...existing, ...incoming.filter((x) => !s.has(x.toLowerCase()))]
+    }
+
     setForm((f) => ({
       ...f,
+      name: f.name || structure.name || '',
+      email: f.email || structure.email || '',
+      phone: f.phone || structure.phone || '',
+      location: f.location || structure.location || '',
+      summary: f.summary || structure.summary || '',
       resume_text,
       skills: [...f.skills, ...newSkills],
       projects: [...f.projects, ...newProjects],
-      certifications: [...f.certifications, ...newCerts],
-      languages: [...f.languages, ...newLangs],
+      certifications: mergeArr(f.certifications, newCerts),
+      languages: mergeArr(f.languages, newLangs),
       links,
       education_level: f.education_level || ef.education_level || '',
       field_of_study: f.field_of_study || ef.field_of_study || '',
       education_institution: f.education_institution || ef.education_institution || '',
-      graduation_year: f.graduation_year || ef.graduation_year || ''
+      graduation_year: f.graduation_year || ef.graduation_year || '',
+      experience: f.experience.length > 0 ? f.experience : (structure.experience || []),
+      achievements: mergeArr(f.achievements, structure.achievements || []),
+      leadership: mergeArr(f.leadership, structure.leadership || []),
+      training: mergeArr(f.training, structure.training || []),
+      publications: mergeArr(f.publications, structure.publications || []),
+      volunteer: mergeArr(f.volunteer, structure.volunteer || []),
+      coursework: mergeArr(f.coursework, structure.coursework || []),
+      competitions: mergeArr(f.competitions, structure.competitions || []),
+      interests: f.interests.length > 0 ? f.interests : (structure.interests || []),
     }))
     setApplied(true)
   }
@@ -334,6 +388,17 @@ export default function OnboardingWizard() {
         Object.entries(form.links).filter(([, v]) => v && v.trim().length > 0)
       ),
       location: form.location.trim() || null,
+      summary: form.summary.trim() || null,
+      experience: form.experience,
+      email: form.email.trim() || null,
+      phone: form.phone.trim() || null,
+      achievements: form.achievements,
+      leadership: form.leadership,
+      training: form.training,
+      publications: form.publications,
+      volunteer: form.volunteer,
+      coursework: form.coursework,
+      competitions: form.competitions,
     }
   }
 
@@ -421,14 +486,14 @@ export default function OnboardingWizard() {
                   i < step
                     ? 'border-mint/40 bg-mint/15 text-mint'
                     : i === step
-                      ? 'border-primary-400/50 bg-primary-500/15 text-primary-200 shadow-glow'
-                      : 'border-white/10 bg-white/4 text-ink-faint'
+                      ? 'border-primary-400/50 bg-primary-500/15 text-primary-600 dark:text-primary-300 shadow-glow'
+                      : 'border-border bg-surface-raised text-ink-faint'
                 )}
               >
                 {i < step ? <Check className="h-4 w-4" /> : <s.icon className="h-4 w-4" />}
               </button>
               {i < STEPS.length - 1 && (
-                <div className="h-px flex-1 overflow-hidden rounded bg-white/10">
+                <div className="h-px flex-1 overflow-hidden rounded bg-border">
                   <div
                     className={cn('h-full bg-gradient-to-r from-primary-400 to-mint transition-all duration-500', i < step ? 'w-full' : 'w-0')}
                   />
@@ -441,9 +506,9 @@ export default function OnboardingWizard() {
           <p className="text-[13px] font-medium text-ink-muted">
             Step {step + 1} of {STEPS.length} — {STEPS[step].label}
           </p>
-          <span className="font-display text-[13px] font-bold text-primary-300">{Math.round(progress)}%</span>
+          <span className="font-display text-[13px] font-bold text-primary-700 dark:text-primary-300">{Math.round(progress)}%</span>
         </div>
-        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/8">
+        <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-border">
           <div
             className="h-full rounded-full bg-gradient-to-r from-primary-400 to-mint transition-all duration-500"
             style={{ width: `${progress}%` }}
@@ -461,6 +526,51 @@ export default function OnboardingWizard() {
         >
           <div className="glass-deep relative overflow-hidden rounded-3xl p-6 shadow-lift sm:p-9">
             <div aria-hidden className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-primary-500/12 blur-[70px]" />
+
+            {STEPS[step].id === 'resume' && (
+              <div className="relative">
+                <StepTitle
+                  icon={UploadCloud}
+                  title="Start with your resume"
+                  desc="Upload your resume and we'll extract everything — skills, projects, education, experience, certifications and more. You can also paste the text below."
+                />
+                <div className="mt-6 space-y-5">
+                  <ResumeUploader onParsed={handleParsed} />
+                  {extracted && (
+                    <>
+                      <ScoreBreakdown analysis={extracted.analysis} />
+                      <ResumeExtractPreview
+                        structure={extracted.structure}
+                        applied={applied}
+                        onApply={applyExtracted}
+                        existingSkills={form.skills.length}
+                        existingProjects={form.projects.length}
+                      />
+                    </>
+                  )}
+                  <div className="flex items-center gap-3 py-1">
+                    <div className="h-px flex-1 bg-border" />
+                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
+                      or paste your resume text
+                    </span>
+                    <div className="h-px flex-1 bg-border" />
+                  </div>
+                  <Textarea
+                    label="Resume text"
+                    id="resume"
+                    rows={5}
+                    value={form.resume_text}
+                    onChange={(e) => update('resume_text', e.target.value)}
+                    placeholder="Paste your resume text — or upload above."
+                    hint={
+                      <span className="inline-flex items-center gap-1.5">
+                        <UploadCloud className="h-3.5 w-3.5" /> Uploading is easiest — but pasting works too.
+                      </span>
+                    }
+                  />
+                </div>
+              </div>
+            )}
 
             {STEPS[step].id === 'about' && (
               <div className="relative">
@@ -506,6 +616,31 @@ export default function OnboardingWizard() {
                       />
                     </div>
                   )}
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <Input
+                      label="Email"
+                      id="email"
+                      type="email"
+                      value={form.email}
+                      onChange={(e) => update('email', e.target.value)}
+                      placeholder="e.g. you@example.com"
+                    />
+                    <Input
+                      label="Phone"
+                      id="phone"
+                      type="tel"
+                      value={form.phone}
+                      onChange={(e) => update('phone', e.target.value)}
+                      placeholder="e.g. +1 555 123 4567"
+                    />
+                  </div>
+                  <Input
+                    label="Location (city or country)"
+                    id="location"
+                    value={form.location}
+                    onChange={(e) => update('location', e.target.value)}
+                    placeholder="e.g. Mumbai, India · New York, US"
+                  />
                 </div>
               </div>
             )}
@@ -599,8 +734,8 @@ export default function OnboardingWizard() {
                             className={cn(
                               'flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-medium transition-all duration-200',
                               active
-                                ? 'border-primary-400/50 bg-primary-500/12 text-primary-200 shadow-glow'
-                                : 'border-white/10 bg-white/3 text-ink-muted hover:border-white/20 hover:text-ink-fg'
+                                ? 'border-primary-400/50 bg-primary-500/12 text-primary-600 dark:text-primary-300 shadow-glow'
+                                : 'border-border bg-surface-raised text-ink-muted hover:border-border hover:text-ink-fg'
                             )}
                           >
                             <interest.icon className={cn('h-5 w-5', interest.color)} />
@@ -621,13 +756,6 @@ export default function OnboardingWizard() {
                       <MultiSelect name="Employment type" options={EMPLOYMENT_TYPES} values={form.employment_type} onChange={(v) => update('employment_type', v)} />
                     </div>
                   </div>
-                  <Input
-                    label="Your location (city or country)"
-                    id="location"
-                    value={form.location}
-                    onChange={(e) => update('location', e.target.value)}
-                    placeholder="e.g. Mumbai, India · New York, US · Berlin, Germany"
-                  />
                 </div>
               </div>
             )}
@@ -679,58 +807,42 @@ export default function OnboardingWizard() {
               <div className="relative">
                 <StepTitle
                   icon={Briefcase}
-                  title="Your story"
-                  desc="Upload your resume and we'll extract your skills, projects, education and links — then score it like an ATS. No resume handy? Fill it in manually or skip."
+                  title="Experience & projects"
+                  desc="Review your extracted experience and projects — add or remove as needed."
                 />
                 <div className="mt-6 space-y-6">
-                  <div className="space-y-4">
-                    <ResumeUploader onParsed={handleParsed} />
-                    {extracted && (
-                      <>
-                        <ScoreBreakdown analysis={extracted.analysis} />
-                        <ResumeExtractPreview
-                          structure={extracted.structure}
-                          applied={applied}
-                          onApply={applyExtracted}
-                          existingSkills={form.skills.length}
-                          existingProjects={form.projects.length}
-                        />
-                      </>
-                    )}
-                    <div className="flex items-center gap-3 py-1">
-                      <div className="h-px flex-1 bg-white/8" />
-                      <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-faint">
-                        or fill it in manually
-                      </span>
-                      <div className="h-px flex-1 bg-white/8" />
+                  {form.experience.length > 0 && (
+                    <div>
+                      <p className="mb-2 text-[13px] font-medium text-ink-muted">Experience highlights</p>
+                      <div className="space-y-2">
+                        {form.experience.map((exp, i) => (
+                          <div key={i} className="flex items-start gap-2 rounded-xl border border-border bg-surface-raised p-3">
+                            <p className="flex-1 text-[13.5px] leading-relaxed text-ink-fg">{exp}</p>
+                            <button
+                              onClick={() => update('experience', form.experience.filter((_, j) => j !== i))}
+                              aria-label="Remove experience"
+                              className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-border text-ink-muted transition-colors hover:border-rose-soft/40 hover:text-rose-soft"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
                     </div>
-                  </div>
-                  <Textarea
-                    label="Resume text"
-                    id="resume"
-                    rows={5}
-                    value={form.resume_text}
-                    onChange={(e) => update('resume_text', e.target.value)}
-                    placeholder="Paste your resume text — or leave it for the upload above."
-                    hint={
-                      <span className="inline-flex items-center gap-1.5">
-                        <UploadCloud className="h-3.5 w-3.5" /> Uploading is easiest — but pasting works too.
-                      </span>
-                    }
-                  />
+                  )}
                   <div>
                     <div className="mb-2 flex items-center justify-between">
-                      <p className="text-[13px] font-medium text-ink-muted">Top projects</p>
+                      <p className="text-[13px] font-medium text-ink-muted">Projects</p>
                       <button
                         onClick={() => update('projects', [...form.projects, { name: '', description: '', link: '' }])}
-                        className="inline-flex items-center gap-1 rounded-lg border border-primary-400/30 bg-primary-500/10 px-3 py-1.5 text-xs font-semibold text-primary-200 transition-colors hover:bg-primary-500/20"
+                        className="inline-flex items-center gap-1 rounded-lg border border-primary-400/30 bg-primary-500/10 px-3 py-1.5 text-xs font-semibold text-primary-600 dark:text-primary-300 transition-colors hover:bg-primary-500/20"
                       >
                         <Plus className="h-3.5 w-3.5" /> Add project
                       </button>
                     </div>
                     <div className="space-y-3">
                       {form.projects.map((project, i) => (
-                        <div key={i} className="space-y-3 rounded-xl border border-white/8 bg-white/3 p-4">
+                        <div key={i} className="space-y-3 rounded-xl border border-border bg-surface-raised p-4">
                           <div className="flex items-center gap-2">
                             <Input
                               label="Project name"
@@ -745,7 +857,7 @@ export default function OnboardingWizard() {
                             <button
                               onClick={() => update('projects', form.projects.filter((_, j) => j !== i))}
                               aria-label="Remove project"
-                              className="mt-6 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 text-ink-muted transition-colors hover:border-rose-soft/40 hover:text-rose-soft"
+                              className="mt-6 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border text-ink-muted transition-colors hover:border-rose-soft/40 hover:text-rose-soft"
                             >
                               <Trash2 className="h-4 w-4" />
                             </button>
@@ -772,15 +884,12 @@ export default function OnboardingWizard() {
                         </div>
                       ))}
                       {form.projects.length === 0 && (
-                        <p className="rounded-xl border border-dashed border-white/12 px-4 py-5 text-center text-[13px] text-ink-faint">
+                        <p className="rounded-xl border border-dashed border-border px-4 py-5 text-center text-[13px] text-ink-faint">
                           No projects yet — add one or two to boost your profile.
                         </p>
                       )}
                     </div>
                   </div>
-                  <p className="text-center text-[12px] text-ink-faint">
-                    No resume? No problem — skip ahead. We&apos;ll help you build an ATS-ready one from your profile later.
-                  </p>
                 </div>
               </div>
             )}
@@ -790,9 +899,15 @@ export default function OnboardingWizard() {
                 <StepTitle
                   icon={Link2}
                   title="Professional extras"
-                  desc="Certifications, languages and links — optional but they make you matchable across more roles."
+                  desc="Certifications, languages, links and more — optional but they make you matchable across more roles."
                 />
                 <div className="mt-6 space-y-6">
+                  {form.summary && (
+                    <div>
+                      <p className="mb-2 text-[13px] font-medium text-ink-muted">Professional summary</p>
+                      <p className="rounded-xl border border-border bg-surface-raised px-4 py-3 text-[13.5px] leading-relaxed text-ink-fg">{form.summary}</p>
+                    </div>
+                  )}
                   <div>
                     <p className="mb-2 text-[13px] font-medium text-ink-muted">Certifications</p>
                     <TagInput
@@ -809,6 +924,69 @@ export default function OnboardingWizard() {
                       values={form.languages}
                       onChange={(v) => update('languages', v)}
                       placeholder="Type a language and press Enter — e.g. English"
+                    />
+                  </div>
+                  <div>
+                    <p className="mb-2 text-[13px] font-medium text-ink-muted">Achievements</p>
+                    <TagInput
+                      name="Achievements"
+                      values={form.achievements}
+                      onChange={(v) => update('achievements', v)}
+                      placeholder="e.g. Won 1st place at hackathon"
+                    />
+                  </div>
+                  <div>
+                    <p className="mb-2 text-[13px] font-medium text-ink-muted">Leadership</p>
+                    <TagInput
+                      name="Leadership"
+                      values={form.leadership}
+                      onChange={(v) => update('leadership', v)}
+                      placeholder="e.g. Led a team of 5 engineers"
+                    />
+                  </div>
+                  <div>
+                    <p className="mb-2 text-[13px] font-medium text-ink-muted">Training & workshops</p>
+                    <TagInput
+                      name="Training"
+                      values={form.training}
+                      onChange={(v) => update('training', v)}
+                      placeholder="e.g. AWS re:Invent 2024"
+                    />
+                  </div>
+                  <div>
+                    <p className="mb-2 text-[13px] font-medium text-ink-muted">Publications</p>
+                    <TagInput
+                      name="Publications"
+                      values={form.publications}
+                      onChange={(v) => update('publications', v)}
+                      placeholder="e.g. Research paper in IEEE"
+                    />
+                  </div>
+                  <div>
+                    <p className="mb-2 text-[13px] font-medium text-ink-muted">Volunteer work</p>
+                    <TagInput
+                      name="Volunteer"
+                      values={form.volunteer}
+                      onChange={(v) => update('volunteer', v)}
+                      placeholder="e.g. Teaching coding to underprivileged kids"
+                    />
+                  </div>
+                  <div>
+                    <p className="mb-2 text-[13px] font-medium text-ink-muted">Relevant coursework</p>
+                    <TagInput
+                      name="Coursework"
+                      values={form.coursework}
+                      onChange={(v) => update('coursework', v)}
+                      placeholder="e.g. Machine Learning, Data Structures"
+                    />
+                  </div>
+                  <div>
+                    <p className="mb-2 text-[13px] font-medium text-ink-muted">Competitions</p>
+                    <TagInput
+                      name="Competitions"
+                      values={form.competitions}
+                      onChange={(v) => update('competitions', v)}
+                      placeholder="e.g. ACM ICPC Regional Finalist"
                     />
                   </div>
                   <div className="space-y-4">
@@ -853,6 +1031,9 @@ export default function OnboardingWizard() {
                       label="Career stage"
                       value={CAREER_STAGES.find((c) => c.value === form.career_stage)?.label || form.career_stage || '—'}
                     />
+                    <ReviewRow label="Email" value={form.email || '—'} />
+                    <ReviewRow label="Phone" value={form.phone || '—'} />
+                    <ReviewRow label="Location" value={form.location || '—'} />
                     {!isStudentOrFresher && (
                       <>
                         <ReviewRow label="Years of experience" value={form.years_of_experience || '—'} />
@@ -889,9 +1070,17 @@ export default function OnboardingWizard() {
                       label="Resume"
                       value={form.resume_text ? `${form.resume_text.trim().length.toLocaleString()} characters pasted` : '—'}
                     />
+                    <ReviewRow label="Experience" value={form.experience.length > 0 ? `${form.experience.length} entries` : '—'} />
                     <ReviewRow label="Projects" value={form.projects.filter((p) => p.name.trim()).map((p) => p.name).join(', ') || '—'} />
                     <ReviewRow label="Certifications" value={form.certifications.join(', ') || '—'} />
                     <ReviewRow label="Languages" value={form.languages.join(', ') || '—'} />
+                    <ReviewRow label="Achievements" value={form.achievements.join(', ') || '—'} />
+                    <ReviewRow label="Leadership" value={form.leadership.join(', ') || '—'} />
+                    <ReviewRow label="Training" value={form.training.join(', ') || '—'} />
+                    <ReviewRow label="Publications" value={form.publications.join(', ') || '—'} />
+                    <ReviewRow label="Volunteer" value={form.volunteer.join(', ') || '—'} />
+                    <ReviewRow label="Coursework" value={form.coursework.join(', ') || '—'} />
+                    <ReviewRow label="Competitions" value={form.competitions.join(', ') || '—'} />
                     <ReviewRow
                       label="Links"
                       value={Object.entries(form.links).filter(([, v]) => v).map(([k]) => k[0].toUpperCase() + k.slice(1)).join(', ') || '—'}
@@ -958,7 +1147,7 @@ function StepTitle({ icon: Icon, title, desc }: { icon: typeof User; title: stri
   return (
     <div className="flex items-start gap-4">
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-primary-400/25 bg-primary-500/12">
-        <Icon className="h-6 w-6 text-primary-300" />
+        <Icon className="h-6 w-6 text-primary-700 dark:text-primary-300" />
       </span>
       <div>
         <h1 className="font-display text-2xl font-bold text-ink-fg">{title}</h1>
@@ -970,7 +1159,7 @@ function StepTitle({ icon: Icon, title, desc }: { icon: typeof User; title: stri
 
 function ReviewGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="rounded-xl border border-white/8 bg-white/3 p-4">
+    <div className="rounded-xl border border-border bg-surface-raised p-4">
       <p className="mb-3 text-xs font-semibold uppercase tracking-[0.1em] text-ink-faint">{title}</p>
       <div className="space-y-2.5">{children}</div>
     </div>
@@ -988,8 +1177,8 @@ function ReviewRow({ label, value }: { label: string; value: string }) {
 
 function SuccessStat({ label, value }: { label: string; value: string | number }) {
   return (
-    <div className="rounded-xl border border-white/8 bg-white/3 px-2 py-3">
-      <p className="font-display text-xl font-bold text-primary-200">{value}</p>
+    <div className="rounded-xl border border-border bg-surface-raised px-2 py-3">
+      <p className="font-display text-xl font-bold text-primary-600 dark:text-primary-300">{value}</p>
       <p className="mt-0.5 text-[11px] text-ink-faint">{label}</p>
     </div>
   )
@@ -1016,7 +1205,7 @@ function LinkField({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={label}
-        className="h-12 w-full rounded-xl border border-white/10 bg-ink-900/60 pl-10 pr-4 text-[14px] text-ink-fg placeholder:text-ink-faint/70 outline-none transition-all duration-300 hover:border-white/20 focus:border-primary-400/60 focus:ring-4 focus:ring-primary-400/10"
+        className="h-12 w-full rounded-xl border border-border bg-surface-raised pl-10 pr-4 text-[14px] text-ink-fg placeholder:text-ink-faint/70 outline-none transition-all duration-300 hover:border-border focus:border-primary-400/60 focus:ring-4 focus:ring-primary-400/10"
       />
     </div>
   )

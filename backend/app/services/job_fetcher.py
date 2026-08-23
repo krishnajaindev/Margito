@@ -17,13 +17,11 @@ import httpx
 from ..config import settings
 from .llm_client import llm_json
 from .recommender import recommend
+from .job_api_manager import search_jobs_multi, get_api_status
 
 logger = logging.getLogger("margito.job_fetcher")
 
 JSEARCH_BASE = "https://jsearch.p.rapidapi.com"
-_CACHE: Dict[str, List[Dict]] = {}
-_CACHE_TTL = 3600
-
 MAX_SEARCH_QUERIES = 3
 MAX_LLM_TITLES = 8
 
@@ -251,123 +249,7 @@ def _pick_search_queries(
     return queries
 
 
-# --- JSearch API (kept from original) ---
-
-def _cache_key(query: str, location: str, page: int) -> str:
-    raw = f"{query}|{location}|{page}"
-    return hashlib.md5(raw.encode()).hexdigest()
-
-
-def _parse_job(raw: Dict) -> Dict:
-    skills = raw.get("job_required_skills") or []
-    desc = raw.get("job_description") or ""
-    if not skills:
-        words = set()
-        for term in [
-            "Python", "JavaScript", "TypeScript", "React", "Next.js", "Node.js",
-            "Django", "FastAPI", "Flask", "Go", "Rust", "Java", "C++", "Swift",
-            "Kotlin", "Flutter", "Dart", "PostgreSQL", "MySQL", "MongoDB", "Redis",
-            "Docker", "Kubernetes", "AWS", "GCP", "Azure", "Terraform", "CI/CD",
-            "Linux", "Git", "REST", "GraphQL", "Machine Learning", "Deep Learning",
-            "PyTorch", "TensorFlow", "NLP", "SQL", "HTML", "CSS", "Tailwind CSS",
-            "Vue.js", "Angular", "Svelte", "Redux", "Figma", "Selenium", "Jest",
-            "Playwright", "Firebase", "Supabase", "Auth0", "Lua", "C#", "Ruby",
-            "PHP", "Scala", "Elixir", "Haskell", "Perl", "R", "MATLAB", "SAS",
-            "Power BI", "Tableau", "Salesforce", "HubSpot", "SEO", "Google Ads",
-            "Facebook Ads", "JIRA", "Confluence", "Agile", "Scrum",
-        ]:
-            if term.lower() in desc.lower():
-                words.add(term)
-        skills = list(words)[:10]
-
-    title = raw.get("job_title") or "Unknown Role"
-    company = raw.get("employer_name") or "Unknown Company"
-    city = raw.get("job_city") or ""
-    state = raw.get("job_state") or ""
-    country = raw.get("job_country") or ""
-    location_parts = [p for p in [city, state, country] if p]
-    location = ", ".join(location_parts) if location_parts else "Remote"
-
-    emp_type = (raw.get("job_employment_type") or "Full-time").title()
-    posted = raw.get("job_posted_at_datetime_utc") or ""
-
-    apply_link = raw.get("job_apply_link") or ""
-    if not apply_link:
-        opts = raw.get("apply_options") or []
-        if opts:
-            apply_link = opts[0].get("apply_link") or ""
-
-    job_id = raw.get("job_id") or ""
-    short_id = hashlib.md5(job_id.encode()).hexdigest()[:12]
-
-    min_sal = raw.get("job_min_salary")
-    max_sal = raw.get("job_max_salary")
-    salary_period = (raw.get("job_salary_period") or "").upper()
-    salary_str = raw.get("job_salary_string") or ""
-    if not salary_str and min_sal:
-        period = {"YEAR": "/yr", "MONTH": "/mo", "HOUR": "/hr", "WEEK": "/wk"}.get(salary_period, "")
-        if max_sal:
-            salary_str = f"${int(min_sal):,} - ${int(max_sal):,}{period}"
-        else:
-            salary_str = f"${int(min_sal):,}{period}"
-
-    return {
-        "id": f"live-{short_id}",
-        "title": title,
-        "company": company,
-        "location": location,
-        "employment_type": emp_type,
-        "posted_at": posted[:10] if posted else "",
-        "description": (desc or "")[:2000],
-        "required_skills": skills,
-        "nice_to_have": [],
-        "url": apply_link,
-        "source": raw.get("job_publisher") or "jsearch",
-        "employer_logo": raw.get("employer_logo") or "",
-        "employer_website": raw.get("employer_website") or "",
-        "is_remote": bool(raw.get("job_is_remote")),
-        "salary": salary_str,
-        "min_salary": min_sal,
-        "max_salary": max_sal,
-        "benefits": raw.get("job_benefits_strings") or raw.get("job_benefits") or [],
-    }
-
-
-async def _jsearch_request(query: str, location: str = "", page: int = 1, num_pages: int = 1) -> List[Dict]:
-    if not settings.JSEARCH_API_KEY:
-        return []
-
-    params = {
-        "query": query,
-        "page": str(page),
-        "num_pages": str(num_pages),
-    }
-    if location:
-        params["location"] = location
-        params["num_pages"] = "1"
-    else:
-        params["country"] = "us"
-
-    headers = {
-        "x-rapidapi-host": "jsearch.p.rapidapi.com",
-        "x-rapidapi-key": settings.JSEARCH_API_KEY,
-    }
-
-    try:
-        async with httpx.AsyncClient(timeout=20) as client:
-            resp = await client.get(
-                f"{JSEARCH_BASE}/search",
-                params=params,
-                headers=headers,
-            )
-            if resp.status_code != 200:
-                logger.warning("JSearch returned %s for query=%s", resp.status_code, query)
-                return []
-            data = resp.json()
-            return [_parse_job(j) for j in (data.get("data") or [])]
-    except Exception as exc:
-        logger.warning("JSearch API failed for query=%s: %s", query, exc)
-        return []
+# --- Job search now uses multi-API manager (job_api_manager.py) ---
 
 
 async def search_jobs(
@@ -376,14 +258,8 @@ async def search_jobs(
     page: int = 1,
     num_pages: int = 1,
 ) -> List[Dict]:
-    cache_key = _cache_key(query, location, page)
-    if cache_key in _CACHE:
-        return _CACHE[cache_key]
-
-    jobs = await _jsearch_request(query, location=location, page=page, num_pages=num_pages)
-    if jobs:
-        _CACHE[cache_key] = jobs
-    return jobs
+    """Search jobs using the multi-API fallback chain (JSearch → Jooble → Adzuna → Remotive → Arbeitnow)."""
+    return await search_jobs_multi(query, location=location, page=page)
 
 
 def _deduplicate_jobs(jobs: List[Dict]) -> List[Dict]:

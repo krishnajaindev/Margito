@@ -64,10 +64,10 @@ export default function RoadmapTimeline({
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
             <div className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-primary-400/25 bg-primary-500/12">
-              <BookOpen className="h-6 w-6 text-primary-300" />
+              <BookOpen className="h-6 w-6 text-primary-700 dark:text-primary-300" />
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary-300">Your roadmap</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-primary-700 dark:text-primary-300">Your roadmap</p>
               <h2 className="font-display text-lg font-bold text-ink-fg">{roleTitle}</h2>
             </div>
           </div>
@@ -86,7 +86,7 @@ export default function RoadmapTimeline({
         </div>
       </div>
 
-      <div className="relative space-y-6 before:absolute before:left-[27px] before:top-3 before:h-[calc(100%-24px)] before:w-px before:bg-gradient-to-b before:from-primary-400/40 before:via-white/10 before:to-transparent sm:space-y-7">
+      <div className="relative space-y-6 before:absolute before:left-[27px] before:top-3 before:h-[calc(100%-24px)] before:w-px before:bg-gradient-to-b before:from-primary-400/40 before:via-border before:to-transparent sm:space-y-7">
         {stages.map((stage, idx) => {
           const isComplete = completed.has(idx)
           const isExpanded = expanded.has(idx)
@@ -107,7 +107,7 @@ export default function RoadmapTimeline({
                   'absolute left-0 top-1 z-10 flex h-14 w-14 items-center justify-center rounded-2xl border transition-all duration-300',
                   isComplete
                     ? 'border-mint/40 bg-mint/15 shadow-[0_0_0_1px_rgba(52,211,153,0.15)]'
-                    : 'border-primary-400/30 bg-ink-850 shadow-glow'
+                    : 'border-primary-400/30 bg-surface-raised shadow-glow'
                 )}
               >
                 <span className="font-display text-sm font-bold text-ink-fg">{idx + 1}</span>
@@ -134,7 +134,7 @@ export default function RoadmapTimeline({
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-3">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-2.5 py-1 text-xs font-medium text-ink-muted ring-1 ring-inset ring-white/10">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-raised px-2.5 py-1 text-xs font-medium text-ink-muted ring-1 ring-inset ring-border">
                       <Clock className="h-3.5 w-3.5" /> ~{stage.estimated_hours}h
                     </span>
                     <ChevronDown
@@ -149,7 +149,7 @@ export default function RoadmapTimeline({
                   transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
                   className="overflow-hidden"
                 >
-                  <div className="border-t border-white/8 px-5 pb-5 pt-4">
+                  <div className="border-t border-border px-5 pb-5 pt-4">
                     {stage.skills.length > 0 && (
                       <div className="mb-4 flex flex-wrap gap-1.5">
                         {stage.skills.map((s) => (
@@ -166,7 +166,7 @@ export default function RoadmapTimeline({
                             href={r.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="group flex items-center gap-2.5 rounded-xl border border-white/8 bg-white/3 px-3.5 py-2.5 text-sm text-ink-muted transition-all hover:border-primary-400/30 hover:text-ink-fg"
+                            className="group flex items-center gap-2.5 rounded-xl border border-border bg-surface-raised px-3.5 py-2.5 text-sm text-ink-muted transition-all hover:border-primary-400/30 hover:text-ink-fg"
                           >
                             <span className="h-1.5 w-1.5 rounded-full bg-cyan-glow/70" />
                             <span className="flex-1 truncate">{r.title ?? r.url}</span>
@@ -182,13 +182,13 @@ export default function RoadmapTimeline({
                         'mt-4 inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-semibold transition-all duration-200 disabled:opacity-60',
                         isComplete
                           ? 'bg-mint/12 text-mint ring-1 ring-inset ring-mint/30'
-                          : 'bg-white/5 text-ink-muted ring-1 ring-inset ring-white/10 hover:text-ink-fg'
+                          : 'bg-surface-raised text-ink-muted ring-1 ring-inset ring-border hover:text-ink-fg'
                       )}
                     >
                       <span
                         className={cn(
                           'flex h-4.5 w-4.5 items-center justify-center rounded-md border transition-colors',
-                          isComplete ? 'border-mint bg-mint' : 'border-white/20'
+                          isComplete ? 'border-mint bg-mint' : 'border-border'
                         )}
                       >
                         {isComplete && <Check className="h-3 w-3 text-ink-950" />}

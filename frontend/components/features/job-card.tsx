@@ -25,13 +25,13 @@ function timeAgo(dateStr: string): string {
 
 function publisherBadge(source: string): { label: string; color: string } {
   const s = (source || '').toLowerCase()
-  if (s.includes('linkedin')) return { label: 'LinkedIn', color: 'bg-blue-500/15 text-blue-300 ring-blue-500/30' }
-  if (s.includes('indeed')) return { label: 'Indeed', color: 'bg-blue-600/15 text-blue-200 ring-blue-600/30' }
-  if (s.includes('glassdoor')) return { label: 'Glassdoor', color: 'bg-green-500/15 text-green-300 ring-green-500/30' }
-  if (s.includes('ziprecruiter')) return { label: 'ZipRecruiter', color: 'bg-purple-500/15 text-purple-300 ring-purple-500/30' }
-  if (s.includes('wellfound') || s.includes('angel')) return { label: 'Wellfound', color: 'bg-orange-500/15 text-orange-300 ring-orange-500/30' }
-  if (s.includes('github')) return { label: 'GitHub', color: 'bg-zinc-400/15 text-zinc-300 ring-zinc-400/30' }
-  return { label: source || 'Job Board', color: 'bg-white/10 text-ink-muted ring-white/15' }
+  if (s.includes('linkedin')) return { label: 'LinkedIn', color: 'bg-blue-500/15 text-blue-600 ring-blue-500/30 dark:text-blue-300' }
+  if (s.includes('indeed')) return { label: 'Indeed', color: 'bg-blue-600/15 text-blue-700 ring-blue-600/30 dark:text-blue-200' }
+  if (s.includes('glassdoor')) return { label: 'Glassdoor', color: 'bg-green-500/15 text-green-700 ring-green-500/30 dark:text-green-300' }
+  if (s.includes('ziprecruiter')) return { label: 'ZipRecruiter', color: 'bg-purple-500/15 text-purple-700 ring-purple-500/30 dark:text-purple-300' }
+  if (s.includes('wellfound') || s.includes('angel')) return { label: 'Wellfound', color: 'bg-orange-500/15 text-orange-700 ring-orange-500/30 dark:text-orange-300' }
+  if (s.includes('github')) return { label: 'GitHub', color: 'bg-zinc-400/15 text-zinc-700 ring-zinc-400/30 dark:text-zinc-300' }
+  return { label: source || 'Job Board', color: 'bg-surface-raised text-ink-muted ring-border' }
 }
 
 function CompanyLogo({ logo, company }: { logo?: string; company: string }) {
@@ -39,7 +39,7 @@ function CompanyLogo({ logo, company }: { logo?: string; company: string }) {
   if (!logo || failed) {
     const initials = (company || '?').split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase()
     return (
-      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-gradient-to-br from-white/8 to-white/2 text-xs font-bold text-primary-300">
+      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-raised text-xs font-bold text-primary-600 dark:text-primary-300">
         {initials}
       </div>
     )
@@ -48,7 +48,7 @@ function CompanyLogo({ logo, company }: { logo?: string; company: string }) {
     <img
       src={logo}
       alt={company}
-      className="h-10 w-10 shrink-0 rounded-xl border border-white/10 bg-white/5 object-contain p-0.5"
+      className="h-10 w-10 shrink-0 rounded-xl border border-border bg-surface-raised object-contain p-0.5"
       onError={() => setFailed(true)}
     />
   )
@@ -99,22 +99,22 @@ export default function JobCard({ job, delay = 0, onClick }: { job: JobMatch; de
           {badge.label}
         </span>
         {empType && (
-          <span className="inline-flex items-center gap-1 rounded-md bg-white/6 px-2 py-0.5 text-[10px] font-medium text-ink-muted ring-1 ring-inset ring-white/8">
+          <span className="inline-flex items-center gap-1 rounded-md bg-surface-raised px-2 py-0.5 text-[10px] font-medium text-ink-muted ring-1 ring-inset ring-border">
             <Briefcase className="h-2.5 w-2.5" /> {empType}
           </span>
         )}
         {job.is_remote && (
-          <span className="inline-flex items-center gap-1 rounded-md bg-teal-500/12 px-2 py-0.5 text-[10px] font-semibold text-teal-300 ring-1 ring-inset ring-teal-500/25">
+          <span className="inline-flex items-center gap-1 rounded-md bg-teal-500/12 px-2 py-0.5 text-[10px] font-semibold text-teal-700 ring-1 ring-inset ring-teal-500/25 dark:text-teal-300">
             <Wifi className="h-2.5 w-2.5" /> Remote
           </span>
         )}
         {job.salary && (
-          <span className="inline-flex items-center rounded-md bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-300 ring-1 ring-inset ring-emerald-500/25">
+          <span className="inline-flex items-center rounded-md bg-emerald-500/12 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-500/25 dark:text-emerald-300">
             {job.salary}
           </span>
         )}
         {timeDisplay && (
-          <span className="inline-flex items-center gap-1 rounded-md bg-white/6 px-2 py-0.5 text-[10px] font-medium text-ink-muted ring-1 ring-inset ring-white/8">
+          <span className="inline-flex items-center gap-1 rounded-md bg-surface-raised px-2 py-0.5 text-[10px] font-medium text-ink-muted ring-1 ring-inset ring-border">
             <Clock className="h-2.5 w-2.5" /> {timeDisplay}
           </span>
         )}

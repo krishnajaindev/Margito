@@ -32,10 +32,22 @@ class ProfileIn(BaseModel):
     employment_type: List[str] = []
     availability: Optional[str] = None
     projects: List[ProjectItem] = []
+    experience: List[str] = []
+    summary: Optional[str] = None
+    email: Optional[str] = None
+    phone: Optional[str] = None
     certifications: List[str] = []
     languages: List[str] = []
     links: Dict[str, str] = {}
     location: Optional[str] = None
+    # Extended sections
+    achievements: List[str] = []
+    leadership: List[str] = []
+    training: List[str] = []
+    publications: List[str] = []
+    volunteer: List[str] = []
+    coursework: List[str] = []
+    competitions: List[str] = []
 
 
 class ProfileOut(ProfileIn):

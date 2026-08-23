@@ -134,6 +134,8 @@
   ::-webkit-scrollbar-thumb { border-radius: 999px; }
   .light ::-webkit-scrollbar-thumb { background: rgba(120,100,60,0.15); }
   .dark ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); }
+  .light select option { background: #ffffff; color: #1c1917; }
+  .dark select option { background: #1c1917; color: #fafaf9; }
 }
 
 @layer components {

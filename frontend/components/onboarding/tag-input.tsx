@@ -54,8 +54,8 @@ export default function TagInput({
           placeholder={placeholder}
           disabled={values.length >= max}
           className={cn(
-            'h-11 w-full rounded-xl border border-white/10 bg-ink-900/60 px-4 text-[14px] text-ink-fg placeholder:text-ink-faint/70 outline-none transition-all duration-300',
-            'hover:border-white/20 focus:border-primary-400/60 focus:ring-4 focus:ring-primary-400/10',
+            'h-11 w-full rounded-xl border border-border bg-surface-raised px-4 text-[14px] text-ink-fg placeholder:text-ink-faint/70 outline-none transition-all duration-300',
+            'hover:border-border focus:border-primary-400/60 focus:ring-4 focus:ring-primary-400/10',
             values.length >= max && 'opacity-50'
           )}
         />
@@ -66,7 +66,7 @@ export default function TagInput({
               add(draft)
             }}
             aria-label={`Add ${name}`}
-            className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg bg-primary-500/20 text-primary-200 transition-colors hover:bg-primary-500/35"
+            className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg bg-primary-500/20 text-primary-600 dark:text-primary-300 transition-colors hover:bg-primary-500/35"
           >
             <Plus className="h-4 w-4" />
           </button>
@@ -89,7 +89,7 @@ export default function TagInput({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.85 }}
                 transition={{ type: 'spring', stiffness: 400, damping: 25 }}
-                className="group inline-flex items-center gap-1.5 rounded-lg border border-primary-400/25 bg-primary-500/10 py-1 pl-2.5 pr-1 text-[13px] font-medium text-primary-200"
+                className="group inline-flex items-center gap-1.5 rounded-lg border border-primary-400/25 bg-primary-500/10 py-1 pl-2.5 pr-1 text-[13px] font-medium text-primary-600 dark:text-primary-300"
               >
                 {value}
                 <button

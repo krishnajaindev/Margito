@@ -140,7 +140,7 @@ export default function RecommendationsPage() {
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className="mx-auto max-w-2xl text-center"
       >
-        <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary-400/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary-300">
+        <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary-400/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary-700 dark:text-primary-300">
           <Compass className="h-3.5 w-3.5" /> Career matching engine
         </span>
         <h1 className="font-display text-4xl font-bold text-ink-fg md:text-5xl">
@@ -265,7 +265,7 @@ export default function RecommendationsPage() {
             title="No matches found"
             description="We couldn't find roles for that input. Try adding a few skills like Python or React, or broaden your interests."
             action={
-              <button onClick={() => setHasSearched(false)} className="text-sm font-semibold text-primary-300 hover:text-primary-200">
+              <button onClick={() => setHasSearched(false)} className="text-sm font-semibold text-primary-600 hover:text-primary-700 dark:text-primary-300 dark:hover:text-primary-200">
                 Try again
               </button>
             }

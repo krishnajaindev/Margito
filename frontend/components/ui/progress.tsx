@@ -51,7 +51,7 @@ export default function Progress({ value, className, barClassName, showLabel, la
           )}
         </div>
       )}
-      <div ref={ref} className={cn('w-full overflow-hidden rounded-full bg-white/8', sizeMap[size], className)}>
+      <div ref={ref} className={cn('w-full overflow-hidden rounded-full bg-surface-raised', sizeMap[size], className)}>
         <div
           className={cn(
             'h-full rounded-full bg-gradient-to-r transition-[width] duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]',

@@ -26,6 +26,8 @@ interface AuthContextValue {
   user: AuthUser | null
   isAuthenticated: boolean
   loading: boolean
+  /** The raw JWT — needed for cross-origin WebSocket connections. */
+  token: string | null
   /** True once the user has completed onboarding (a profile exists). */
   onboarded: boolean
   /** True once we've checked whether a profile exists. */
@@ -64,7 +66,7 @@ function AuthGateScreen({ error, onRetry }: { error: boolean; onRetry: () => voi
             <p className="text-sm font-medium text-ink-muted">We couldn&apos;t verify your account.</p>
             <button
               onClick={onRetry}
-              className="mt-1 rounded-full border border-primary-400/30 bg-primary-500/15 px-5 py-2 text-[13px] font-semibold text-primary-200 transition-colors hover:bg-primary-500/25"
+              className="mt-1 rounded-full border border-primary-400/30 bg-primary-500/15 px-5 py-2 text-[13px] font-semibold text-primary-600 dark:text-primary-300 transition-colors hover:bg-primary-500/25"
             >
               Retry
             </button>
@@ -81,6 +83,7 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
+  const [token, setToken] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [onboarded, setOnboarded] = useState(false)
   const [profileChecked, setProfileChecked] = useState(false)
@@ -144,8 +147,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(
     async (email: string, password: string) => {
-      const data = await apiPost<{ user: AuthUser }>('/auth/login', { email, password })
+      const data = await apiPost<{ user: AuthUser; access_token: string }>('/auth/login', { email, password })
       setUser(data.user)
+      setToken(data.access_token)
       setProfileChecked(false)
       const done = await refreshProfile()
       return { user: data.user, onboarded: done }
@@ -155,8 +159,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback(
     async (name: string, email: string, password: string) => {
-      const data = await apiPost<{ user: AuthUser }>('/auth/register', { name, email, password })
+      const data = await apiPost<{ user: AuthUser; access_token: string }>('/auth/register', { name, email, password })
       setUser(data.user)
+      setToken(data.access_token)
       setProfileChecked(false)
       const done = await refreshProfile()
       return { user: data.user, onboarded: done }
@@ -171,6 +176,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       /* cookie is cleared best-effort */
     }
     setUser(null)
+    setToken(null)
     setOnboarded(false)
     setProfileChecked(false)
     setProfileError(false)
@@ -181,6 +187,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       user,
       isAuthenticated: !!user,
       loading,
+      token,
       onboarded,
       profileChecked,
       profileError,
@@ -189,7 +196,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       logout,
       refreshProfile
     }),
-    [user, loading, onboarded, profileChecked, profileError, login, register, logout, refreshProfile]
+    [user, loading, token, onboarded, profileChecked, profileError, login, register, logout, refreshProfile]
   )
 
   /* Never mount a page (and never show tabs) until we KNOW whether the user has

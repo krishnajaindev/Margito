@@ -36,11 +36,13 @@ import ScoreRing from '../../components/ui/score-ring'
 import { cn } from '../../lib/utils'
 import { useVoiceInterview } from '../../lib/use-voice'
 import { useVoiceAgent } from '../../lib/use-voice-agent'
+import { useAuth } from '../../lib/auth'
 
 type View = 'setup' | 'live' | 'report' | 'reports'
 
 export default function InterviewPage() {
   const reduce = useReducedMotion()
+  const { token } = useAuth()
   const voice = useVoiceInterview()
   const agent = useVoiceAgent()
 
@@ -105,7 +107,7 @@ export default function InterviewPage() {
               setLoading(false)
             },
           },
-          { initialText: res.current_question ?? undefined }
+          { initialText: res.current_question ?? undefined, token }
         )
       }
     } catch (err) {
@@ -202,7 +204,7 @@ export default function InterviewPage() {
         transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
         className="mx-auto max-w-2xl text-center"
       >
-        <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary-400/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary-300">
+        <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-primary-400/25 bg-primary-500/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-primary-700 dark:text-primary-300">
           <Rocket className="h-3.5 w-3.5" /> AI agent interviews
         </span>
         <h1 className="font-display text-4xl font-bold text-ink-fg md:text-5xl">
@@ -227,11 +229,11 @@ export default function InterviewPage() {
       {/* ─── SETUP VIEW ─── */}
       {view === 'setup' && (
         <>
-          <div className="relative mx-auto mt-10 flex max-w-md items-center justify-center gap-1 rounded-full border border-white/10 bg-white/3 p-1">
+          <div className="relative mx-auto mt-10 flex max-w-md items-center justify-center gap-1 rounded-full border border-border bg-surface-raised p-1">
             <button
               type="button"
               onClick={() => setView('setup')}
-              className="flex-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors bg-primary-500/20 text-primary-200"
+              className="flex-1 rounded-full px-4 py-2 text-sm font-semibold transition-colors bg-primary-500/20 text-primary-600 dark:text-primary-300"
             >
               New interview
             </button>
@@ -265,17 +267,17 @@ export default function InterviewPage() {
                 type="button"
                 onClick={() => handleStart('text')}
                 disabled={starting}
-                className="group glass relative overflow-hidden rounded-2xl border border-white/10 p-8 text-left transition-all duration-300 hover:border-primary-400/40 hover:shadow-glow"
+                className="group glass relative overflow-hidden rounded-2xl border border-border p-8 text-left transition-all duration-300 hover:border-primary-400/40 hover:shadow-glow"
               >
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-primary-400/25 bg-primary-500/10 transition-colors group-hover:bg-primary-500/20">
-                  <MessageSquareText className="h-7 w-7 text-primary-300" />
+                  <MessageSquareText className="h-7 w-7 text-primary-700 dark:text-primary-300" />
                 </div>
                 <h3 className="mt-5 text-lg font-bold text-ink-fg">Text interview</h3>
                 <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                   Type your answers. The interviewer asks follow-ups based on your resume and
                   profile, challenges wrong answers, and adapts in real time.
                 </p>
-                <div className="mt-5 flex items-center gap-1.5 text-xs font-semibold text-primary-300">
+                <div className="mt-5 flex items-center gap-1.5 text-xs font-semibold text-primary-700 dark:text-primary-300">
                   Start <ChevronRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </div>
               </button>
@@ -289,14 +291,14 @@ export default function InterviewPage() {
                   'group glass relative overflow-hidden rounded-2xl border p-8 text-left transition-all duration-300',
                   agent.supported
                     ? 'border-white/10 hover:border-mint/40 hover:shadow-glow'
-                    : 'border-white/5 opacity-60 cursor-not-allowed'
+                    : 'border-border opacity-60 cursor-not-allowed'
                 )}
               >
                 <div className={cn(
                   'flex h-14 w-14 items-center justify-center rounded-2xl border transition-colors',
                   agent.supported
                     ? 'border-mint/25 bg-mint/10 group-hover:bg-mint/20'
-                    : 'border-white/10 bg-white/5'
+                    : 'border-border bg-surface-raised'
                 )}>
                   {agent.supported ? <AudioLines className="h-7 w-7 text-mint" /> : <MicOff className="h-7 w-7 text-ink-muted" />}
                 </div>
@@ -369,7 +371,7 @@ export default function InterviewPage() {
                     className="glass group flex w-full items-center justify-between gap-4 rounded-2xl p-4 text-left transition-colors hover:border-primary-400/40 sm:p-5"
                   >
                     <div className="flex min-w-0 items-center gap-4">
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-sm font-bold text-primary-300">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-border bg-surface-raised text-sm font-bold text-primary-700 dark:text-primary-300">
                         {s.role_title?.charAt(0) ?? 'I'}
                       </span>
                       <div className="min-w-0">
@@ -385,7 +387,7 @@ export default function InterviewPage() {
                         <span className={cn(
                           'flex h-11 w-11 items-center justify-center rounded-xl text-sm font-bold ring-1 ring-inset',
                           scoreNum >= 80 ? 'bg-mint/10 text-mint ring-mint/20' :
-                          scoreNum >= 60 ? 'bg-primary-500/10 text-primary-300 ring-primary-400/20' :
+                           scoreNum >= 60 ? 'bg-primary-500/10 text-primary-700 dark:text-primary-300 ring-primary-400/20' :
                           'bg-rose-soft/10 text-rose-soft ring-rose-soft/20'
                         )}>
                           {scoreNum}
@@ -430,7 +432,7 @@ export default function InterviewPage() {
                  loading ? 'Thinking…' :
                  voice.listening ? 'Listening…' : 'Live'}
               </Badge>
-              <span className="rounded-full bg-white/5 px-3 py-1.5 text-xs font-semibold text-ink-muted ring-1 ring-inset ring-white/10">
+              <span className="rounded-full bg-surface-raised px-3 py-1.5 text-xs font-semibold text-ink-muted ring-1 ring-inset ring-border">
                 Q {interviewerCount}
               </span>
               <button onClick={handleReset} className="inline-flex items-center gap-1.5 text-xs font-semibold text-ink-muted transition-colors hover:text-rose-soft">
@@ -446,11 +448,11 @@ export default function InterviewPage() {
                   className={cn(
                     'max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed',
                     msg.role === 'interviewer'
-                      ? 'glass border-white/10 text-ink-fg'
+                      ? 'glass border-border text-ink-fg'
                       : 'border border-primary-400/25 bg-primary-500/15 text-ink-fg'
                   )}
                 >
-                  <p className={cn('mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide', msg.role === 'interviewer' ? 'text-primary-300' : 'text-mint')}>
+                  <p className={cn('mb-1 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide', msg.role === 'interviewer' ? 'text-primary-700 dark:text-primary-300' : 'text-mint')}>
                     {msg.role === 'interviewer' ? <Bot className="h-3 w-3" /> : <User className="h-3 w-3" />}
                     {msg.role === 'interviewer' ? 'Interviewer' : 'You'}
                   </p>
@@ -502,7 +504,7 @@ export default function InterviewPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="mt-6">
-              <div className="rounded-2xl border border-white/10 bg-white/3 p-4 transition-colors focus-within:border-primary-400/60">
+              <div className="rounded-2xl border border-border bg-surface-raised p-4 transition-colors focus-within:border-primary-400/60">
                 <Textarea
                   label="Your answer"
                   id="answer"
@@ -539,7 +541,7 @@ export default function InterviewPage() {
             <div className="flex-1">
               <h3 className="font-display text-xl font-bold text-ink-fg">Interview complete</h3>
               {report.verdict && (
-                <p className="mt-1 text-sm font-semibold text-primary-300">Verdict: {report.verdict}</p>
+                <p className="mt-1 text-sm font-semibold text-primary-700 dark:text-primary-300">Verdict: {report.verdict}</p>
               )}
               {report.readiness_level && (
                 <p className="mt-0.5 text-xs text-ink-muted">{report.readiness_level}</p>
@@ -561,7 +563,7 @@ export default function InterviewPage() {
           >
             <div className="mb-5 flex items-center gap-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-primary-400/25 bg-primary-500/10">
-                <TrendingUp className="h-5 w-5 text-primary-300" />
+                <TrendingUp className="h-5 w-5 text-primary-700 dark:text-primary-300" />
               </span>
               <h4 className="font-display text-lg font-bold text-ink-fg">Competency scores</h4>
             </div>
@@ -572,12 +574,12 @@ export default function InterviewPage() {
                     <p className="text-sm font-medium text-ink-fg capitalize">{key.replace(/_/g, ' ')}</p>
                     <p className={cn(
                       'text-sm font-bold',
-                      value >= 80 ? 'text-mint' : value >= 60 ? 'text-primary-300' : value >= 40 ? 'text-amber-soft' : 'text-rose-soft'
+                      value >= 80 ? 'text-mint' : value >= 60 ? 'text-primary-700 dark:text-primary-300' : value >= 40 ? 'text-amber-soft' : 'text-rose-soft'
                     )}>
                       {Math.round(value)}<span className="text-xs text-ink-muted">/100</span>
                     </p>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-white/5">
+                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface-raised">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${value}%` }}
@@ -623,7 +625,7 @@ export default function InterviewPage() {
                 {report.interview_insights.surprising_moments && (
                   <div className="flex items-start gap-2">
                     <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary-300" />
-                    <p><span className="font-semibold text-primary-300">Notable moments: </span><span className="text-ink-muted">{report.interview_insights.surprising_moments}</span></p>
+                    <p><span className="font-semibold text-primary-700 dark:text-primary-300">Notable moments: </span><span className="text-ink-muted">{report.interview_insights.surprising_moments}</span></p>
                   </div>
                 )}
               </div>
@@ -646,7 +648,7 @@ export default function InterviewPage() {
               </div>
               <div className="space-y-4">
                 {report.question_breakdown.map((review, i) => (
-                  <div key={i} className="rounded-xl border border-white/8 bg-white/3 p-4">
+                  <div key={i} className="rounded-xl border border-border bg-surface-raised p-4">
                     <div className="flex items-start justify-between gap-3">
                       <p className="text-sm font-semibold text-ink-fg">Q{i + 1}. {review.question}</p>
                       <div className="flex shrink-0 items-center gap-2">

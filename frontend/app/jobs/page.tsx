@@ -222,7 +222,7 @@ export default function JobsPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter results by keyword…"
-              className="h-11 w-full rounded-xl border border-white/10 bg-white/4 pl-10 pr-4 text-sm text-ink-fg placeholder:text-ink-faint/70 outline-none transition-all focus:border-primary-400/60 focus:ring-4 focus:ring-primary-400/10"
+              className="h-11 w-full rounded-xl border border-border bg-surface-raised pl-10 pr-4 text-sm text-ink-fg placeholder:text-ink-faint outline-none transition-all focus:border-primary-400/60 focus:ring-4 focus:ring-primary-400/10"
             />
           </div>
           <div className="flex items-center gap-2">
@@ -231,14 +231,14 @@ export default function JobsPage() {
               className={cn(
                 'inline-flex h-11 items-center gap-2 rounded-xl border px-4 text-sm font-semibold transition-all',
                 showFilters || activeFilterCount > 0
-                  ? 'border-primary-400/40 bg-primary-500/15 text-primary-200'
-                  : 'border-white/10 bg-white/4 text-ink-muted hover:text-ink-fg'
+                  ? 'border-primary-400/40 bg-primary-500/15 text-primary-600 dark:text-primary-300'
+                  : 'border-border bg-surface-raised text-ink-muted hover:text-ink-fg'
               )}
             >
               <SlidersHorizontal className="h-4 w-4" />
               Filters
               {activeFilterCount > 0 && (
-                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary-400/30 px-1.5 text-[10px] font-bold text-primary-100">
+                <span className="flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary-500/25 px-1.5 text-[10px] font-bold text-primary-700 dark:text-primary-200">
                   {activeFilterCount}
                 </span>
               )}
@@ -247,7 +247,7 @@ export default function JobsPage() {
               <select
                 value={sort}
                 onChange={(e) => setSort(e.target.value as SortKey)}
-                className="h-11 appearance-none rounded-xl border border-white/10 bg-white/4 pl-4 pr-9 text-sm font-semibold text-ink-muted outline-none transition-all focus:border-primary-400/60"
+                className="h-11 appearance-none rounded-xl border border-border bg-surface-raised pl-4 pr-9 text-sm font-semibold text-ink-muted outline-none transition-all focus:border-primary-400/60"
               >
                 <option value="relevance">Best match</option>
                 <option value="salary_high">Salary: high to low</option>
@@ -265,7 +265,7 @@ export default function JobsPage() {
             initial={reduce ? undefined : { opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            className="mt-4 overflow-hidden rounded-2xl border border-white/10 bg-white/3 p-5"
+            className="mt-4 overflow-hidden rounded-2xl border border-border bg-surface-raised p-5"
           >
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {/* Work mode */}
@@ -283,8 +283,8 @@ export default function JobsPage() {
                       className={cn(
                         'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ring-1 ring-inset',
                         filters[key]
-                          ? 'bg-primary-500/20 text-primary-200 ring-primary-400/40'
-                          : 'bg-white/5 text-ink-muted ring-white/8 hover:text-ink-fg'
+                          ? 'bg-primary-500/15 text-primary-600 ring-primary-400/35 dark:bg-primary-500/20 dark:text-primary-300 dark:ring-primary-400/40'
+                          : 'bg-surface ring-border text-ink-muted hover:text-ink-fg'
                       )}
                     >
                       <Icon className="h-3 w-3" /> {label}
@@ -304,8 +304,8 @@ export default function JobsPage() {
                       className={cn(
                         'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ring-1 ring-inset',
                         filters.employmentTypes.includes(type)
-                          ? 'bg-primary-500/20 text-primary-200 ring-primary-400/40'
-                          : 'bg-white/5 text-ink-muted ring-white/8 hover:text-ink-fg'
+                          ? 'bg-primary-500/15 text-primary-600 ring-primary-400/35 dark:bg-primary-500/20 dark:text-primary-300 dark:ring-primary-400/40'
+                          : 'bg-surface ring-border text-ink-muted hover:text-ink-fg'
                       )}
                     >
                       {type}
@@ -325,8 +325,8 @@ export default function JobsPage() {
                       className={cn(
                         'inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ring-1 ring-inset',
                         filters.publishers.includes(pub)
-                          ? 'bg-primary-500/20 text-primary-200 ring-primary-400/40'
-                          : 'bg-white/5 text-ink-muted ring-white/8 hover:text-ink-fg'
+                          ? 'bg-primary-500/15 text-primary-600 ring-primary-400/35 dark:bg-primary-500/20 dark:text-primary-300 dark:ring-primary-400/40'
+                          : 'bg-surface ring-border text-ink-muted hover:text-ink-fg'
                       )}
                     >
                       {pub}
@@ -346,8 +346,8 @@ export default function JobsPage() {
                       className={cn(
                         'inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ring-1 ring-inset',
                         filters.minSalary === val
-                          ? 'bg-primary-500/20 text-primary-200 ring-primary-400/40'
-                          : 'bg-white/5 text-ink-muted ring-white/8 hover:text-ink-fg'
+                          ? 'bg-primary-500/15 text-primary-600 ring-primary-400/35 dark:bg-primary-500/20 dark:text-primary-300 dark:ring-primary-400/40'
+                          : 'bg-surface ring-border text-ink-muted hover:text-ink-fg'
                       )}
                     >
                       {val === 0 ? 'Any' : `$${(val / 1000).toFixed(0)}k+`}

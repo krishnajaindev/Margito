@@ -26,8 +26,14 @@ Copy names from `.env.example` at the repo root. The backend reads its env from
 ```
 DATABASE_URL=postgresql://<user>:<password>@<host>/neondb?sslmode=require
 SECRET_KEY=<long-random-string>
-GROQ_API_KEY=gsk_...          # optional
+GROQ_API_KEY=gsk_...          # optional — LLM features (interview, resume scoring)
+JSEARCH_API_KEY=...           # optional — primary job API (RapidAPI, free 500/mo)
+JOOBLE_API_KEY=...            # optional — fallback job API (free)
+ADZUNA_APP_ID=...             # optional — fallback job API (free 250/mo)
+ADZUNA_API_KEY=...            # optional — fallback job API (free 250/mo)
 ```
+Without job API keys the app still runs — `search_jobs` returns empty results.
+Remotive and Arbeitnow are free and need no keys (always available).
 
 Frontend vars (prefix `NEXT_PUBLIC_`) are optional for dev since the API proxy
 is same-origin; see §5.

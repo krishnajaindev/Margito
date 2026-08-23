@@ -33,7 +33,7 @@ export default function ResumeExtractPreview({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-primary-400/25 bg-primary-500/8">
-      <div className="flex items-center gap-3 border-b border-white/8 px-5 py-4">
+      <div className="flex items-center gap-3 border-b border-border px-5 py-4">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-mint/25 bg-mint/10">
           <Sparkles className="h-5 w-5 text-mint" />
         </span>
@@ -73,7 +73,7 @@ export default function ResumeExtractPreview({
                   <span className="min-w-0">
                     <span className="font-medium text-ink-fg">{p.name}</span>
                     {p.description && <span className="text-ink-faint"> — {p.description.slice(0, 90)}</span>}
-                    {p.link && <span className="block truncate text-[11px] text-primary-300">{p.link}</span>}
+                    {p.link && <span className="block truncate text-[11px] text-primary-700 dark:text-primary-300">{p.link}</span>}
                   </span>
                 </li>
               ))}
@@ -94,14 +94,14 @@ export default function ResumeExtractPreview({
         {(certs.length > 0 || langs.length > 0 || hasLinks) && (
           <div className="flex flex-wrap gap-2 text-[12px] text-ink-muted">
             {certs.map((c) => (
-              <span key={c} className="rounded-lg border border-white/10 bg-white/4 px-2.5 py-1">{c}</span>
+              <span key={c} className="rounded-lg border border-border bg-surface-raised px-2.5 py-1">{c}</span>
             ))}
             {langs.map((l) => (
-              <span key={l} className="rounded-lg border border-white/10 bg-white/4 px-2.5 py-1">{l}</span>
+              <span key={l} className="rounded-lg border border-border bg-surface-raised px-2.5 py-1">{l}</span>
             ))}
-            {links.linkedin && <span className="rounded-lg border border-white/10 bg-white/4 px-2.5 py-1">LinkedIn ✓</span>}
-            {links.github && <span className="rounded-lg border border-white/10 bg-white/4 px-2.5 py-1">GitHub ✓</span>}
-            {links.portfolio && <span className="rounded-lg border border-white/10 bg-white/4 px-2.5 py-1">Portfolio ✓</span>}
+            {links.linkedin && <span className="rounded-lg border border-border bg-surface-raised px-2.5 py-1">LinkedIn ✓</span>}
+            {links.github && <span className="rounded-lg border border-border bg-surface-raised px-2.5 py-1">GitHub ✓</span>}
+            {links.portfolio && <span className="rounded-lg border border-border bg-surface-raised px-2.5 py-1">Portfolio ✓</span>}
           </div>
         )}
 
