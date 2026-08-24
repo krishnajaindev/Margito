@@ -357,10 +357,7 @@ async def interview_voice_ws(
             logger.warning("Voice pipeline error: %s", exc)
 
         reply = state["reply"]
-        # SAFETY: Never end before the intro exchange + 1 real question.
-        # The LLM decides everything after that.
-        too_early = interviewer_count + 1 < 2
-        done = (state["done"] and not too_early) or (interviewer_count + 1 >= SOFT_MAX_QUESTIONS)
+        done = state["done"] or (interviewer_count + 1 >= SOFT_MAX_QUESTIONS)
         if interrupted.is_set():
             return False  # user barged in: drop the partial reply, wait for their turn
 
