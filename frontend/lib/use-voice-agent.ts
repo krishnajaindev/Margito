@@ -90,6 +90,10 @@ export function useVoiceAgent(): UseVoiceAgentResult {
     if (a) {
       try {
         a.pause()
+        // Revoke the blob URL to prevent memory leaks on barge-in/interrupt.
+        if (a.src?.startsWith('blob:')) {
+          try { URL.revokeObjectURL(a.src) } catch { /* no-op */ }
+        }
       } catch {
         /* no-op */
       }
@@ -114,11 +118,13 @@ export function useVoiceAgent(): UseVoiceAgentResult {
     stopAudio()
     const ws = wsRef.current
     wsRef.current = null
-    if (ws && ws.readyState === WebSocket.OPEN) {
-      try {
-        ws.send(JSON.stringify({ type: 'stop' }))
-      } catch {
-        /* no-op */
+    if (ws) {
+      if (ws.readyState === WebSocket.OPEN) {
+        try {
+          ws.send(JSON.stringify({ type: 'stop' }))
+        } catch {
+          /* no-op */
+        }
       }
       try {
         ws.close()
@@ -251,6 +257,11 @@ export function useVoiceAgent(): UseVoiceAgentResult {
       setStateSafe('connecting')
 
       ws.onopen = () => {
+        // Guard: if the user ended the session while connecting, don't start mic.
+        if (!activeRef.current) {
+          try { ws.close() } catch { /* no-op */ }
+          return
+        }
         setStateSafe('listening')
         initRecognition()
       }

@@ -172,7 +172,9 @@ export default function InterviewPage() {
   }
 
   const interviewerCount = transcript.filter((m) => m.role === 'interviewer').length
-  const speaking = voice.listening || loading
+  const isActive = interviewMode === 'voice'
+    ? agent.state === 'listening' || agent.state === 'speaking' || agent.state === 'processing'
+    : loading
 
   async function openReports() {
     setView('reports')
@@ -413,9 +415,9 @@ export default function InterviewPage() {
         <div className="mx-auto mt-10 max-w-3xl">
           <div className="glass-deep mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl p-4 sm:p-5">
             <div className="flex items-center gap-3">
-              <span className={cn('relative flex h-11 w-11 items-center justify-center rounded-xl border', speaking ? 'border-rose-soft/40 bg-rose-soft/15' : 'border-primary-400/25 bg-primary-500/12')}>
+              <span className={cn('relative flex h-11 w-11 items-center justify-center rounded-xl border', isActive ? 'border-rose-soft/40 bg-rose-soft/15' : 'border-primary-400/25 bg-primary-500/12')}>
                 <Bot className="h-5 w-5 text-primary-300" />
-                {speaking && <span className="absolute -right-0.5 -top-0.5 flex h-3 w-3">
+                {isActive && <span className="absolute -right-0.5 -top-0.5 flex h-3 w-3">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-soft opacity-75" />
                   <span className="relative inline-flex h-3 w-3 rounded-full bg-rose-soft" />
                 </span>}
@@ -426,8 +428,8 @@ export default function InterviewPage() {
               </div>
             </div>
             <div className="flex items-center gap-4">
-              <Badge variant={speaking ? 'rose' : 'mint'}>
-                <Radio className={cn('h-3 w-3', speaking && 'animate-pulse')} />
+              <Badge variant={isActive ? 'rose' : 'mint'}>
+                <Radio className={cn('h-3 w-3', isActive && 'animate-pulse')} />
                 {agent.state === 'connecting' ? 'Connecting…' :
                  agent.state === 'listening' ? 'Listening…' :
                  agent.state === 'processing' ? 'Thinking…' :

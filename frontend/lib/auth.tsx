@@ -142,12 +142,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (u) {
           await refreshProfile()
         } else {
+          // Stale or expired session — clean up cookie + localStorage so
+          // proxy.ts presence-only guard doesn't let dead sessions into
+          // protected pages.
+          setToken(null)
+          try { localStorage.removeItem(TOKEN_KEY) } catch { /* no-op */ }
           setProfileChecked(true)
           setOnboarded(false)
         }
       })
       .catch(() => {
-        if (mounted) setUser(null)
+        if (mounted) {
+          setUser(null)
+          setToken(null)
+          try { localStorage.removeItem(TOKEN_KEY) } catch { /* no-op */ }
+        }
       })
       .finally(() => {
         if (mounted) setLoading(false)

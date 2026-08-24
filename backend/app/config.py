@@ -28,9 +28,11 @@ class Settings(BaseSettings):
     COHERE_RERANK_MODEL: str = "rerank-english-v3.0"
 
     # Voice agent (edge-tts is free, no API key required)
-    EDGE_TTS_VOICE: str = "en-US-AndrewNeural"
-    EDGE_TTS_RATE: str = "-5%"
-    EDGE_TTS_PITCH: str = "-2Hz"
+    # EmmaMultilingualNeural — Microsoft's conversation-optimized female voice
+    # designed for chatbots with natural fillers, laughter, and human pacing.
+    EDGE_TTS_VOICE: str = "en-US-EmmaMultilingualNeural"
+    EDGE_TTS_RATE: str = "-8%"
+    EDGE_TTS_PITCH: str = "+1Hz"
 
     # Embeddings (scikit-learn HashingVectorizer, 384-dim)
     EMBEDDING_DIM: int = 384
