@@ -28,3 +28,16 @@ async def get_current_user(
     if user is None:
         raise credentials_exc
     return user
+
+
+async def get_current_user_optional(
+    token: str | None = Depends(OAuth2PasswordBearer(tokenUrl="/auth/login", auto_error=False)),
+    db: AsyncSession = Depends(get_db),
+) -> User | None:
+    if not token:
+        return None
+    payload = decode_access_token(token)
+    if not payload or not payload.get("sub"):
+        return None
+    result = await db.execute(select(User).where(User.id == payload["sub"]))
+    return result.scalar_one_or_none()

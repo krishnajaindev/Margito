@@ -1,10 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, status
+from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..db import get_db
 from ..db_models import User
-from ..deps import get_current_user
+from ..deps import get_current_user_optional
 from ..models.user import TokenOut, UserCreate, UserLogin, UserOut
 from ..services.auth_service import create_access_token, hash_password, verify_password
 
@@ -51,6 +52,8 @@ async def login(payload: UserLogin, db: AsyncSession = Depends(get_db)):
     return TokenOut(access_token=token, user=_user_out(user))
 
 
-@router.get("/me", response_model=UserOut)
-async def me(current_user: User = Depends(get_current_user)):
+@router.get("/me")
+async def me(current_user: User | None = Depends(get_current_user_optional)):
+    if not current_user:
+        return None
     return _user_out(current_user)

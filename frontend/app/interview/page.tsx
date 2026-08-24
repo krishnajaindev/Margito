@@ -47,6 +47,7 @@ export default function InterviewPage() {
   const agent = useVoiceAgent()
 
   const [view, setView] = useState<View>('setup')
+  const [interviewMode, setInterviewMode] = useState<'text' | 'voice'>('text')
   const [session, setSession] = useState<InterviewSession | null>(null)
   const [pastSessions, setPastSessions] = useState<InterviewSession[] | null>(null)
   const [pastLoading, setPastLoading] = useState(false)
@@ -86,6 +87,7 @@ export default function InterviewPage() {
       setSession(res)
       setTranscript(res.transcript || [])
       setAnswer('')
+      setInterviewMode(mode)
       setView('live')
       if (mode === 'voice' && agent.supported) {
         agent.start(
@@ -163,6 +165,7 @@ export default function InterviewPage() {
     setAnswer('')
     setReport(null)
     setError(null)
+    setInterviewMode('text')
     setView('setup')
     voice.cancelSpeech()
     lastSpokenRef.current = ''
@@ -473,35 +476,60 @@ export default function InterviewPage() {
             <div ref={bottomRef} />
           </div>
 
-          {agent.state !== 'idle' && agent.state !== 'connecting' ? (
-            <div className="glass-deep mt-6 rounded-2xl p-6 text-center">
-              <span
-                className={cn(
-                  'relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border',
-                  agent.state === 'listening' ? 'border-rose-soft/40 bg-rose-soft/15' :
-                  agent.state === 'speaking' ? 'border-cyan-glow/40 bg-cyan-glow/15' :
-                  'border-primary-400/25 bg-primary-500/12'
-                )}
-              >
-                {agent.state === 'speaking' ? <Volume2 className="h-7 w-7 text-cyan-glow" /> : <Mic className="h-7 w-7 text-primary-300" />}
-                {(agent.state === 'listening' || agent.state === 'speaking') && (
-                  <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-soft opacity-75" />
-                    <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-rose-soft" />
-                  </span>
-                )}
-              </span>
-              <p className="mt-4 text-sm font-semibold text-ink-fg">
-                {agent.state === 'listening' ? 'Listening — go ahead and speak' :
-                 agent.state === 'processing' ? 'Crafting your follow-up…' :
-                 agent.state === 'speaking' ? 'The interviewer is speaking…' :
-                 'Connecting…'}
-              </p>
-              <p className="mt-1 text-xs text-ink-muted">Interrupt the agent anytime.</p>
-              <Button type="button" variant="danger" onClick={handleReset} className="mt-5">
-                <Square className="h-4 w-4" /> End interview
-              </Button>
-            </div>
+          {interviewMode === 'voice' ? (
+            <>
+              <div className="glass-deep mt-6 rounded-2xl p-6 text-center">
+                <span
+                  className={cn(
+                    'relative mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border',
+                    agent.state === 'listening' ? 'border-rose-soft/40 bg-rose-soft/15' :
+                    agent.state === 'speaking' ? 'border-cyan-glow/40 bg-cyan-glow/15' :
+                    'border-primary-400/25 bg-primary-500/12'
+                  )}
+                >
+                  {agent.state === 'speaking' ? <Volume2 className="h-7 w-7 text-cyan-glow" /> : <Mic className="h-7 w-7 text-primary-300" />}
+                  {(agent.state === 'listening' || agent.state === 'speaking') && (
+                    <span className="absolute -right-1 -top-1 flex h-3.5 w-3.5">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-soft opacity-75" />
+                      <span className="relative inline-flex h-3.5 w-3.5 rounded-full bg-rose-soft" />
+                    </span>
+                  )}
+                </span>
+                <p className="mt-4 text-sm font-semibold text-ink-fg">
+                  {agent.state === 'listening' ? 'Listening — go ahead and speak' :
+                   agent.state === 'processing' ? 'Crafting your follow-up…' :
+                   agent.state === 'speaking' ? 'The interviewer is speaking…' :
+                   agent.state === 'connecting' ? 'Connecting to voice agent…' :
+                   'Starting voice agent…'}
+                </p>
+                <p className="mt-1 text-xs text-ink-muted">Speak naturally. You can interrupt the agent anytime.</p>
+                <Button type="button" variant="danger" onClick={handleReset} className="mt-5">
+                  <Square className="h-4 w-4" /> End interview
+                </Button>
+              </div>
+              {agent.state === 'idle' && (
+                <form onSubmit={handleSubmit} className="mt-4">
+                  <p className="mb-2 text-center text-xs text-ink-muted">Voice unavailable — type your answer instead</p>
+                  <div className="rounded-2xl border border-border bg-surface-raised p-4 transition-colors focus-within:border-primary-400/60">
+                    <Textarea
+                      label="Your answer"
+                      id="answer-fallback"
+                      rows={3}
+                      value={answer}
+                      onChange={(e) => setAnswer(e.target.value)}
+                      placeholder="Type your answer here. Be specific — mention skills, projects, and outcomes…"
+                    />
+                    <div className="mt-3 flex flex-wrap items-center gap-3">
+                      <div className="flex-1" />
+                      <Button type="submit" loading={loading} disabled={!answer.trim() || loading} className="w-full sm:w-auto">
+                        {!loading && <Send className="h-4 w-4" />}
+                        {loading ? 'Sending…' : 'Send answer'}
+                      </Button>
+                    </div>
+                  </div>
+                </form>
+              )}
+            </>
           ) : (
             <form onSubmit={handleSubmit} className="mt-6">
               <div className="rounded-2xl border border-border bg-surface-raised p-4 transition-colors focus-within:border-primary-400/60">

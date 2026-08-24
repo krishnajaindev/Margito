@@ -126,11 +126,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true
-    apiGet<AuthUser>('/auth/me')
+    apiGet<AuthUser | null>('/auth/me')
       .then(async (u) => {
         if (!mounted) return
         setUser(u)
-        await refreshProfile()
+        if (u) {
+          await refreshProfile()
+        } else {
+          setProfileChecked(true)
+          setOnboarded(false)
+        }
       })
       .catch(() => {
         if (mounted) setUser(null)

@@ -4,7 +4,7 @@ import { BACKEND, TOKEN_COOKIE } from '../../../../lib/proxy'
 export async function GET(req: NextRequest) {
   const token = req.cookies.get(TOKEN_COOKIE)?.value
   if (!token) {
-    return NextResponse.json({ detail: 'Not authenticated.' }, { status: 401 })
+    return NextResponse.json(null)
   }
 
   let res: Response
