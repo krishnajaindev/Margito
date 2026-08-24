@@ -68,8 +68,19 @@ function wordOverlap(text: string, reference: string): number {
 function createAudioQueue() {
   let current: HTMLAudioElement | null = null
   let stopped = false
+  let pending: Array<{ blob: Blob; onDone: () => void }> = []
 
   function playNext(blob: Blob, onDone: () => void) {
+    if (stopped || blob.size === 0) { onDone(); return }
+    // If something is already playing, queue this one.
+    if (current) {
+      pending.push({ blob, onDone })
+      return
+    }
+    play(blob, onDone)
+  }
+
+  function play(blob: Blob, onDone: () => void) {
     if (stopped || blob.size === 0) { onDone(); return }
     const url = URL.createObjectURL(blob)
     const audio = new Audio(url)
@@ -78,21 +89,35 @@ function createAudioQueue() {
       URL.revokeObjectURL(url)
       current = null
       onDone()
+      // Play next in queue if any.
+      if (pending.length > 0 && !stopped) {
+        const next = pending.shift()!
+        play(next.blob, next.onDone)
+      }
     }
     audio.onerror = () => {
       URL.revokeObjectURL(url)
       current = null
       onDone()
+      if (pending.length > 0 && !stopped) {
+        const next = pending.shift()!
+        play(next.blob, next.onDone)
+      }
     }
     audio.play().catch(() => {
       URL.revokeObjectURL(url)
       current = null
       onDone()
+      if (pending.length > 0 && !stopped) {
+        const next = pending.shift()!
+        play(next.blob, next.onDone)
+      }
     })
   }
 
   function stop() {
     stopped = true
+    pending = []
     if (current) {
       try { current.pause() } catch { /* no-op */ }
       if (current.src?.startsWith('blob:')) {
@@ -104,7 +129,7 @@ function createAudioQueue() {
     }
   }
 
-  return { playNext, stop, get playing() { return current !== null } }
+  return { playNext, stop, get playing() { return current !== null || pending.length > 0 } }
 }
 
 export function useVoiceAgent(): UseVoiceAgentResult {
