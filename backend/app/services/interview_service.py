@@ -304,13 +304,25 @@ def _heuristic_followup(
                     "how you have used it in practice?"
                 )
 
-    # Expand on a weak/vague answer.
     word_count = len(re.findall(r"\b\w+\b", last))
+
+    # Count how many consecutive vague answers we've already pushed on.
+    consecutive_vague = 0
+    for a in reversed(answers[:-1]):
+        if len(re.findall(r"\b\w+\b", a.strip())) < 25:
+            consecutive_vague += 1
+        else:
+            break
+
+    # Expand on a weak/vague answer — but only once or twice, then move on.
     if word_count < 25:
-        return (
-            "That was a good start — could you go deeper and tell me about the approach, "
-            "the challenges you ran into, and the outcome?"
-        )
+        if consecutive_vague < 2:
+            return (
+                "That was a good start — could you go deeper and tell me about the approach, "
+                "the challenges you ran into, and the outcome?"
+            )
+        # Already pushed twice — stop repeating, let bank questions take over.
+        return None
 
     # Ask for measurable impact when the candidate describes actions without results.
     if re.search(r"\b(i |we )?(built|developed|worked|implemented|designed|handled)\b", lower) and not re.search(
@@ -700,9 +712,9 @@ async def generate_report(transcript: List[Dict], role_id: str) -> Dict:
     if not answers:
         return _fallback_report(transcript, role_id)
 
-    role = _role(role_id)
-    role_skills = ", ".join(role.get("required_skills") or []) or "n/a"
-    role_title_str = role_title(role_id)
+    role = _role(role_id) if role_id else None
+    role_skills = ", ".join((role or {}).get("required_skills") or []) or "n/a"
+    role_title_str = role_title(role_id) if role_id else "General"
 
     system = (
         "You are a senior technical hiring manager producing an in-depth "
