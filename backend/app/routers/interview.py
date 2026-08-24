@@ -329,17 +329,17 @@ async def interview_voice_ws(
                     await asyncio.sleep(0.01)
 
         async def consumer():
-            spoken = ""
+            full_reply = ""
             while True:
                 sentence = await sentences.get()
                 if sentence is None or interrupted.is_set():
                     break
-                spoken = f"{spoken} {sentence}".strip()
-                await websocket.send_json({"type": "partial", "text": spoken})
-            # Synthesize the full reply in one TTS call for natural prosody.
-            if spoken and not interrupted.is_set():
+                full_reply = f"{full_reply} {sentence}".strip()
+                await websocket.send_json({"type": "partial", "text": full_reply})
+                # Stream TTS per-sentence so audio starts immediately —
+                # don't wait for the entire LLM response.
                 try:
-                    async for chunk in stream_speech(spoken):
+                    async for chunk in stream_speech(sentence):
                         if interrupted.is_set():
                             return
                         await websocket.send_bytes(chunk)

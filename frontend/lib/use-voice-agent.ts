@@ -58,7 +58,9 @@ function isSupported(): boolean {
 function wordOverlap(text: string, reference: string): number {
   const words = text.toLowerCase().match(/[a-z']+/g) ?? []
   if (!words.length) return 0
-  const ref = new Set(reference.toLowerCase().match(/[a-z']+/g) ?? [])
+  const refWords = reference.toLowerCase().match(/[a-z']+/g) ?? []
+  if (!refWords.length) return 0
+  const ref = new Set(refWords)
   return words.filter((w) => ref.has(w)).length / words.length
 }
 
@@ -186,16 +188,20 @@ export function useVoiceAgent(): UseVoiceAgentResult {
         else interim += transcript
       }
       // Barge-in: the user started talking while the agent was speaking.
+      // Require substantial interim text (>8 chars) and low overlap to avoid
+      // random word hallucinations triggering false barge-ins.
       if (
         stateRef.current === 'speaking' &&
-        interim.trim().length >= 3 &&
-        wordOverlap(interim, assistantTextRef.current) < 0.5
+        interim.trim().length >= 8 &&
+        wordOverlap(interim, assistantTextRef.current) < 0.3
       ) {
         bargeIn()
       }
       // A completed utterance: ignore the agent's own voice echoing back.
+      // Use strict 0.7 overlap threshold — the agent's speech typically shares
+      // 70%+ of words with its own text, while random STT hallucinations share <30%.
       if (final.trim()) {
-        if (wordOverlap(final, assistantTextRef.current) >= 0.6) {
+        if (wordOverlap(final, assistantTextRef.current) >= 0.7) {
           assistantTextRef.current = ''
           return
         }
@@ -204,7 +210,9 @@ export function useVoiceAgent(): UseVoiceAgentResult {
     }
 
     rec.onend = () => {
-      if (activeRef.current && recRef.current === rec) {
+      // Only restart recognition when we're actively listening — not during
+      // agent speech or processing, which causes mic to pick up agent audio.
+      if (activeRef.current && recRef.current === rec && stateRef.current === 'listening') {
         try {
           rec.start()
         } catch {
@@ -393,6 +401,14 @@ export function useVoiceAgent(): UseVoiceAgentResult {
       }
     }
   }, [supported, stopAudio])
+
+  // When state transitions to 'listening', ensure recognition is running.
+  // This handles the case where recognition stopped during agent speech.
+  useEffect(() => {
+    if (state === 'listening' && activeRef.current && !recRef.current) {
+      initRecognition()
+    }
+  }, [state, initRecognition])
 
   return { supported, state, error, start, stop }
 }

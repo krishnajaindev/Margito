@@ -21,7 +21,7 @@ async def synthesize_speech(text: str) -> bytes | None:
         return None
 
     communicate = edge_tts.Communicate(
-        text.strip()[:500],
+        text.strip()[:2000],
         voice=settings.EDGE_TTS_VOICE,
         rate=settings.EDGE_TTS_RATE,
         pitch=settings.EDGE_TTS_PITCH,
@@ -54,7 +54,7 @@ async def stream_speech(text: str):
         return
 
     communicate = edge_tts.Communicate(
-        text.strip()[:500],
+        text.strip()[:2000],
         voice=settings.EDGE_TTS_VOICE,
         rate=settings.EDGE_TTS_RATE,
         pitch=settings.EDGE_TTS_PITCH,

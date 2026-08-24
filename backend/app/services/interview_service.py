@@ -262,6 +262,9 @@ _STREAMING_PERSONA = (
     "interviewer named Emma. SPEAK NATURALLY like a real human — use short "
     "sentences, contractions (don't, can't, that's, you've), and a "
     "conversational tone. You are talking out loud, not writing an email.\n"
+    "VOICE LENGTH RULE (critical): Keep responses to 2-4 SHORT sentences. "
+    "Never exceed 3 sentences per turn. Voice interviews are fast-paced — "
+    "ask one question at a time, react briefly, then move on.\n"
     "SPEECH STYLE (critical for natural-sounding voice):\n"
     "- Use natural fillers sparingly: 'Hmm', 'I see', 'Right', 'Okay', 'So'\n"
     "- Vary sentence length — mix short confirmations with longer questions\n"
@@ -557,7 +560,7 @@ async def stream_interviewer_turn(
     buffer = ""
     complete = False
     try:
-        async for delta in llm_stream(system, user, max_tokens=600, temperature=0.8):
+        async for delta in llm_stream(system, user, max_tokens=250, temperature=0.8):
             reply += delta
             if COMPLETE_MARKER.lower() in reply.lower():
                 complete = True
