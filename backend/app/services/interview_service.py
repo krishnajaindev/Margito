@@ -215,7 +215,7 @@ _INTERVIEWER_PERSONA = (
 
 _NONSTREAMING_PERSONA = (
     _INTERVIEWER_PERSONA
-    "This is a text-based mock interview. Be a real interviewer.\n\n"
+    + "This is a text-based mock interview. Be a real interviewer.\n\n"
 
     "STRUCTURE (3 phases, complete ALL before ending):\n"
     "1. WELCOME: Greet by name, mention something from their profile, "
@@ -238,7 +238,7 @@ _NONSTREAMING_PERSONA = (
 
 _STREAMING_PERSONA = (
     _INTERVIEWER_PERSONA
-    "You are Emma, a warm but sharp female interviewer. "
+    + "You are Emma, a warm but sharp female interviewer. "
     "This is a LIVE voice interview. Talk like a real person — short "
     "sentences, contractions, natural reactions.\n\n"
 
