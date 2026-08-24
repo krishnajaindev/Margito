@@ -25,7 +25,10 @@ export const metadata: Metadata = {
   },
   description:
     'AI-powered career guidance, skill analysis, learning roadmaps, resume intelligence and interview readiness — all in one seamless journey.',
-  keywords: ['career guidance', 'AI mentor', 'interview practice', 'skill analysis', 'learning roadmap']
+  keywords: ['career guidance', 'AI mentor', 'interview practice', 'skill analysis', 'learning roadmap'],
+  icons: {
+    icon: '/icon.png'
+  }
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
