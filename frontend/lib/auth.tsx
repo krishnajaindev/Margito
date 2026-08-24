@@ -126,9 +126,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let mounted = true
-    apiGet<AuthUser | null>('/auth/me')
-      .then(async (u) => {
+    apiGet<AuthUser & { access_token?: string } | null>('/auth/me')
+      .then(async (data) => {
         if (!mounted) return
+        const u = data && 'id' in data ? data : null
+        if (u) {
+          const at = (data as { access_token?: string }).access_token
+          if (at) {
+            setToken(at)
+            try { localStorage.setItem(TOKEN_KEY, at) } catch { /* no-op */ }
+          }
+          delete (data as unknown as Record<string, unknown>).access_token
+        }
         setUser(u)
         if (u) {
           await refreshProfile()

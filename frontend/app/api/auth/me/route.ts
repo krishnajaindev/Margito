@@ -18,5 +18,8 @@ export async function GET(req: NextRequest) {
   }
 
   const data = await res.json().catch(() => null)
+  if (data && res.ok) {
+    data.access_token = token
+  }
   return NextResponse.json(data, { status: res.status })
 }
