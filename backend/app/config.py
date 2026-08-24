@@ -28,7 +28,9 @@ class Settings(BaseSettings):
     COHERE_RERANK_MODEL: str = "rerank-english-v3.0"
 
     # Voice agent (edge-tts is free, no API key required)
-    EDGE_TTS_VOICE: str = "en-US-AriaNeural"
+    EDGE_TTS_VOICE: str = "en-US-AndrewNeural"
+    EDGE_TTS_RATE: str = "-5%"
+    EDGE_TTS_PITCH: str = "-2Hz"
 
     # Embeddings (scikit-learn HashingVectorizer, 384-dim)
     EMBEDDING_DIM: int = 384

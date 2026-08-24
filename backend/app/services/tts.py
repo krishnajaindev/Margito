@@ -20,7 +20,12 @@ async def synthesize_speech(text: str) -> bytes | None:
         logger.warning("edge-tts not installed; TTS unavailable")
         return None
 
-    communicate = edge_tts.Communicate(text.strip()[:500], voice=settings.EDGE_TTS_VOICE)
+    communicate = edge_tts.Communicate(
+        text.strip()[:500],
+        voice=settings.EDGE_TTS_VOICE,
+        rate=settings.EDGE_TTS_RATE,
+        pitch=settings.EDGE_TTS_PITCH,
+    )
     try:
         buffer = io.BytesIO()
         async for chunk in communicate.stream():
@@ -48,7 +53,12 @@ async def stream_speech(text: str):
         logger.warning("edge-tts not installed; TTS unavailable")
         return
 
-    communicate = edge_tts.Communicate(text.strip()[:500], voice=settings.EDGE_TTS_VOICE)
+    communicate = edge_tts.Communicate(
+        text.strip()[:500],
+        voice=settings.EDGE_TTS_VOICE,
+        rate=settings.EDGE_TTS_RATE,
+        pitch=settings.EDGE_TTS_PITCH,
+    )
     try:
         async for chunk in communicate.stream():
             if chunk["type"] == "audio":
