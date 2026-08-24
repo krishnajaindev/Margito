@@ -136,9 +136,10 @@ async def submit_answer(
         context,
     )
 
-    # The AI decides when to end. Soft cap prevents infinite loops.
+    # IGNORE the LLM's end=true until at least 6 interviewer messages.
     reached_cap = interviewer_count + 1 >= SOFT_MAX_QUESTIONS
-    done = reached_cap or bool(turn.get("end", False)) or user_end
+    ready_to_end = interviewer_count + 1 >= 6
+    done = reached_cap or (bool(turn.get("end", False)) and ready_to_end) or user_end
 
     if done:
         session.transcript = transcript
@@ -357,7 +358,11 @@ async def interview_voice_ws(
             logger.warning("Voice pipeline error: %s", exc)
 
         reply = state["reply"]
-        done = state["done"] or (interviewer_count + 1 >= SOFT_MAX_QUESTIONS)
+        # IGNORE the LLM's end=true until we have at least 6 interviewer
+        # messages (greeting + intro reaction + 4 real questions). The weak
+        # model tries to end after every intro — this forces a real interview.
+        ready_to_end = interviewer_count + 1 >= 6
+        done = (state["done"] and ready_to_end) or (interviewer_count + 1 >= SOFT_MAX_QUESTIONS)
         if interrupted.is_set():
             return False  # user barged in: drop the partial reply, wait for their turn
 
