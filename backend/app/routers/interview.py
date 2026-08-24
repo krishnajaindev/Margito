@@ -34,6 +34,24 @@ logger = logging.getLogger("margito.interview")
 
 router = APIRouter(prefix="/interview", tags=["interview"])
 
+_WRAPUP_PHRASES = [
+    "that's everything i need",
+    "that covers everything",
+    "i have enough",
+    "put together your report",
+    "wrap up",
+    "that's all i have",
+    "thank you, that was great",
+    "great, thank you",
+    "i think we've covered",
+    "that concludes",
+]
+
+
+def _looks_like_wrapup(text: str) -> bool:
+    lower = text.lower()
+    return any(phrase in lower for phrase in _WRAPUP_PHRASES)
+
 
 async def _candidate_context(db: AsyncSession, user_id: str) -> dict:
     profile = (
@@ -136,10 +154,11 @@ async def submit_answer(
         context,
     )
 
-    # IGNORE the LLM's end=true until at least 6 interviewer messages.
+    # Dynamic ending: count questions, detect wrap-up signals.
     reached_cap = interviewer_count + 1 >= SOFT_MAX_QUESTIONS
-    ready_to_end = interviewer_count + 1 >= 6
-    done = reached_cap or (bool(turn.get("end", False)) and ready_to_end) or user_end
+    min_reached = interviewer_count + 1 >= 5
+    wrap_up = min_reached and _looks_like_wrapup(turn.get("reply", ""))
+    done = reached_cap or wrap_up or user_end
 
     if done:
         session.transcript = transcript
@@ -358,11 +377,13 @@ async def interview_voice_ws(
             logger.warning("Voice pipeline error: %s", exc)
 
         reply = state["reply"]
-        # IGNORE the LLM's end=true until we have at least 6 interviewer
-        # messages (greeting + intro reaction + 4 real questions). The weak
-        # model tries to end after every intro — this forces a real interview.
-        ready_to_end = interviewer_count + 1 >= 6
-        done = (state["done"] and ready_to_end) or (interviewer_count + 1 >= SOFT_MAX_QUESTIONS)
+        # Dynamic ending: count how many real questions we've asked.
+        # After 5+ questions, look for natural wrap-up signals in the reply.
+        # Always end at SOFT_MAX_QUESTIONS.
+        at_max = interviewer_count + 1 >= SOFT_MAX_QUESTIONS
+        min_reached = interviewer_count + 1 >= 5
+        wrap_up = min_reached and reply and _looks_like_wrapup(reply)
+        done = at_max or wrap_up
         if interrupted.is_set():
             return False  # user barged in: drop the partial reply, wait for their turn
 

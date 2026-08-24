@@ -233,7 +233,7 @@ _NONSTREAMING_PERSONA = (
 
     "NEVER end before 5 real questions. NEVER ask more than 10.\n"
     "NEVER say 'As an AI'. React to what they said each time.\n"
-    'Respond ONLY with JSON: {"reply": "...", "end": true|false}'
+    'Respond ONLY with JSON: {"reply": "..."}'
 )
 
 _STREAMING_PERSONA = (
@@ -276,7 +276,7 @@ _STREAMING_PERSONA = (
     "- If they give a great answer, move to a DIFFERENT topic.\n"
     "- If they give a bad answer, push back ONCE, then move on.\n\n"
 
-    f"When ending, end your final message with: {COMPLETE_MARKER}"
+    "Just respond naturally — the system handles when to end."
 )
 
 
@@ -529,12 +529,9 @@ async def stream_interviewer_turn(
 
     reply = ""
     buffer = ""
-    complete = False
     try:
         async for delta in llm_stream(system, user, max_tokens=250, temperature=0.8):
             reply += delta
-            if COMPLETE_MARKER.lower() in reply.lower():
-                complete = True
             buffer += delta
             while True:
                 sentence, remaining = _flushable_sentence(buffer)
@@ -544,8 +541,6 @@ async def stream_interviewer_turn(
                 clean = sentence.replace(COMPLETE_MARKER, "").strip()
                 if clean:
                     yield {"event": "sentence", "text": clean}
-            if complete:
-                break
 
         trailing = buffer.replace(COMPLETE_MARKER, "").strip()
         if trailing:
@@ -554,8 +549,8 @@ async def stream_interviewer_turn(
 
         clean_reply = reply.replace(COMPLETE_MARKER, "").strip()
         if not clean_reply:
-            clean_reply = "Thank you — that's everything I need. Let me put together your report."
-        yield {"event": "end", "done": complete, "reply": clean_reply}
+            clean_reply = "Let me think about that for a moment..."
+        yield {"event": "end", "done": False, "reply": clean_reply}
     except Exception as exc:  # noqa: BLE001 - degrade gracefully
         logger.warning("LLM streaming interview turn failed: %s", exc)
         turn = fallback()
