@@ -60,6 +60,7 @@ export default function InterviewPage() {
   const bottomRef = useRef<HTMLDivElement>(null)
   const submittingRef = useRef(false)
   const lastSpokenRef = useRef('')
+  const greetingDoneRef = useRef(false)
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -79,6 +80,7 @@ export default function InterviewPage() {
     setStarting(true)
     setError(null)
     agent.stop()
+    greetingDoneRef.current = false
     try {
       const res = await apiPost<InterviewSession>('/interview/sessions', {
         role_id: null,
@@ -98,6 +100,7 @@ export default function InterviewPage() {
             },
             onReply: () => {
               setLoading(false)
+              greetingDoneRef.current = true
             },
             onReport: (payload) => {
               setTranscript((payload.transcript as InterviewMessage[]) || [])
@@ -169,6 +172,7 @@ export default function InterviewPage() {
     setView('setup')
     voice.cancelSpeech()
     lastSpokenRef.current = ''
+    greetingDoneRef.current = false
   }
 
   const interviewerCount = transcript.filter((m) => m.role === 'interviewer').length
@@ -465,7 +469,7 @@ export default function InterviewPage() {
                 </div>
               </div>
             ))}
-            {(loading || agent.state === 'processing') && (
+            {greetingDoneRef.current && (loading || agent.state === 'processing') && (
               <div className="flex justify-start">
                 <div className="glass max-w-[85%] rounded-2xl px-4 py-3 text-sm text-ink-muted">
                   <span className="flex items-center gap-2">

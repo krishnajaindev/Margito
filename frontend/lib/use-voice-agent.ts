@@ -64,6 +64,49 @@ function wordOverlap(text: string, reference: string): number {
   return words.filter((w) => ref.has(w)).length / words.length
 }
 
+/** Chain-play audio blobs sequentially. Returns a stop function. */
+function createAudioQueue() {
+  let current: HTMLAudioElement | null = null
+  let stopped = false
+
+  function playNext(blob: Blob, onDone: () => void) {
+    if (stopped || blob.size === 0) { onDone(); return }
+    const url = URL.createObjectURL(blob)
+    const audio = new Audio(url)
+    current = audio
+    audio.onended = () => {
+      URL.revokeObjectURL(url)
+      current = null
+      onDone()
+    }
+    audio.onerror = () => {
+      URL.revokeObjectURL(url)
+      current = null
+      onDone()
+    }
+    audio.play().catch(() => {
+      URL.revokeObjectURL(url)
+      current = null
+      onDone()
+    })
+  }
+
+  function stop() {
+    stopped = true
+    if (current) {
+      try { current.pause() } catch { /* no-op */ }
+      if (current.src?.startsWith('blob:')) {
+        try { URL.revokeObjectURL(current.src) } catch { /* no-op */ }
+      }
+      current.onended = null
+      current.onerror = null
+      current = null
+    }
+  }
+
+  return { playNext, stop, get playing() { return current !== null } }
+}
+
 export function useVoiceAgent(): UseVoiceAgentResult {
   const [supported] = useState(isSupported)
   const [state, setState] = useState<VoiceAgentState>('idle')
@@ -72,13 +115,15 @@ export function useVoiceAgent(): UseVoiceAgentResult {
   const wsRef = useRef<WebSocket | null>(null)
   const recRef = useRef<SpeechRecognitionLike | null>(null)
   const audioCtxRef = useRef<AudioContext | null>(null)
-  const turnBufferRef = useRef<ArrayBuffer[]>([])
-  const audioRef = useRef<HTMLAudioElement | null>(null)
-  const playingRef = useRef(false)
   const stateRef = useRef<VoiceAgentState>('idle')
   const activeRef = useRef(false)
   const assistantTextRef = useRef('')
   const callbacksRef = useRef<VoiceAgentCallbacks>({})
+
+  // Streaming audio: accumulate chunks per-sentence, play on partial/turn_end.
+  const audioChunksRef = useRef<ArrayBuffer[]>([])
+  const audioQueueRef = useRef<ReturnType<typeof createAudioQueue> | null>(null)
+  const audioPlayedRef = useRef(false)
 
   const setStateSafe = useCallback((next: VoiceAgentState) => {
     stateRef.current = next
@@ -86,24 +131,31 @@ export function useVoiceAgent(): UseVoiceAgentResult {
     callbacksRef.current.onStatus?.(next)
   }, [])
 
-  const stopAudio = useCallback(() => {
-    const a = audioRef.current
-    audioRef.current = null
-    if (a) {
-      try {
-        a.pause()
-        // Revoke the blob URL to prevent memory leaks on barge-in/interrupt.
-        if (a.src?.startsWith('blob:')) {
-          try { URL.revokeObjectURL(a.src) } catch { /* no-op */ }
-        }
-      } catch {
-        /* no-op */
-      }
-      a.onended = null
-      a.onerror = null
+  const stopAllAudio = useCallback(() => {
+    audioQueueRef.current?.stop()
+    audioQueueRef.current = null
+    audioChunksRef.current = []
+    audioPlayedRef.current = false
+  }, [])
+
+  /** Flush accumulated audio chunks and play them. */
+  const flushAudio = useCallback(() => {
+    const chunks = audioChunksRef.current
+    audioChunksRef.current = []
+    if (chunks.length === 0) return
+
+    const blob = new Blob(chunks, { type: 'audio/mpeg' })
+    if (blob.size === 0) return
+
+    audioPlayedRef.current = true
+    if (!audioQueueRef.current) {
+      audioQueueRef.current = createAudioQueue()
     }
-    turnBufferRef.current = []
-    playingRef.current = false
+    audioQueueRef.current.playNext(blob, () => {
+      // After this chunk finishes, check if there's more to play.
+      // If not and we're still in speaking state, the turn_end handler
+      // will handle the transition.
+    })
   }, [])
 
   const stop = useCallback(() => {
@@ -111,35 +163,23 @@ export function useVoiceAgent(): UseVoiceAgentResult {
     const rec = recRef.current
     recRef.current = null
     if (rec) {
-      try {
-        rec.abort()
-      } catch {
-        /* no-op */
-      }
+      try { rec.abort() } catch { /* no-op */ }
     }
-    stopAudio()
+    stopAllAudio()
     const ws = wsRef.current
     wsRef.current = null
     if (ws) {
       if (ws.readyState === WebSocket.OPEN) {
-        try {
-          ws.send(JSON.stringify({ type: 'stop' }))
-        } catch {
-          /* no-op */
-        }
+        try { ws.send(JSON.stringify({ type: 'stop' })) } catch { /* no-op */ }
       }
-      try {
-        ws.close()
-      } catch {
-        /* no-op */
-      }
+      try { ws.close() } catch { /* no-op */ }
     }
     if (audioCtxRef.current) {
       void audioCtxRef.current.close().catch(() => undefined)
       audioCtxRef.current = null
     }
     setStateSafe('idle')
-  }, [setStateSafe, stopAudio])
+  }, [setStateSafe, stopAllAudio])
 
   const send = useCallback((data: unknown) => {
     const ws = wsRef.current
@@ -149,10 +189,10 @@ export function useVoiceAgent(): UseVoiceAgentResult {
   }, [])
 
   const bargeIn = useCallback(() => {
-    stopAudio()
+    stopAllAudio()
     send({ type: 'interrupt' })
     setStateSafe('listening')
-  }, [send, setStateSafe, stopAudio])
+  }, [send, setStateSafe, stopAllAudio])
 
   const sendUserText = useCallback(
     (text: string) => {
@@ -187,9 +227,8 @@ export function useVoiceAgent(): UseVoiceAgentResult {
         if (chunk.isFinal) final += transcript
         else interim += transcript
       }
-      // Barge-in: the user started talking while the agent was speaking.
-      // Require substantial interim text (>8 chars) and low overlap to avoid
-      // random word hallucinations triggering false barge-ins.
+      // Barge-in: user started talking while agent speaks.
+      // Require substantial text to avoid random-word hallucinations.
       if (
         stateRef.current === 'speaking' &&
         interim.trim().length >= 8 &&
@@ -197,9 +236,7 @@ export function useVoiceAgent(): UseVoiceAgentResult {
       ) {
         bargeIn()
       }
-      // A completed utterance: ignore the agent's own voice echoing back.
-      // Use strict 0.7 overlap threshold — the agent's speech typically shares
-      // 70%+ of words with its own text, while random STT hallucinations share <30%.
+      // Completed utterance: filter out echo of agent's own voice.
       if (final.trim()) {
         if (wordOverlap(final, assistantTextRef.current) >= 0.7) {
           assistantTextRef.current = ''
@@ -210,14 +247,9 @@ export function useVoiceAgent(): UseVoiceAgentResult {
     }
 
     rec.onend = () => {
-      // Only restart recognition when we're actively listening — not during
-      // agent speech or processing, which causes mic to pick up agent audio.
+      // Only restart when actually listening — not during agent speech.
       if (activeRef.current && recRef.current === rec && stateRef.current === 'listening') {
-        try {
-          rec.start()
-        } catch {
-          /* already running */
-        }
+        try { rec.start() } catch { /* already running */ }
       }
     }
 
@@ -229,11 +261,7 @@ export function useVoiceAgent(): UseVoiceAgentResult {
       }
     }
 
-    try {
-      rec.start()
-    } catch {
-      /* no-op */
-    }
+    try { rec.start() } catch { /* no-op */ }
   }, [bargeIn, sendUserText, setError, stop])
 
   const start = useCallback(
@@ -253,9 +281,7 @@ export function useVoiceAgent(): UseVoiceAgentResult {
         const ctx = new AudioContext()
         audioCtxRef.current = ctx
         void ctx.resume().catch(() => undefined)
-      } catch {
-        /* no-op */
-      }
+      } catch { /* no-op */ }
 
       const wsBase = getWsBase()
       const tokenParam = options?.token ? `?token=${encodeURIComponent(options.token)}` : ''
@@ -265,34 +291,52 @@ export function useVoiceAgent(): UseVoiceAgentResult {
       setStateSafe('connecting')
 
       ws.onopen = () => {
-        // Guard: if the user ended the session while connecting, don't start mic.
         if (!activeRef.current) {
           try { ws.close() } catch { /* no-op */ }
           return
         }
-        setStateSafe('listening')
-        initRecognition()
+        // Don't start mic here — wait for greeting audio to finish.
+        // The turn_end handler will transition to 'listening'.
+        setStateSafe('processing')
       }
 
       ws.onmessage = (event) => {
+        // Binary audio chunks: accumulate for streaming playback.
         if (typeof event.data !== 'string') {
           if (event.data instanceof Blob) {
             event.data.arrayBuffer().then((buf) => {
-              turnBufferRef.current.push(buf)
+              audioChunksRef.current.push(buf)
             })
           } else if (event.data instanceof ArrayBuffer) {
-            turnBufferRef.current.push(event.data.slice(0))
+            audioChunksRef.current.push(event.data.slice(0))
           }
           return
         }
+
         try {
           const msg = JSON.parse(event.data) as Record<string, unknown>
+
           if (msg.type === 'turn_start') {
-            turnBufferRef.current = []
-            if (msg.greeting !== true) assistantTextRef.current = ''
-            if (stateRef.current !== 'speaking') setStateSafe('processing')
+            // New turn: clear any leftover audio, prepare for fresh chunks.
+            audioChunksRef.current = []
+            audioPlayedRef.current = false
+            if (msg.greeting !== true) {
+              assistantTextRef.current = ''
+              // User spoke and is getting a response — show processing.
+              setStateSafe('processing')
+            }
+            // For greeting: stay in current state, turn_end will handle transition.
+
           } else if (msg.type === 'partial') {
             if (typeof msg.text === 'string') assistantTextRef.current = msg.text
+            // A partial message means a sentence just completed TTS on the
+            // backend. Flush accumulated audio so it plays immediately.
+            flushAudio()
+            // Ensure we're in speaking state while audio is playing.
+            if (stateRef.current !== 'speaking' && stateRef.current !== 'idle') {
+              setStateSafe('speaking')
+            }
+
           } else if (msg.type === 'turn_end') {
             if (Array.isArray(msg.transcript)) {
               callbacksRef.current.onTranscript?.(msg.transcript as { role: string; content: string }[])
@@ -305,29 +349,30 @@ export function useVoiceAgent(): UseVoiceAgentResult {
               )
               assistantTextRef.current = msg.reply
             }
-            const chunks = turnBufferRef.current
-            turnBufferRef.current = []
-            if (chunks.length > 0) {
-              const blob = new Blob(chunks, { type: 'audio/mpeg' })
-              const url = URL.createObjectURL(blob)
-              playingRef.current = true
-              setStateSafe('speaking')
-              const audio = new Audio(url)
-              audioRef.current = audio
-              const done = () => {
-                URL.revokeObjectURL(url)
-                if (audioRef.current === audio) audioRef.current = null
-                playingRef.current = false
-                if (stateRef.current === 'speaking') {
+            // Flush any remaining audio chunks.
+            flushAudio()
+
+            // After all audio finishes playing, transition to listening.
+            const waitForAudio = () => {
+              if (audioQueueRef.current?.playing) {
+                setTimeout(waitForAudio, 100)
+              } else {
+                stopAllAudio()
+                if (stateRef.current !== 'idle') {
                   setStateSafe('listening')
                 }
               }
-              audio.onended = done
-              audio.onerror = done
-              audio.play().catch(done)
-            } else if (stateRef.current !== 'listening') {
-              setStateSafe('listening')
             }
+            if (audioPlayedRef.current) {
+              setStateSafe('speaking')
+              waitForAudio()
+            } else {
+              // No audio (TTS failed) — go straight to listening.
+              if (stateRef.current !== 'idle') {
+                setStateSafe('listening')
+              }
+            }
+
           } else if (msg.type === 'report') {
             callbacksRef.current.onReport?.({
               transcript: (msg.transcript as { role: string; content: string }[]) ?? [],
@@ -335,8 +380,9 @@ export function useVoiceAgent(): UseVoiceAgentResult {
               role_title: (msg.role_title as string | null) ?? null,
             })
             activeRef.current = false
-            stopAudio()
+            stopAllAudio()
             ws.close()
+
           } else if (msg.type === 'error') {
             setError(String(msg.message ?? 'Something went wrong.'))
             callbacksRef.current.onError?.(String(msg.message ?? 'Something went wrong.'))
@@ -353,15 +399,11 @@ export function useVoiceAgent(): UseVoiceAgentResult {
       }
 
       ws.onclose = () => {
-        stopAudio()
+        stopAllAudio()
         const rec = recRef.current
         recRef.current = null
         if (rec) {
-          try {
-            rec.abort()
-          } catch {
-            /* no-op */
-          }
+          try { rec.abort() } catch { /* no-op */ }
         }
         if (wsRef.current === ws) {
           wsRef.current = null
@@ -370,7 +412,7 @@ export function useVoiceAgent(): UseVoiceAgentResult {
         }
       }
     },
-    [supported, setStateSafe, initRecognition, stop, stopAudio]
+    [supported, setStateSafe, initRecognition, stop, stopAllAudio, flushAudio]
   )
 
   useEffect(() => {
@@ -380,19 +422,11 @@ export function useVoiceAgent(): UseVoiceAgentResult {
       const rec = recRef.current
       recRef.current = null
       if (rec) {
-        try {
-          rec.abort()
-        } catch {
-          /* no-op */
-        }
+        try { rec.abort() } catch { /* no-op */ }
       }
-      stopAudio()
+      stopAllAudio()
       if (wsRef.current) {
-        try {
-          wsRef.current.close()
-        } catch {
-          /* no-op */
-        }
+        try { wsRef.current.close() } catch { /* no-op */ }
         wsRef.current = null
       }
       if (audioCtxRef.current) {
@@ -400,10 +434,9 @@ export function useVoiceAgent(): UseVoiceAgentResult {
         audioCtxRef.current = null
       }
     }
-  }, [supported, stopAudio])
+  }, [supported, stopAllAudio])
 
   // When state transitions to 'listening', ensure recognition is running.
-  // This handles the case where recognition stopped during agent speech.
   useEffect(() => {
     if (state === 'listening' && activeRef.current && !recRef.current) {
       initRecognition()
