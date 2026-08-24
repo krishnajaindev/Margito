@@ -5,18 +5,20 @@ import Image from 'next/image'
 import { Sparkles } from 'lucide-react'
 import { useTheme } from '../../lib/theme'
 import { useMounted } from '../../lib/use-mounted'
+import { useAuth } from '../../lib/auth'
 
 const footerLinks = [
-  { href: '/onboarding', label: 'Onboarding' },
-  { href: '/recommendations', label: 'Career Matches' },
-  { href: '/roadmap', label: 'Learning Roadmap' },
-  { href: '/resume', label: 'Resume Analyzer' },
-  { href: '/jobs', label: 'Job Matches' }
+  { href: '/onboarding', label: 'Onboarding', protected: true },
+  { href: '/recommendations', label: 'Career Matches', protected: true },
+  { href: '/roadmap', label: 'Learning Roadmap', protected: true },
+  { href: '/resume', label: 'Resume Analyzer', protected: true },
+  { href: '/jobs', label: 'Job Matches', protected: true }
 ]
 
 export default function Footer() {
   const { theme } = useTheme()
   const mounted = useMounted()
+  const { isAuthenticated } = useAuth()
   const dark = mounted ? theme === 'dark' : true
 
   return (
@@ -45,15 +47,18 @@ export default function Footer() {
           </div>
 
           <div className="grid grid-cols-2 gap-x-16 gap-y-3">
-            {footerLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="text-sm text-ink-muted transition-colors hover:text-ink-fg"
-              >
-                {link.label}
-              </Link>
-            ))}
+            {footerLinks.map((link) => {
+              const href = link.protected && !isAuthenticated ? '/login' : link.href
+              return (
+                <Link
+                  key={link.href}
+                  href={href}
+                  className="text-sm text-ink-muted transition-colors hover:text-ink-fg"
+                >
+                  {link.label}
+                </Link>
+              )
+            })}
           </div>
         </div>
 

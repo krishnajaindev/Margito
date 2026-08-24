@@ -87,8 +87,8 @@ export default function Navbar() {
           : 'border-b border-transparent bg-transparent'
       )}
     >
-      <nav className="mx-auto grid h-16 max-w-7xl items-center px-4 sm:px-6" style={{ gridTemplateColumns: '1fr auto 1fr' }}>
-        <div className="flex justify-start">
+      <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
+        <div className="flex-shrink-0">
           {showOnboardingLock ? (
             <span className="flex cursor-default select-none items-center gap-2.5" aria-label="Margito">
               {logo}
@@ -130,7 +130,7 @@ export default function Navbar() {
           })}
         </div>
 
-        <div className="flex items-center gap-2 justify-end">
+        <div className="flex flex-shrink-0 items-center gap-2">
           <motion.button
             onClick={toggle}
             aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}

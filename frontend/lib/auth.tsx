@@ -79,11 +79,21 @@ function AuthGateScreen({ error, onRetry }: { error: boolean; onRetry: () => voi
   )
 }
 
+const TOKEN_KEY = 'margito_token'
+
+function readStoredToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEY)
+  } catch {
+    return null
+  }
+}
+
 const AuthContext = createContext<AuthContextValue | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
-  const [token, setToken] = useState<string | null>(null)
+  const [token, setToken] = useState<string | null>(readStoredToken)
   const [loading, setLoading] = useState(true)
   const [onboarded, setOnboarded] = useState(false)
   const [profileChecked, setProfileChecked] = useState(false)
@@ -150,6 +160,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const data = await apiPost<{ user: AuthUser; access_token: string }>('/auth/login', { email, password })
       setUser(data.user)
       setToken(data.access_token)
+      try { localStorage.setItem(TOKEN_KEY, data.access_token) } catch { /* no-op */ }
       setProfileChecked(false)
       const done = await refreshProfile()
       return { user: data.user, onboarded: done }
@@ -162,6 +173,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const data = await apiPost<{ user: AuthUser; access_token: string }>('/auth/register', { name, email, password })
       setUser(data.user)
       setToken(data.access_token)
+      try { localStorage.setItem(TOKEN_KEY, data.access_token) } catch { /* no-op */ }
       setProfileChecked(false)
       const done = await refreshProfile()
       return { user: data.user, onboarded: done }
@@ -177,6 +189,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     setUser(null)
     setToken(null)
+    try { localStorage.removeItem(TOKEN_KEY) } catch { /* no-op */ }
     setOnboarded(false)
     setProfileChecked(false)
     setProfileError(false)
