@@ -479,108 +479,28 @@ async def stream_interviewer_turn(
 ):
     """Stream a conversational interviewer turn for the voice agent.
 
+    Uses the same LLM call as the text interview (generate_interviewer_turn)
+    for reliability, then splits the reply into sentences for TTS streaming.
+
     Yields events as dicts:
-      {"event": "text", "text": str}      -- running partial reply (for live UI)
       {"event": "sentence", "text": str}  -- a completed spoken sentence (for TTS)
+      {"event": "text", "text": str}      -- the full reply text
       {"event": "end", "done": bool, "reply": str}
-
-    Degrades to the rule-based fallback when the LLM is unavailable, exactly
-    like ``generate_interviewer_turn``.
     """
-    role = _role(role_id) if role_id else None
-    required = ", ".join(role.get("required_skills") or []) or "n/a" if role else "n/a"
-    nice_to_have = ", ".join(role.get("nice_to_have") or []) or "n/a" if role else "n/a"
-
-    no_role = not role_id or not role_title
-    role_line = (
-        "Target role: NOT YET SPECIFIED — the candidate has not told you which "
-        "role they are interviewing for.\n"
-        if no_role
-        else f"Target role: {role_title}.\n"
+    turn = await generate_interviewer_turn(
+        role_id, role_title, interview_type, index, transcript, context,
     )
-    role_instruction = ""
-    if no_role and index == 0:
-        role_instruction = (
-            "IMPORTANT: No target role has been specified yet. In your FIRST "
-            "message, greet the candidate warmly, introduce yourself, and ask "
-            "them which role or position they are preparing for.\n"
-        )
-    elif no_role and index <= 2:
-        role_instruction = (
-            "The candidate still has not specified a target role. Ask them. "
-            "Do not proceed with role-specific technical questions until you "
-            "know the target.\n"
-        )
+    reply = turn["reply"]
+    done = bool(turn.get("end", False))
 
-    system = _STREAMING_PERSONA
-    user = (
-        role_instruction
-        + role_line
-        + f"Interview style: {interview_type}.\n"
-        f"Role requires: {required}\n"
-        f"Nice to have: {nice_to_have}\n\n"
-        f"Candidate profile:\n{_candidate_summary(context)}\n\n"
-        f"Conversation so far:\n{_conversation_text(transcript)}\n\n"
-        f"This is message #{index + 1} from you. "
-        "Speak directly as the interviewer. "
-        "Read the candidate's responses carefully. Challenge incorrect answers. "
-        "Push vague ones for specifics. Follow up on interesting topics. "
-        "Reference their resume. Decide when you have enough to evaluate them "
-        "and end naturally."
-    )
+    # Split into sentences for TTS streaming.
+    for sentence in re.split(r'(?<=[.!?])\s+', reply):
+        sentence = sentence.strip()
+        if sentence:
+            yield {"event": "sentence", "text": sentence}
 
-    def fallback() -> Dict:
-        return _fallback_turn(transcript, role_id, interview_type, index)
-
-    if not settings.GROQ_API_KEY:
-        turn = fallback()
-        reply = turn["reply"]
-        yield {"event": "sentence", "text": reply}
-        yield {"event": "text", "text": reply}
-        yield {"event": "end", "done": bool(turn.get("end", False)), "reply": reply}
-        return
-
-    reply = ""
-    buffer = ""
-    complete = False
-    try:
-        async for delta in llm_stream(system, user, max_tokens=400, temperature=0.8):
-            reply += delta
-            if COMPLETE_MARKER.lower() in reply.lower():
-                complete = True
-            buffer += delta
-            while True:
-                sentence, remaining = _flushable_sentence(buffer)
-                if sentence is None:
-                    break
-                buffer = remaining
-                clean = sentence.replace(COMPLETE_MARKER, "").strip()
-                if clean:
-                    yield {"event": "sentence", "text": clean}
-            if complete:
-                break
-
-        trailing = buffer.replace(COMPLETE_MARKER, "").strip()
-        if trailing:
-            yield {"event": "sentence", "text": trailing}
-            yield {"event": "text", "text": trailing}
-
-        clean_reply = reply.replace(COMPLETE_MARKER, "").strip()
-        if not clean_reply:
-            # Model returned empty — use rule-based fallback instead of silence
-            fb = fallback()
-            clean_reply = fb["reply"]
-            yield {"event": "sentence", "text": clean_reply}
-        yield {"event": "text", "text": clean_reply}
-        # done is ALWAYS False here — the backend decides when to end
-        yield {"event": "end", "done": False, "reply": clean_reply}
-    except Exception as exc:  # noqa: BLE001 - degrade gracefully
-        logger.warning("LLM streaming interview turn failed: %s", exc)
-        turn = fallback()
-        reply = turn["reply"]
-        yield {"event": "sentence", "text": reply}
-        yield {"event": "text", "text": reply}
-        yield {"event": "end", "done": bool(turn.get("end", False)), "reply": reply}
+    yield {"event": "text", "text": reply}
+    yield {"event": "end", "done": done, "reply": reply}
 
 
 # --------------------------------------------------------------------------
