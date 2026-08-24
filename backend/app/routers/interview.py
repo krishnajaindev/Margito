@@ -335,9 +335,9 @@ async def interview_voice_ws(
                 if sentence is None or interrupted.is_set():
                     break
                 full_reply = f"{full_reply} {sentence}".strip()
-                await websocket.send_json({"type": "partial", "text": full_reply})
-                # Stream TTS per-sentence so audio starts immediately —
-                # don't wait for the entire LLM response.
+                # Stream TTS audio chunks FIRST, then signal the frontend.
+                # This ensures the frontend has audio to play when it receives
+                # the partial message.
                 try:
                     async for chunk in stream_speech(sentence):
                         if interrupted.is_set():
@@ -345,6 +345,8 @@ async def interview_voice_ws(
                         await websocket.send_bytes(chunk)
                 except Exception as exc:  # noqa: BLE001 - keep the conversation going
                     logger.warning("Voice TTS stream failed: %s", exc)
+                # Now signal the frontend that this sentence's audio is ready.
+                await websocket.send_json({"type": "partial", "text": full_reply})
 
         await websocket.send_json({"type": "turn_start", "done": False})
         try:
@@ -355,7 +357,10 @@ async def interview_voice_ws(
             logger.warning("Voice pipeline error: %s", exc)
 
         reply = state["reply"]
-        done = state["done"] or (interviewer_count + 1 >= SOFT_MAX_QUESTIONS)
+        # SAFETY: Never end the interview before 3 real exchanges.
+        # The LLM sometimes decides to end too early — override that.
+        too_early = interviewer_count + 1 < 3
+        done = (state["done"] and not too_early) or (interviewer_count + 1 >= SOFT_MAX_QUESTIONS)
         if interrupted.is_set():
             return False  # user barged in: drop the partial reply, wait for their turn
 
