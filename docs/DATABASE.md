@@ -78,7 +78,7 @@ idempotent migration `scripts/migrate_profile_fields.py` (also invoked by
 |---|---|---|
 | user_id | UUID | PK, FK → users.id ON DELETE CASCADE |
 | role_id | varchar(60) | PK |
-| completed | jsonb/list | stage titles marked done |
+| completed | jsonb/list | per-skill tokens `"skill:<name>"` (legacy stage titles still accepted) |
 | updated_at | timestamptz | |
 
 ### interview_sessions

@@ -7,7 +7,7 @@ from ..db import get_db
 from ..db_models import Profile, RoadmapProgress, User
 from ..deps import get_current_user
 from ..models.roadmap import RoadmapOut, RoadmapProgressIn
-from ..services.roadmap_generator import generate_roadmap_for_role
+from ..services.roadmap_generator import compute_progress, generate_roadmap_for_role, ordered_completed
 
 router = APIRouter(prefix="/roadmap", tags=["roadmap"])
 logger = logging.getLogger(__name__)
@@ -26,12 +26,8 @@ async def _roadmap(db: AsyncSession, user_id: str, role_id: str, user_skills: li
     ).scalar_one_or_none()
 
     completed = (progress.completed or []) if progress and progress.completed else []
-    stage_titles = [s["title"] for s in roadmap["stages"]]
-    if stage_titles:
-        roadmap["percent_complete"] = round(
-            len([c for c in completed if c in stage_titles]) / len(stage_titles) * 100.0, 1
-        )
-    return RoadmapOut(**roadmap, completed=completed)
+    roadmap["percent_complete"] = compute_progress(roadmap, completed)
+    return RoadmapOut(**roadmap, completed=ordered_completed(roadmap, completed))
 
 
 @router.get("/me", response_model=RoadmapOut)

@@ -105,21 +105,27 @@ Explanations are LLM-enhanced when a Groq key is set, else rule-based. `404` if 
 ## Roadmap
 
 ### GET /roadmap/me?role_id=<id> — auth
-Roadmap from the stored profile, with persisted `completed` stages and
+Roadmap from the stored profile, with persisted completion and
 `percent_complete`. `404` if no profile.
 
 ### PUT /roadmap/me/progress?role_id=<id> — auth
 ```jsonc
 // request
-{ "role_id": "backend_dev", "completed": ["Foundations", "Core Skills"] }
+{ "role_id": "backend_dev", "completed": ["skill:Python", "skill:SQL"] }
 ```
-Persists completion and returns the updated `RoadmapOut`.
+Persists completion and returns the updated `RoadmapOut`. Completion is
+tracked **per skill** (each subtask in a stage). `completed` may contain:
+- `"skill:<name>"` tokens — a single completed skill/subtask;
+- legacy whole-stage titles (e.g. `"Foundations"`) — expand to mark every
+  skill in that stage complete (kept for backward compatibility).
+
+`percent_complete` = completed skills / total skills across all stages × 100.
 
 `RoadmapOut`:
 ```jsonc
 {
   "role_id": "backend_dev", "role_title": "Backend Developer",
-  "percent_complete": 50.0, "completed": ["Foundations"],
+  "percent_complete": 15.4, "completed": ["skill:Python", "skill:SQL"],
   "stages": [
     { "title": "Foundations", "description": "…", "skills": ["Python", "SQL"],
       "resources": [{ "type": "course", "title": "…", "url": "https://…" }],
@@ -197,6 +203,12 @@ with no readable text (the UI then asks the user to paste instead).
 
 Returns `{ "matches": [ { ...job, "match_score", "explanation", "matched_skills", "missing_skills",
 "strengths": [], "gaps": [], "learning_path": [] } ], "total": N }`.
+
+> **Currency note:** source APIs report salaries in USD. Margito converts them to
+> INR (₹) at `USD_TO_INR = 83.0` (`services/job_api_manager.py`). `salary` is a
+> localized string (e.g. `"₹62,25,000 - ₹99,60,000/yr"`, Indian digit grouping)
+> and `min_salary`/`max_salary` are numeric INR. Pay period (`/yr`, `/mo`, `/hr`)
+> is preserved from the source string.
 
 Requires full profile (onboarding completed). Query params: `top_k` (1-150, default 100).
 
@@ -326,7 +338,7 @@ Returns aggregated metrics computed from the user's live profile, resume, roadma
 ```jsonc
 { "profile_present": true,
   "profile_completeness": 75.0,      // % of key profile fields filled
-  "roadmap_progress": 28.6,          // completed stages / total stages * 100
+  "roadmap_progress": 28.6,          // completed skills / total skills × 100
   "resume_strength": 72.0,           // ATS score from profile.resume_analysis
   "match_strength": 85.3,            // best job-match score (pgvector cosine)
   "interview_readiness": 62.0,       // average of roadmap + resume + match

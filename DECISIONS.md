@@ -9,6 +9,28 @@ Format:
 
 ---
 
+- 2026-09-05 — **Per-skill roadmap completion (subtask ticks).** Mentor feedback
+  asked for an individual tick on each roadmap subtask inside a main task/stage.
+  We track completion per **skill** instead of per stage. `completed` in
+  `roadmap_progress` now stores `"skill:<name>"` tokens; legacy whole-stage
+  titles (e.g. `"Foundations"`) are still accepted and expanded to all of the
+  stage's skills for backward compatibility. `percent_complete` =
+  completed skills / total skills × 100 (was stages). Shared helpers
+  `compute_progress()` / `ordered_completed()` in `services/roadmap_generator.py`
+  are used by both the roadmap and dashboard routers so the numbers always agree.
+  Frontend `roadmap-timeline` shows a checkbox per skill; a stage shows
+  "Stage complete" automatically when every skill is checked.
+
+- 2026-09-05 — **Job salaries in ₹ (INR).** Mentor feedback: show salaries in
+  rupees, convert dollars, and let users filter by rupees (Indianize the site).
+  Source job APIs (JSearch/Adzuna, etc.) return USD, so we convert in the
+  backend normalization layer (`job_api_manager._normalize`) at
+  `USD_TO_INR = 83.0`, emitting a localized `salary` string with Indian digit
+  grouping (e.g. `₹62,25,000 - ₹99,60,000/yr`) and INR numerics in
+  `min_salary`/`max_salary`. The jobs page min-salary filter uses
+  ₹5L/₹10L/₹15L/₹20L/₹30L thresholds. Rate is a module constant — easy to
+  change/refine later.
+
 - 2026-08-21 — **LLM-powered job title generation.** The old approach
   generated 7-9 blind skill-combo queries (e.g. "Python React", "React senior")
   and sent each to JSearch — burning 12-18 API calls per user. With only

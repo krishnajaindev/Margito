@@ -4,7 +4,7 @@ import { useEffect, useState, useCallback } from 'react'
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import {
   X, ArrowUpRight, Bookmark, ExternalLink, Building2, MapPin,
-  Briefcase, Wifi, Clock, DollarSign, Heart,
+  Briefcase, Wifi, Clock, Heart,
   CheckCircle2, AlertCircle, Route
 } from 'lucide-react'
 import type { JobMatch } from '../../lib/types'
@@ -183,7 +183,7 @@ export default function JobDetailModal({ job, onClose, isSaved: initialSaved }: 
                     )}
                   </div>
                 </div>
-                <ScoreRing value={job.match_score || 0} size={72} strokeWidth={7} sublabel="match" color={ringColor} />
+                <ScoreRing value={job.match_score || 0} size={80} strokeWidth={8} sublabel="match" color={ringColor} />
               </div>
 
               {/* Badges */}
@@ -202,8 +202,8 @@ export default function JobDetailModal({ job, onClose, isSaved: initialSaved }: 
                   </span>
                 )}
                 {job.salary && (
-                  <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/12 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-500/25 dark:text-emerald-300">
-                    <DollarSign className="h-3 w-3" /> {job.salary}
+                  <span className="inline-flex items-center rounded-lg bg-emerald-500/12 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-500/25 dark:text-emerald-300">
+                    {job.salary}
                   </span>
                 )}
                 {timeDisplay && (

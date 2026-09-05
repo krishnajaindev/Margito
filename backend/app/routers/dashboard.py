@@ -22,7 +22,7 @@ from ..deps import get_current_user
 from ..services.job_matcher import match_jobs
 from ..services.profile_text import build_profile_text
 from ..services.recommendation_engine import count_roles
-from ..services.roadmap_generator import generate_roadmap_for_role
+from ..services.roadmap_generator import compute_progress, generate_roadmap_for_role
 from ..services.skill_extraction import taxonomy_stats
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
@@ -86,8 +86,7 @@ async def _roadmap_progress(db: AsyncSession, user_id: str, profile: Profile) ->
         return 0.0
     user_skills = [s.get("name") for s in (profile.skills or []) if s.get("name")]
     roadmap = generate_roadmap_for_role(profile.pinned_role, user_skills)
-    stage_titles = [s["title"] for s in roadmap.get("stages", [])]
-    if not stage_titles:
+    if not roadmap.get("stages"):
         return 0.0
     row = (
         await db.execute(
@@ -98,8 +97,7 @@ async def _roadmap_progress(db: AsyncSession, user_id: str, profile: Profile) ->
         )
     ).scalar_one_or_none()
     completed = (row.completed or []) if row and row.completed else []
-    done = [c for c in completed if c in stage_titles]
-    return round(len(done) / len(stage_titles) * 100.0, 1)
+    return compute_progress(roadmap, completed)
 
 
 def _resume_strength(profile: Profile) -> float:

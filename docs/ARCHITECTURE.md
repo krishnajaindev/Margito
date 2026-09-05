@@ -47,8 +47,8 @@ Two deployments, one repo:
 - **llm_reranker** — Groq-based re-ranking of top-20 candidates. Sends structured prompts, returns adjusted scores + strengths + gaps + learning paths + explanations. Falls back to rule-based enrichment when LLM unavailable.
 - **recommender** — orchestrator tying all 5 pipeline stages into a single `recommend()` async call.
 - **job_fetcher** — Smart job fetching pipeline. LLM generates targeted titles from profile, verification pipeline validates them, top 2-3 queries go to `job_api_manager`. Deduplication, caching.
-- **job_api_manager** — Multi-API fallback orchestrator. Priority chain: JSearch (RapidAPI, 500/mo) → Jooble (free API key) → Adzuna (250/mo) → Remotive (free, no auth) → Arbeitnow (free, no auth). In-memory cache (24h TTL), per-API rate limit tracking, automatic failover on 429/exhaustion.
-- **roadmap_generator** — builds a 4-stage timeline (Foundations → Core Skills → Projects → Interview Prep) from `data/role_requirements.json` + `data/learning_resources.json`.
+- **job_api_manager** — Multi-API fallback orchestrator. Priority chain: JSearch (RapidAPI, 500/mo) → Jooble (free API key) → Adzuna (250/mo) → Remotive (free, no auth) → Arbeitnow (free, no auth). In-memory cache (24h TTL), per-API rate limit tracking, automatic failover on 429/exhaustion. Source salaries (USD) are converted to INR (₹, Indian digit grouping) at `USD_TO_INR = 83.0`.
+- **roadmap_generator** — builds a 4-stage timeline (Foundations → Core Skills → Projects → Interview Prep) from `data/role_requirements.json` + `data/learning_resources.json`. Completion is tracked per skill/subtask (`skill:<name>` tokens) via `compute_progress` / `ordered_completed` (legacy whole-stage titles still accepted).
 - **resume_scorer** — heuristic ATS scoring (5 sub-scores); when a parsed `structure` is
   supplied it scores the **whole document** (experience, education, skills, projects, summary
   + data-awareness in the fix list); `enhance_suggestions()` upgrades the fix list via Groq

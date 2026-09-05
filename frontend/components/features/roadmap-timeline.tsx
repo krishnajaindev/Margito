@@ -5,7 +5,6 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { BookOpen, Check, ChevronDown, Clock, ExternalLink } from 'lucide-react'
 import type { RoadmapMilestone } from '../../lib/types'
 import Progress from '../ui/progress'
-import { SkillChip } from './skill-chip'
 import { cn } from '../../lib/utils'
 
 interface RoadmapTimelineProps {
@@ -17,6 +16,29 @@ interface RoadmapTimelineProps {
   saving?: boolean
 }
 
+const SKILL_PREFIX = 'skill:'
+
+function initCompletedSkills(stages: RoadmapMilestone[], completed: string[]): Set<string> {
+  const skills = new Set<string>()
+  for (const token of completed) {
+    if (token.startsWith(SKILL_PREFIX)) {
+      skills.add(token.slice(SKILL_PREFIX.length))
+    }
+  }
+  // Legacy: whole-stage titles expand to mark every skill in that stage complete.
+  for (const token of completed) {
+    const stage = stages.find((s) => s.title === token)
+    if (stage) {
+      for (const sk of stage.skills) skills.add(sk)
+    }
+  }
+  return skills
+}
+
+function stageComplete(stage: RoadmapMilestone, completedSkills: Set<string>): boolean {
+  return stage.skills.length > 0 && stage.skills.every((sk) => completedSkills.has(sk))
+}
+
 export default function RoadmapTimeline({
   roleTitle,
   stages,
@@ -26,17 +48,17 @@ export default function RoadmapTimeline({
   saving = false
 }: RoadmapTimelineProps) {
   const reduce = useReducedMotion()
-  const [completed, setCompleted] = useState<Set<number>>(
-    () => new Set(stages.map((s, i) => (completedTitles.includes(s.title) ? i : -1)).filter((i) => i >= 0))
+  const [completedSkills, setCompletedSkills] = useState<Set<string>>(() =>
+    initCompletedSkills(stages, completedTitles)
   )
   const [expanded, setExpanded] = useState<Set<number>>(new Set([0]))
-  const [localPct, setLocalPct] = useState(percentComplete)
 
-  const totalItems = stages.reduce((acc, s) => acc + Math.max(1, s.skills.length), 0)
-  const completedItems = stages.reduce(
-    (acc, s, si) => acc + (completed.has(si) ? Math.max(1, s.skills.length) : 0),
+  const totalSkills = stages.reduce((acc, s) => acc + s.skills.length, 0)
+  const completedSkillCount = stages.reduce(
+    (acc, s) => acc + s.skills.filter((sk) => completedSkills.has(sk)).length,
     0
   )
+  const localPct = totalSkills > 0 ? Math.round((completedSkillCount / totalSkills) * 1000) / 10 : 0
 
   function toggleStage(idx: number) {
     setExpanded((prev) => {
@@ -47,14 +69,14 @@ export default function RoadmapTimeline({
     })
   }
 
-  function toggleComplete(idx: number) {
-    const next = new Set(completed)
-    if (next.has(idx)) next.delete(idx)
-    else next.add(idx)
-    setCompleted(next)
-    setLocalPct(Math.round((next.size / stages.length) * 1000) / 10)
+  function toggleSkill(skill: string) {
+    const next = new Set(completedSkills)
+    if (next.has(skill)) next.delete(skill)
+    else next.add(skill)
+    setCompletedSkills(next)
     if (onProgressChange) {
-      onProgressChange(stages.filter((_, i) => next.has(i)).map((s) => s.title))
+      const tokens = [...next].map((sk) => SKILL_PREFIX + sk)
+      onProgressChange(tokens)
     }
   }
 
@@ -79,7 +101,7 @@ export default function RoadmapTimeline({
             <div className="flex-1">
               <Progress value={localPct} color="primary" size="md" />
               <p className="mt-1.5 text-[11px] text-ink-faint">
-                {completedItems}/{totalItems} milestones conquered
+                {completedSkillCount}/{totalSkills} skills mastered
               </p>
             </div>
           </div>
@@ -88,7 +110,7 @@ export default function RoadmapTimeline({
 
       <div className="relative space-y-6 before:absolute before:left-[27px] before:top-3 before:h-[calc(100%-24px)] before:w-px before:bg-gradient-to-b before:from-primary-400/40 before:via-border before:to-transparent sm:space-y-7">
         {stages.map((stage, idx) => {
-          const isComplete = completed.has(idx)
+          const isComplete = stageComplete(stage, completedSkills)
           const isExpanded = expanded.has(idx)
 
           return (
@@ -151,10 +173,37 @@ export default function RoadmapTimeline({
                 >
                   <div className="border-t border-border px-5 pb-5 pt-4">
                     {stage.skills.length > 0 && (
-                      <div className="mb-4 flex flex-wrap gap-1.5">
-                        {stage.skills.map((s) => (
-                          <SkillChip key={s} label={s} tone="neutral" />
-                        ))}
+                      <div className="mb-4">
+                        <p className="text-xs font-semibold uppercase tracking-[0.12em] text-ink-faint">Skills to master</p>
+                        <div className="mt-2 space-y-1.5">
+                          {stage.skills.map((s) => {
+                            const done = completedSkills.has(s)
+                            return (
+                              <button
+                                key={s}
+                                onClick={() => toggleSkill(s)}
+                                disabled={saving}
+                                className={cn(
+                                  'group flex w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-left text-sm transition-all duration-200 disabled:opacity-60',
+                                  done
+                                    ? 'border-mint/30 bg-mint/8 text-ink-fg'
+                                    : 'border-border bg-surface-raised text-ink-muted hover:border-primary-400/30 hover:text-ink-fg'
+                                )}
+                                aria-pressed={done}
+                              >
+                                <span
+                                  className={cn(
+                                    'flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-md border transition-colors',
+                                    done ? 'border-mint bg-mint' : 'border-border group-hover:border-primary-400/50'
+                                  )}
+                                >
+                                  {done && <Check className="h-3 w-3 text-ink-950" />}
+                                </span>
+                                <span className={cn('font-medium', done ? 'text-mint' : '')}>{s}</span>
+                              </button>
+                            )
+                          })}
+                        </div>
                       </div>
                     )}
                     {stage.resources.length > 0 && (
@@ -175,26 +224,11 @@ export default function RoadmapTimeline({
                         ))}
                       </div>
                     )}
-                    <button
-                      onClick={() => toggleComplete(idx)}
-                      disabled={saving}
-                      className={cn(
-                        'mt-4 inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-[13px] font-semibold transition-all duration-200 disabled:opacity-60',
-                        isComplete
-                          ? 'bg-mint/12 text-mint ring-1 ring-inset ring-mint/30'
-                          : 'bg-surface-raised text-ink-muted ring-1 ring-inset ring-border hover:text-ink-fg'
-                      )}
-                    >
-                      <span
-                        className={cn(
-                          'flex h-4.5 w-4.5 items-center justify-center rounded-md border transition-colors',
-                          isComplete ? 'border-mint bg-mint' : 'border-border'
-                        )}
-                      >
-                        {isComplete && <Check className="h-3 w-3 text-ink-950" />}
-                      </span>
-                      {isComplete ? 'Stage complete' : saving ? 'Saving…' : 'Mark stage complete'}
-                    </button>
+                    {isComplete && (
+                      <div className="mt-3 inline-flex items-center gap-2 rounded-xl bg-mint/12 px-3 py-1.5 text-[13px] font-semibold text-mint ring-1 ring-inset ring-mint/30">
+                        <Check className="h-4 w-4" /> Stage complete
+                      </div>
+                    )}
                   </div>
                 </motion.div>
               </div>

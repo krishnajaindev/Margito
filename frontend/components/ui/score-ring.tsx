@@ -2,6 +2,7 @@
 
 import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef } from 'react'
+import { cn } from '../../lib/utils'
 
 interface ScoreRingProps {
   value: number
@@ -38,6 +39,11 @@ export default function ScoreRing({
   const radius = (size - strokeWidth) / 2
   const circumference = 2 * Math.PI * radius
   const progress = reduce || !animate ? clamped : inView ? clamped : 0
+
+  const valueClass = size >= 120 ? 'text-3xl' : size >= 80 ? 'text-xl' : 'text-sm'
+  const pctClass = size >= 120 ? 'text-lg' : size >= 80 ? 'text-sm' : 'text-[9px]'
+  const labelClass = size >= 90 ? 'text-[11px]' : 'text-[9px]'
+  const sublabelClass = size >= 90 ? 'text-[10px]' : 'text-[8px]'
 
   useEffect(() => {
     if (!reduce && animate && inView) {
@@ -78,13 +84,13 @@ export default function ScoreRing({
           initial={{ opacity: 0, scale: 0.85 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.6, duration: 0.4 }}
-          className="font-display text-3xl font-bold text-ink-fg"
+          className={cn('font-display font-bold text-ink-fg flex items-baseline', valueClass)}
         >
           {Math.round(clamped)}
-          <span className="text-lg text-ink-muted">%</span>
+          <span className={cn('text-ink-muted', pctClass)}>%</span>
         </motion.span>
-        {label && <span className="text-[11px] font-medium text-ink-muted">{label}</span>}
-        {sublabel && <span className="text-[10px] text-ink-faint">{sublabel}</span>}
+        {label && <span className={cn('font-medium text-ink-muted', labelClass)}>{label}</span>}
+        {sublabel && <span className={cn('text-ink-faint', sublabelClass)}>{sublabel}</span>}
       </div>
     </div>
   )

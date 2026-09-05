@@ -189,8 +189,9 @@ machine-generated explanation; exactly one pinned role, changeable anytime.
 
 ### Feature 3 — Roadmap Generator
 For the pinned role, a sequenced 4-stage timeline (Foundations → Core Skills →
-Projects → Interview Prep). Each milestone: skill, why it matters, curated free/low-cost
-resources (`data/learning_resources.json`), estimated hours, and a completion checkbox.
+Projects → Interview Prep). Each milestone: skills, why it matters, curated free/low-cost
+resources (`data/learning_resources.json`), estimated hours, and a completion checkbox
+**per skill subtask** (persisted as `skill:<name>` tokens).
 Progress bar on top. Regenerates only on explicit action.
 **Acceptance:** sequenced stages (not a flat list); progress persists per user; real
 resource URLs.
@@ -328,7 +329,7 @@ Full reference: **`docs/DATABASE.md`**. Summary:
 - **job_postings** — 100 seeded rows. title, company, location, employment_type,
   description, required_skills, nice_to_have, url, source, **embedding vector(384)**
   with an **HNSW cosine index**
-- **roadmap_progress** — (user_id, role_id) PK, completed (list of stage titles)
+- **roadmap_progress** — (user_id, role_id) PK, completed (per-skill `"skill:<name>"` tokens; legacy stage titles accepted)
 - **interview_sessions** — user_id, role_id, role_title, interview_type,
   status, transcript, report, started_at, completed_at
 

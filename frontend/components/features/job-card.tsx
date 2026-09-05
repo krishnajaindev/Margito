@@ -90,7 +90,7 @@ export default function JobCard({ job, delay = 0, onClick }: { job: JobMatch; de
             )}
           </div>
         </div>
-        <ScoreRing value={job.match_score || 0} size={52} strokeWidth={5} sublabel="match" color={ringColor} />
+        <ScoreRing value={job.match_score || 0} size={60} strokeWidth={6} sublabel="match" color={ringColor} />
       </div>
 
       {/* Badges */}

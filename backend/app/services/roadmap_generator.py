@@ -163,3 +163,70 @@ def _generate_roadmap_cached(role_id: str, skills_tuple: Tuple[str, ...]) -> Dic
 def generate_roadmap_for_role(role_id: str, user_skills: List[str]) -> Dict:
     """Public API — wraps the cached inner function with a hashable tuple key."""
     return _generate_roadmap_cached(role_id, tuple(sorted(user_skills)))
+
+
+SKILL_PREFIX = "skill:"
+
+
+def compute_progress(roadmap: Dict, completed: List[str]) -> float:
+    """
+    Return a skill-level completion percentage (0–100) for a roadmap.
+
+    `completed` tokens may be:
+      - skill-level tokens:  "skill:<name>"
+      - legacy whole-stage titles (e.g. "Foundations"); these are expanded to
+        mark every skill in that stage complete.
+
+    A stage is treated as fully done when every one of its skills is present.
+    """
+    stages = roadmap.get("stages", [])
+    if not stages:
+        return 0.0
+    stage_titles = {s["title"] for s in stages}
+    completed_skills: set = set()
+    for c in completed:
+        if c.startswith(SKILL_PREFIX):
+            completed_skills.add(c[len(SKILL_PREFIX):])
+        elif c in stage_titles:
+            stage = next((s for s in stages if s["title"] == c), None)
+            if stage:
+                completed_skills.update(stage.get("skills") or [])
+
+    total = sum(len(s.get("skills") or []) for s in stages)
+    if total == 0:
+        return 0.0
+    done = sum(1 for s in stages for sk in s.get("skills") or [] if sk in completed_skills)
+    return round(done / total * 100.0, 1)
+
+
+def normalize_completed(roadmap: Dict, completed: List[str]) -> List[str]:
+    """Expand legacy whole-stage entries into skill-level tokens."""
+    stages = roadmap.get("stages", [])
+    stage_titles = {s["title"] for s in stages}
+    out = list(completed)
+    for c in list(completed):
+        if c in stage_titles:
+            stage = next((s for s in stages if s["title"] == c), None)
+            if stage:
+                for sk in stage.get("skills") or []:
+                    token = SKILL_PREFIX + sk
+                    if token not in out:
+                        out.append(token)
+    return out
+
+
+def ordered_completed(roadmap: Dict, completed: List[str]) -> List[str]:
+    """Return completed tokens in a stable order: skills following stage order, then extras."""
+    completed_skills = {c[len(SKILL_PREFIX):] for c in completed if c.startswith(SKILL_PREFIX)}
+    ordered: list = []
+    seen: set = set()
+    for stage in roadmap.get("stages", []):
+        for sk in stage.get("skills") or []:
+            if sk in completed_skills and SKILL_PREFIX + sk not in seen:
+                seen.add(SKILL_PREFIX + sk)
+                ordered.append(SKILL_PREFIX + sk)
+    for c in completed:
+        if c not in seen:
+            seen.add(c)
+            ordered.append(c)
+    return ordered

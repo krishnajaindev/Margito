@@ -18,6 +18,39 @@ from ..config import settings
 
 logger = logging.getLogger("margito.job_apis")
 
+# ─── Currency ───────────────────────────────────────────────────────
+# Source APIs report salaries in USD; Margito displays them in INR (₹) so the
+# platform feels local. Kept as a module constant for easy adjustment.
+USD_TO_INR = 83.0
+
+
+def _inr(usd):
+    """Convert a USD amount to an integer INR amount."""
+    try:
+        return int(round(float(usd) * USD_TO_INR))
+    except (TypeError, ValueError):
+        return None
+
+
+def _inr_grouped(amount):
+    """Format an integer using Indian digit grouping, e.g. 12,34,567."""
+    try:
+        n = int(amount)
+    except (TypeError, ValueError):
+        return ""
+    neg = n < 0
+    s = str(abs(n))
+    if len(s) <= 3:
+        return ("-" if neg else "") + s
+    last3 = s[-3:]
+    rest = s[:-3]
+    groups = []
+    while len(rest) > 2:
+        groups.append(rest[-2:])
+        rest = rest[:-2]
+    groups.append(rest)
+    return ("-" if neg else "") + ",".join(reversed(groups)) + "," + last3
+
 # ─── Cache ──────────────────────────────────────────────────────────
 
 _CACHE: Dict[str, tuple] = {}  # key -> (jobs, timestamp)
@@ -133,6 +166,12 @@ def _normalize(
     raw_id: str = "",
 ) -> Dict:
     short_id = hashlib.md5(raw_id.encode()).hexdigest()[:12] if raw_id else hashlib.md5(f"{title}{company}".encode()).hexdigest()[:12]
+
+    # Convert USD salaries to INR and rebuild a localized salary string.
+    min_inr = _inr(min_salary)
+    max_inr = _inr(max_salary)
+    inr_salary = _build_inr_salary(salary, min_inr, max_inr)
+
     return {
         "id": f"live-{short_id}",
         "title": title or "Unknown Role",
@@ -148,11 +187,35 @@ def _normalize(
         "employer_logo": logo or "",
         "employer_website": "",
         "is_remote": is_remote,
-        "salary": salary or "",
-        "min_salary": min_salary,
-        "max_salary": max_salary,
+        "salary": inr_salary,
+        "min_salary": min_inr,
+        "max_salary": max_inr,
         "benefits": benefits or [],
     }
+
+
+def _build_inr_salary(original_salary: str, min_inr, max_inr) -> str:
+    """
+    Rebuild the salary display string in INR (₹).
+
+    Preserves the pay period (/yr, /mo, /hr  …) from the original USD string
+    when present, otherwise defaults to annual.
+    """
+    period = ""
+    for p in ("/yr", "/year", "/mo", "/month", "/wk", "/week", "/hr", "/hour"):
+        if p in (original_salary or "").lower():
+            period = p
+            break
+    if not period:
+        period = "/yr"
+    label = {"mo": "mo", "month": "mo", "wk": "wk", "week": "wk",
+             "hr": "hr", "hour": "hr", "yr": "yr", "year": "yr"}.get(period[1:], "yr")
+
+    if max_inr:
+        return f"₹{_inr_grouped(min_inr)} - ₹{_inr_grouped(max_inr)}/{label}"
+    if min_inr:
+        return f"₹{_inr_grouped(min_inr)}/{label}"
+    return original_salary or ""
 
 
 # ═══════════════════════════════════════════════════════════════════

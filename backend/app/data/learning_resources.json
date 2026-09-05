@@ -93,7 +93,7 @@
   ] },
   { "skill": "Docker", "resources": [
     { "type": "tutorial", "title": "Docker Getting Started", "url": "https://docs.docker.com/get-started/" },
-    { "type": "course", "title": "Docker Mastery (Udemy)", "url": "https://www.udemy.com/course/docker-mastery-with-kubernetes-swarm/" }
+    { "type": "course", "title": "The Docker Handbook (freeCodeCamp)", "url": "https://www.freecodecamp.org/news/the-docker-handbook/" }
   ] },
   { "skill": "Kubernetes", "resources": [
     { "type": "doc", "title": "Kubernetes Documentation", "url": "https://kubernetes.io/docs/" },

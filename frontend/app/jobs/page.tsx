@@ -339,7 +339,7 @@ export default function JobsPage() {
               <div>
                 <p className="mb-2.5 text-xs font-semibold uppercase tracking-wider text-ink-faint">Min salary</p>
                 <div className="flex flex-wrap gap-1.5">
-                  {[0, 50000, 75000, 100000, 125000, 150000].map((val) => (
+                  {[0, 500000, 1000000, 1500000, 2000000, 3000000].map((val) => (
                     <button
                       key={val}
                       onClick={() => setFilters((p) => ({ ...p, minSalary: val }))}
@@ -350,7 +350,7 @@ export default function JobsPage() {
                           : 'bg-surface ring-border text-ink-muted hover:text-ink-fg'
                       )}
                     >
-                      {val === 0 ? 'Any' : `$${(val / 1000).toFixed(0)}k+`}
+                      {val === 0 ? 'Any' : `₹${(val / 100000).toFixed(0)}L+`}
                     </button>
                   ))}
                 </div>
