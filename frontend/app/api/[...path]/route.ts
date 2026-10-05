@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { BACKEND, TOKEN_COOKIE } from '../../../lib/proxy'
+import { fetchBackend } from '../../../lib/backend-fetch'
+
+// A cold Render backend can take up to ~90s to boot; allow the function to
+// wait it out instead of failing fast.
+export const maxDuration = 300
 
 async function proxy(req: NextRequest) {
   const pathname = req.nextUrl.pathname.replace(/^\/api/, '')
@@ -23,14 +28,16 @@ async function proxy(req: NextRequest) {
 
   let res: Response
   try {
-    res = await fetch(url, {
+    res = await fetchBackend(url, {
       method: req.method,
       headers,
-      body,
-      cache: 'no-store'
+      body
     })
   } catch {
-    return NextResponse.json({ detail: 'Margito backend is unreachable.' }, { status: 502 })
+    return NextResponse.json(
+      { detail: 'Margito backend is unreachable. It may be starting up — please try again in a moment.' },
+      { status: 503 },
+    )
   }
 
   // Handle binary responses (PDF, images, etc.) — forward raw bytes

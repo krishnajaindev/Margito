@@ -1,5 +1,15 @@
 const PROXY_PREFIX = '/api'
 
+/**
+ * Statuses that usually mean "the free-tier backend is cold-starting" rather
+ * than "the request was wrong". The proxy already retries these server-side,
+ * so reaching one here means every attempt was exhausted.
+ */
+const TRANSIENT_STATUS = new Set([429, 502, 503, 504])
+
+const WAKING_MESSAGE =
+  'The Margito backend is waking up (free hosting tier). This takes up to a minute — please try again.'
+
 export class ApiError extends Error {
   status: number
 
@@ -41,11 +51,13 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     throw new ApiError('Could not reach the Margito service. Is the backend running?', 0)
   }
   if (!res.ok) {
-    let detail = `Request failed (${res.status}).`
+    // Prefer the server's specific message, but never surface a raw 429 for a
+    // cold start — it reads like the app is broken rather than waking up.
+    let detail = TRANSIENT_STATUS.has(res.status) ? WAKING_MESSAGE : `Request failed (${res.status}).`
     try {
       const body = await res.json()
       const formatted = formatDetail(body?.detail)
-      if (formatted) detail = formatted
+      if (formatted && !TRANSIENT_STATUS.has(res.status)) detail = formatted
     } catch {
       /* ignore parse errors */
     }

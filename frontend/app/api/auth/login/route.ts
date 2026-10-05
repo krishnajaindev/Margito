@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { BACKEND, setAuthCookie } from '../../../../lib/proxy'
+import { fetchBackend } from '../../../../lib/backend-fetch'
+
+// Cold starts on the free backend tier can take ~90s to boot.
+export const maxDuration = 300
 
 export async function POST(req: NextRequest) {
   let body = '{}'
@@ -11,14 +15,16 @@ export async function POST(req: NextRequest) {
 
   let res: Response
   try {
-    res = await fetch(`${BACKEND}/auth/login`, {
+    res = await fetchBackend(`${BACKEND}/auth/login`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body,
-      cache: 'no-store'
+      body
     })
   } catch {
-    return NextResponse.json({ detail: 'Margito backend is unreachable.' }, { status: 502 })
+    return NextResponse.json(
+      { detail: 'Margito backend is unreachable. It may be starting up — please try again in a moment.' },
+      { status: 503 },
+    )
   }
 
   const data = await res.json().catch(() => null)

@@ -182,9 +182,22 @@ Format:
 - 2026-10-06 — [done] Cleared 7 of 9 lint warnings: removed unused `Image` import + `heroBlur` transform (`app/page.tsx`), removed the unused `percentComplete` prop end-to-end (`roadmap-timeline.tsx` + `roadmap/page.tsx`), dropped the unnecessary `initRecognition` dep (`use-voice-agent.ts`).
 - 2026-10-06 — [done] Verified: `npm run lint` → 0 errors (2 remaining `no-img-element` warnings for third-party logo URLs, intentionally left), `npm run build` → green, 18 routes generated.
 
+### Cold-start / 429 fix on the free deployment tier (2026-10-06)
+- 2026-10-06 — [done] Diagnosed the production `POST /api/auth/register` → **429**. Render was NOT down: direct `margito.onrender.com/health` returned 200, direct register returned 201 with a valid JWT, and the Vercel proxy returned 200 + `Set-Cookie` for a fresh email. 8 rapid parallel requests returned clean 401s. The backend has **no auth rate limiting** (the only 429 handling in the codebase is job-API failover in `job_api_manager.py`), so the 429 came from Vercel's edge limiter tripping because the proxy held the connection open while Render cold-started.
+- 2026-10-06 — [done] Measured cold starts directly: `/health` timed out at 30s, returned 200 at ~90s, and 410ms once warm. Confirms Render's 15-minute idle sleep and 50-90s boot.
+- 2026-10-06 — [done] Added `frontend/lib/backend-fetch.ts`: cold-start-aware fetch that allows 100s on the first attempt (30s after), retries 429/500/502/503/504 plus network errors over 4 attempts with exponential backoff + jitter, and honours `Retry-After` (numeric and HTTP-date forms).
+- 2026-10-06 — [done] Wired `fetchBackend` into all four proxy routes (`app/api/[...path]`, `auth/register`, `auth/login`, `auth/me`) and set `export const maxDuration = 300` on each so a Vercel function can wait out the ~90s boot. Exhausted retries now return **503** with a "may be starting up" message instead of a misleading 502.
+- 2026-10-06 — [done] `lib/api-client.ts` now maps 429/502/503/504 to "The Margito backend is waking up (free hosting tier)… please try again" so users never see a raw 429.
+- 2026-10-06 — [done] Rewrote `.github/workflows/keep-alive.yml`. Root causes of the 0-second failures were **no secrets existed** (both steps were gated on `secrets.BACKEND_URL`, `gh api .../actions/secrets` → `total_count: 0`) and a malformed workflow file (all 52 runs died in 0s with "likely failed because of a workflow file issue", all recorded as `push` despite only `schedule`/`workflow_dispatch` being declared; 0 scheduled runs ever). Now: self-contained with live-URL defaults overridable via `vars`, `permissions: contents: read`, `concurrency` with cancel-in-progress, `continue-on-error: true` so a cold backend is not reported as a repo failure, and an explicit 120s curl timeout.
+- 2026-10-06 — [done] Established that the GitHub keep-alive **cannot** hold Render awake on free tiers: the repo is **private**, so the budget is 2,000 Actions min/month at ~1 min billed per run. Pinging faster than the 15-minute sleep window needs ~4,320 min/month (over budget), while every in-budget cadence (30 min → ~1,440) is slower than the sleep window. Set the cron to `*/30 * * * *` as a best-effort warm-up and Neon keep-alive only, and documented the real options (external 5-minute monitor, or Render's paid instance) in `docs/DEVELOPMENT.md` §9.
+- 2026-10-06 — [done] Verified: `npm run lint` 0 errors, `npm run build` green (18 routes), keep-alive YAML parses with correct triggers.
+
 ## In progress / next steps
 
+- [pending] Configure an external 5-minute monitor (UptimeRobot / cron-job.org) against `https://margito.onrender.com/health`, or upgrade Render, to guarantee a warm backend
 - [pending] Fix logged MMR relevance defect: `ranker.py` reads `_match_score` but `recommender.py` writes `match_score`, so the relevance term is always 0
+- [pending] Remove or repair `feature_engine.f_salary_fit` — compares INR salaries against USD band ranges, so it returns a constant 0.5
+- [pending] Recreate margito_test DB on Neon and re-run full test suite
 - [pending] Remove or repair `feature_engine.f_salary_fit` — compares INR salaries against USD band ranges, so it returns a constant 0.5
 - [pending] Recreate margito_test DB on Neon and re-run full test suite
 - [pending] Resume builder: generate an ATS-ready resume PDF from the saved profile

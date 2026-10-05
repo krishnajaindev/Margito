@@ -113,3 +113,33 @@ npm run dev        # http://localhost:3000
 | `margito_test` not found | create it in Neon SQL editor: `CREATE DATABASE margito_test;` |
 | Tests slow on first run | DB round-trips on Neon (free tier latency) |
 | Frontend `npm run build` fails | run `npm run lint`; fix type errors; both must pass |
+| `503`/`429` + "backend is waking up" | Render free-tier cold start (50-90s). The proxy retries automatically; wait ~60s and retry. See §9 |
+| Job cards empty in production | Expected — `job_postings` is intentionally empty; live jobs come from the external-API cascade |
+
+## 9. Free-tier cold starts (read before deploying)
+
+Render's free web services **sleep after ~15 minutes of inactivity** and take
+**50-90 seconds** to boot again. A naive request during that window either times
+out or holds the connection long enough for Vercel's edge rate limiter to answer
+**429**, which looks like a broken backend in the browser but is not one.
+
+The app handles this in code (`frontend/lib/backend-fetch.ts`):
+
+| Mechanism | Where | Behaviour |
+|---|---|---|
+| Long cold-start timeout | `lib/backend-fetch.ts` | First attempt waits 100s, later attempts 30s |
+| Retry + backoff + jitter | `lib/backend-fetch.ts` | Retries 429/500/502/503/504 and network errors, 4 attempts, honours `Retry-After` |
+| Long function budget | `app/api/**/route.ts` | `maxDuration = 300` so the Vercel function can wait out the boot |
+| Human-readable error | `lib/api-client.ts` | Never surfaces a bare 429; shows "the backend is waking up" |
+
+**The GitHub Actions keep-alive cannot solve this.** This repo is private, and
+GitHub grants private repos only 2,000 Actions minutes/month at ~1 min billed per
+run. Ping faster than the 15-minute sleep window and you need ~4,320 min/month —
+over budget. `.github/workflows/keep-alive.yml` therefore runs every 30 minutes
+as a best-effort warm-up plus a health signal, and is explicitly *not* the
+primary defence.
+
+For a genuinely always-warm backend, use one of:
+- a free external monitor (UptimeRobot, cron-job.org) pointed at
+  `https://margito.onrender.com/health` every 5 minutes
+- Render's paid instance (no spin-down at all)
