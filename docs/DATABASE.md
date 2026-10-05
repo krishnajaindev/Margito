@@ -8,7 +8,7 @@ Connection is `DATABASE_URL` in `backend/.env` (format
 `postgresql+asyncpg`.
 
 - Two databases exist on the same Neon project:
-  - **`neondb`** — dev (seeded, 100 jobs + embeddings)
+  - **`neondb`** — dev (schema created by `seed_db.py`; note `job_postings` holds no rows — no seed corpus exists)
   - **`margito_test`** — used by pytest (created once; see §5)
 
 ## 2. Schema
@@ -71,7 +71,7 @@ idempotent migration `scripts/migrate_profile_fields.py` (also invoked by
 | nice_to_have | jsonb/list | |
 | url | text | nullable |
 | source | varchar(30) | default `"seed"` |
-| **embedding** | `vector(384)` | all-MiniLM-L6-v2 |
+| **embedding** | `vector(384)` | scikit-learn `HashingVectorizer`, 384-dim L2-normalised (hashed word 1-2 grams; NOT a neural encoder) |
 
 ### roadmap_progress
 | Column | Type | Notes |
@@ -115,11 +115,13 @@ idempotent migration `scripts/migrate_profile_fields.py` (also invoked by
 cd backend
 .\.venv\Scripts\python.exe -m scripts.seed_db
 ```
-- Creates tables + extension.
-- Loads 100 jobs from `backend/app/data/seed_job_postings.json`.
-- Computes and stores embeddings for each job (using scikit-learn HashingVectorizer).
-  model; skips gracefully if it can't load, embeddings can be backfilled later
-  Jobs are now sourced exclusively from the JSearch API (LinkedIn, Indeed, Glassdoor). The `job_postings` table exists for schema compatibility but is no longer seeded.
+- Creates tables + the `vector` extension, then runs the idempotent
+  `ALTER TABLE ... ADD COLUMN IF NOT EXISTS` profile migrations.
+- **Jobs are now sourced exclusively from the live external-API cascade**
+  (`services/job_api_manager.py`: JSearch → Jooble → Adzuna → SerpAPI → ScrapeDo →
+  Remotive → Arbeitnow). There is **no** `seed_job_postings.json` in the repo and no
+  code inserts into `job_postings`, so the table is provisioned and indexed but
+  empty and `job_matcher.py` returns `[]`. See `DOC_ACCURACY_AUDIT.md`.
 
 ## 5. Tests & test DB
 

@@ -19,7 +19,7 @@ all in one connected system.
 - **Frontend:** Next.js (App Router) + TypeScript + Tailwind CSS v4 + framer-motion
 - **Backend:** FastAPI (Python) + SQLAlchemy 2 (async) + asyncpg + pgvector
 - **Database:** PostgreSQL 17 + **pgvector** (hosted on Neon free tier)
-- **AI:** local embeddings (`all-MiniLM-L6-v2`, 384-dim) + Groq LLM (with
+- **AI:** local embeddings (`HashingVectorizer`, 384-dim lexical) + Groq LLM (with
   rule-based fallbacks so every feature works even without an API key)
 
 ## 2. Repository layout
@@ -48,8 +48,8 @@ Career Guidance/
 │   │   ├── routers/      <- auth, profile, recommendations, roadmap,
 │   │   │                    resume, jobs, interview, health
 │   │   ├── services/     <- business logic (see docs/ARCHITECTURE.md)
-│   │   └── data/         <- seed JSON (skills, roles, resources, 100 jobs)
-│   ├── scripts/          <- seed_db.py, create_indexes.py
+│   │   └── data/         <- curated JSON (skills 267, roles 56, resources 278) — NO job seed corpus
+│   ├── scripts/          <- seed_db.py (schema only, no job rows), create_indexes.py
 │   └── tests/            <- pytest suite (auth, profile, recs, roadmap, resume, jobs, interview)
 └── frontend/             <- Next.js app
     ├── app/              <- routes (landing, about, login, signup, dashboard, onboarding, recommendations,
@@ -65,7 +65,7 @@ Career Guidance/
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt   # install deps
-.\.venv\Scripts\python.exe -m scripts.seed_db                    # create tables + seed 100 jobs + embeddings
+.\.venv\Scripts\python.exe -m scripts.seed_db                    # create tables + profile-column migrations (NOTE: seeds NO jobs)
 .\.venv\Scripts\python.exe -m scripts.create_indexes             # pgvector HNSW index
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 .\.venv\Scripts\python.exe -m pytest tests -q                   # run tests (uses margito_test DB)

@@ -153,7 +153,7 @@ Career Guidance/
 │   │   ├── routers/            # auth, profile, recommendations, roadmap,
 │   │   │                       # resume, jobs, interview, dashboard, health
 │   │   ├── services/           # Business logic (see docs/ARCHITECTURE.md)
-│   │   └── data/               # Seed JSON (skills, roles, resources, 100 jobs)
+│   │   └── data/               # Curated JSON (skills, roles, learning resources) - no job corpus
 │   ├── scripts/                # seed_db.py, create_indexes.py
 │   └── tests/                  # pytest suite (30+ tests)
 │
@@ -221,7 +221,7 @@ GROQ_API_KEY=gsk_...              # Enables LLM-enhanced features
 
 ```bash
 cd backend
-python -m scripts.seed_db          # Creates tables + seeds 100 jobs + embeddings
+python -m scripts.seed_db          # Creates tables + profile-column migrations (seeds NO jobs)
 python -m scripts.create_indexes   # Builds HNSW index for semantic search
 ```
 
@@ -379,7 +379,7 @@ Full API reference: [`docs/API.md`](docs/API.md)
 |---|---|
 | `users` | Account credentials (bcrypt + JWT) |
 | `profiles` | Full analysis-grade profile (30+ fields) |
-| `job_postings` | 100 seeded jobs with pgvector embeddings |
+| `job_postings` | provisioned (vector(384) + HNSW index) but **holds no rows** - live job data comes from external APIs |
 | `roadmap_progress` | Per-user, per-role stage completion |
 | `interview_sessions` | Session transcripts, reports, scores |
 

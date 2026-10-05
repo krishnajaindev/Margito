@@ -43,7 +43,7 @@ is same-origin; see §5.
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt   # once / after deps change
-.\.venv\Scripts\python.exe -m scripts.seed_db                    # tables + extension + 100 jobs + embeddings
+.\.venv\Scripts\python.exe -m scripts.seed_db                    # tables + extension + column migrations (seeds NO jobs)
 .\.venv\Scripts\python.exe -m scripts.create_indexes             # HNSW index (once)
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
 ```
@@ -51,8 +51,8 @@ cd backend
 - Start from `backend/` so the `app` package imports.
 - Verify: `http://localhost:8000/health` → `{"status": "ok"}`.
 - Interactive docs: `http://localhost:8000/docs`.
-- First run downloads the embedding model (`all-MiniLM-L6-v2`, ~90 MB) into the
-  user cache — needs internet once.
+- No model download on first run: `embedding_service.py` uses scikit-learn's
+  `HashingVectorizer`, so there is no cold start and nothing to cache.
 
 ## 4. Backend — tests
 
@@ -111,5 +111,5 @@ npm run dev        # http://localhost:3000
 | SSL errors on Neon | use `?sslmode=require` in `DATABASE_URL` |
 | Embeddings empty in DB | Jobs are now fetched live from JSearch API — no local seeding needed |
 | `margito_test` not found | create it in Neon SQL editor: `CREATE DATABASE margito_test;` |
-| Tests slow on first run | embedding model download (one-time) |
+| Tests slow on first run | DB round-trips on Neon (free tier latency) |
 | Frontend `npm run build` fails | run `npm run lint`; fix type errors; both must pass |

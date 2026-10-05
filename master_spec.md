@@ -56,7 +56,7 @@ makes this file inaccurate, you broke the contract — fix it before merging.
 
 > This is a living status block — update it whenever you finish or abandon work.
 
-### 2.1 Backend — DONE (25/25 tests passing)
+### 2.1 Backend — DONE (29/29 tests passing)
 - FastAPI service with async SQLAlchemy 2 + asyncpg on **PostgreSQL 17 + pgvector (Neon)**.
 - Full auth: bcrypt + JWT (HS256, 7-day), `/auth/register|login|me`, JWT dependency
   protecting every feature route.
@@ -64,8 +64,10 @@ makes this file inaccurate, you broke the contract — fix it before merging.
   **Profile** (GET/PUT `/me`, POST `/`, pinned-role), **Recommendations** (hybrid
   coverage × semantic × interest scoring + LLM explanations), **Roadmap** (4-stage
   timeline + persisted progress), **Resume** (heuristic ATS scoring + optional LLM
-  suggestions + **file upload/parsing**, persisted), **Jobs** (pgvector cosine match +
-  keyword fallback, 100 seed postings), **Interview** (a conversational AI agent —
+  suggestions + **file upload/parsing**, persisted), **Jobs** (live multi-API fetch + a
+  31-feature, 7-group learning-to-rank scorer with MMR diversity and optional
+  Cohere/LLM re-ranking; the pgvector path in `job_matcher.py` is implemented and
+  indexed but dormant — no seed corpus exists, see the note in §2.1), **Interview** (a conversational AI agent —
   LLM-generated turns grounded in the live transcript + the user's profile/resume,
   dynamic follow-ups, agent-decided ending with a `SOFT_MAX_QUESTIONS = 25` cap, curated
   bank + heuristic fallbacks).
@@ -95,8 +97,13 @@ makes this file inaccurate, you broke the contract — fix it before merging.
   `whisper-large-v3-turbo`) remains as the binary-audio fallback; everything
   still degrades to the conversational agent's rule-based path without
   `GROQ_API_KEY`.
-- Seeded 100 jobs + embeddings into Neon; HNSW index created; 56 roles / 267 skills /
-  94 aliases / 75 resources validated.
+- HNSW cosine index created on `job_postings.embedding`. **Note:** the table is
+  provisioned but **not populated** — there is no seed job corpus in the repo, so
+  the pgvector path in `job_matcher.py` is dormant; live job data comes from the
+  external-API cascade (§6 Jobs). See `docs/RESEARCH_PAPER.md` §4.5/§10.1 and
+  `docs/DOC_ACCURACY_AUDIT.md`. Curated data assets (verified): **56 roles /
+  267 skills (265 after the `len>=2` filter) / 94 aliases / 11 categories /
+  139 skills mapped to 278 learning resources (267 unique URLs)**.
 - Tests run against a dedicated `margito_test` DB with LLM disabled.
 - See `docs/API.md` (endpoints, incl. the WS protocol) and `docs/DATABASE.md` (schema).
 
@@ -132,11 +139,20 @@ makes this file inaccurate, you broke the contract — fix it before merging.
   opens any saved report (overall score, verdict, competency grid,
   question-by-question review, strengths/gaps/suggestions).
 
-### 2.3 Not started (planned in spec)
-- Build an ATS-ready resume **from the saved profile** (a "resume builder" that emits a
-  downloadable PDF) — onboarding already collects everything it needs.
+### 2.3 Not started / known gaps
+- **Build an ATS-ready resume from the saved profile** — the form component exists
+  (`frontend/components/features/resume-builder-form.tsx`) but downloadable-PDF
+  export is not finished.
 - Alembic migrations (schema is `create_all`-based today) — see `docs/DATABASE.md` §6.
-- Deployment to Vercel/Render (locally runnable today).
+- **Deployment is DONE** — backend on Render, frontend on Vercel, DB on Neon; see
+  `DEPLOY.md` for the full procedure and env configuration.
+- **Seed corpus for `job_postings`** — the table and its HNSW index exist but hold no
+  rows, so `job_matcher.py` (pgvector path) returns nothing. Live job data is served
+  by the external-API cascade. See `docs/DOC_ACCURACY_AUDIT.md`.
+- **Two silent defects** are logged in `docs/DOC_ACCURACY_AUDIT.md`: the MMR relevance
+  term reads a mistyped key (`_match_score`) and therefore evaluates to 0, and
+  `feature_engine.f_salary_fit` compares INR salaries against USD band ranges so it
+  now returns a constant.
 
 ---
 
@@ -205,11 +221,17 @@ parsing is a planned upgrade.
 analysis persisted (`profiles.resume_analysis`).
 
 ### Feature 5 — Job Matching Module
-Semantic matching of the user's profile against 100+ job postings using pgvector cosine
-similarity (with keyword-overlap fallback). Ranked cards: title, company, match %,
-matched skills highlighted, missing skills flagged.
-**Acceptance:** vector-based (not keyword-only); explanation lists contributing skills;
-seed dataset ≥ 100 postings.
+Ranked job cards from a **live multi-provider fetch** (7-API cascade with health,
+quota and rate-limit tracking) followed by a **31-feature, 7-group learning-to-rank
+scorer** with rule-based adaptive re-weighting, **MMR diversity re-ranking**
+(λ = 0.6), and optional **Cohere** cross-encoder + **LLM** re-ranking. Ranked cards:
+title, company, match % (1–99), matched skills highlighted, missing skills flagged,
+explanations, strengths/gaps/learning path. A pgvector cosine-search path over the
+`job_postings` table also exists (`job_matcher.py`) with keyword-overlap fallback,
+but is dormant because the table holds no rows (see §2.1).
+**Acceptance:** vector- and feature-based (not keyword-only); explanation lists
+contributing skills; every LLM/API dependency has a fallback provider; salaries
+localised to ₹.
 
 ### Feature 6 — AI Interview Simulator (the differentiator)
 Role-tailored **conversational AI agent** interview ending in an in-depth performance report.
@@ -252,7 +274,14 @@ entirely on free tiers.
   `<=>` (cosine) over an **HNSW** index. Full schema: `docs/DATABASE.md`.
 
 ### AI / ML
-- **Embeddings:** local `all-MiniLM-L6-v2` (384-dim, CPU, free — no embedding API).
+- **Embeddings:** scikit-learn **`HashingVectorizer`** — 384-dim, L2-normalised, word
+  unigrams+bigrams (`alternate_sign=False`, `n_features=384`, `ngram_range=(1,2)`).
+  Chosen deliberately over a transformer encoder: **no model download, zero cold
+  start, fixed dimensionality** so it satisfies pgvector `vector(384)` for free.
+  Trade-off: it is a *lexical* (hashed n-gram) representation, not a neural one, so
+  it misses synonym/distributional matches — which is part of why the skill knowledge
+  graph exists. `requirements.txt` has **no** `sentence-transformers`/`torch`;
+  swapping in `all-MiniLM-L6-v2` is future work.
 - **LLM:** **Groq** (free tier, `qwen/qwen3.6-27b`) for recommendation reasoning,
   resume suggestions, interview questions and reports. Every call is wrapped in
   `services/llm_client.py` and **falls back to rules when unavailable.**
@@ -292,8 +321,10 @@ Career Guidance/
 │   │   ├── routers/      # health, auth, profile, recommendations, roadmap, resume, jobs, interview
 │   │   ├── services/     # auth_service, llm_client, embedding_service, skill_extraction,
 │   │   │                 # recommendation_engine, roadmap_generator, resume_scorer, job_matcher, interview_service
-│   │   └── data/         # skill_taxonomy.json, role_requirements.json,
-│   │                     # learning_resources.json, seed_job_postings.json (100 jobs)
+│   │   └── data/         # skill_taxonomy.json (267 skills, 94 aliases, 11 categories),
+│   │                     # role_requirements.json (56 roles),
+│   │                     # learning_resources.json (139 skills → 278 resources).
+│   │                     # NOTE: there is no seed job corpus — see §2.1.
 │   ├── scripts/          # seed_db.py, create_indexes.py
 │   ├── tests/            # test_health, test_cors, test_auth, test_profile,
 │   │                     # test_recommendations, test_roadmap, test_resume, test_jobs, test_interview
@@ -326,9 +357,11 @@ Full reference: **`docs/DATABASE.md`**. Summary:
   current_job_title, target_seniority, work_mode, employment_type, availability,
   projects (`[{name, description, link}]`), certifications, languages, links,
   normalized_skills, categories, resume_analysis (last resume report), timestamps
-- **job_postings** — 100 seeded rows. title, company, location, employment_type,
-  description, required_skills, nice_to_have, url, source, **embedding vector(384)**
-  with an **HNSW cosine index**
+- **job_postings** — schema provisioned (`title, company, location, employment_type,
+  description, required_skills, nice_to_have, url, source, benefits,
+  **embedding vector(384)** with an **HNSW cosine index**). **Contains no rows** —
+  no seed corpus exists; production job data is fetched live from external APIs and
+  never written here (see §2.1 and `docs/DOC_ACCURACY_AUDIT.md`).
 - **roadmap_progress** — (user_id, role_id) PK, completed (per-skill `"skill:<name>"` tokens; legacy stage titles accepted)
 - **interview_sessions** — user_id, role_id, role_title, interview_type,
   status, transcript, report, started_at, completed_at
@@ -377,9 +410,17 @@ hydrates from `GET /api/auth/me`. (Implemented 2026-08-11.)
   covered / total required skills; progress persisted per user/role.
 - **Resume scoring** (`resume_scorer.py`): 5 heuristics → sub-scores → weighted ATS
   score; suggestions from detected gaps; `enhance_suggestions()` upgrades wording via LLM.
-- **Job matching** (`job_matcher.py`): embed profile text → pgvector `<=>` search over
-  `job_postings` → top_k with match %, matched/missing skills; keyword-overlap fallback
-  if embeddings/DB unavailable.
+- **Job matching** — `feature_engine.py` + `ranker.py` + `llm_reranker.py` +
+  `recommender.py` (5 stages): (1) 31 features in 7 groups (skill 8, semantic 3,
+  experience 4, preference 6, market 3, profile 4, structural 3); (2) transparent
+  weighted LTR (skill 0.35 / preference 0.15 / semantic 0.12 / experience 0.10 /
+  market 0.08 / profile 0.05 / structural 0.05) with **deterministic adaptive
+  re-weighting** from profile completeness, renormalised to sum 1.0; (3) MMR
+  diversity, `0.6·relevance − 0.4·max_sim`; (4) optional Cohere rerank
+  (`0.6·LTR + 0.4·Cohere`) + LLM re-ranking (`0.7·LLM + 0.3·Cohere` tie-break);
+  (5) rule-based enrichment that **never alters scores**. Live jobs come from
+  `job_api_manager.py` (7-provider cascade). `job_matcher.py` additionally provides
+  a pgvector `<=>` cosine path with keyword-overlap fallback (dormant — no rows).
 - **Interview** (`interview_service.py`): a **conversational agent** — each turn generated
   by the LLM from the live transcript + candidate context (`build_candidate_context`:
   skills, interests, career goal, resume text); dynamic follow-ups, probe heuristics, and
@@ -442,7 +483,8 @@ wizard → P9 resume parsing**. Status:
 5. **P9 Resume parsing — DONE (2026-08-16)** — `POST /resume/upload` parses PDF/DOCX/TXT/MD
    (PyMuPDF + python-docx), scores the whole document, and extracts structured profile data;
    onboarding step 6 uploads → live ATS preview → one-click fill (or paste/skip); resume page
-   also supports file upload. Backend suite 25/25 green, lint 0, build green.
+   also supports file upload. Backend suite 29/29 green; frontend build green
+   (lint has ~20 pre-existing errors in unrelated files — see PROGRESS.md).
 6. **P10 Hardening** — resume builder from profile (emit ATS-ready PDF), alembic, deploy to
    Vercel/Render, end-to-end acceptance pass.
 
@@ -450,6 +492,8 @@ wizard → P9 resume parsing**. Status:
 
 | Doc | Contents |
 |-----|----------|
+| `docs/RESEARCH_PAPER.md` | **Research dossier for the project paper** — abstract, RQs, contributions, methodology, system design, every algorithm + weight (verified), knowledge graph, evaluation protocol (§9 tables are empty on purpose), limitations, ethics, future work |
+| `docs/DOC_ACCURACY_AUDIT.md` | **Read before any viva** — doc claims that are false vs. the code, plus 12 logged code defects with viva-ready answers |
 | `AGENTS.md` | Commands, conventions, sync rule, "where to look" table |
 | `docs/ARCHITECTURE.md` | System design, service map, resilience model, security |
 | `docs/API.md` | Full endpoint reference with request/response JSON |
