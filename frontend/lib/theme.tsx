@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useMounted } from './use-mounted'
 
 type Theme = 'light' | 'dark'
 
@@ -25,12 +26,7 @@ function getInitialTheme(): Theme {
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>(getInitialTheme)
-  const [mounted, setMounted] = useState(false)
-
-  useEffect(() => {
-    setMounted(true)
-    setTheme(getInitialTheme())
-  }, [])
+  const mounted = useMounted()
 
   useEffect(() => {
     if (!mounted) return

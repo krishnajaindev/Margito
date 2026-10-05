@@ -217,7 +217,6 @@ export default function RoadmapPage() {
             <RoadmapTimeline
               roleTitle={roadmap.role_title}
               stages={roadmap.stages}
-              percentComplete={roadmap.percent_complete}
               completedTitles={roadmap.completed}
               onProgressChange={handleProgressChange}
               saving={saving}

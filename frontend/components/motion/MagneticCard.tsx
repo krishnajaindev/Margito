@@ -22,6 +22,10 @@ export default function MagneticCard({ children, className = '', glare = true }:
 
   const glareX = useTransform(springX, [-0.5, 0.5], [0, 100])
   const glareY = useTransform(springY, [-0.5, 0.5], [0, 100])
+  const glareBackground = useTransform(
+    [glareX, glareY],
+    ([gx, gy]) => `radial-gradient(circle at ${gx}% ${gy}%, rgba(255,255,255,0.08) 0%, transparent 60%)`,
+  )
 
   function handleMouse(e: React.MouseEvent) {
     if (!ref.current) return
@@ -52,12 +56,7 @@ export default function MagneticCard({ children, className = '', glare = true }:
       {glare && (
         <motion.div
           className="pointer-events-none absolute inset-0 z-10 rounded-2xl opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-          style={{
-            background: useTransform(
-              [glareX, glareY],
-              ([gx, gy]) => `radial-gradient(circle at ${gx}% ${gy}%, rgba(255,255,255,0.08) 0%, transparent 60%)`
-            )
-          }}
+          style={{ background: glareBackground }}
           aria-hidden
         />
       )}

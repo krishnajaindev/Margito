@@ -1,7 +1,6 @@
 'use client'
 
 import Link from 'next/link'
-import Image from 'next/image'
 import { motion, useInView, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { useRef } from 'react'
 import {
@@ -161,8 +160,7 @@ export default function Home() {
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] })
   const heroY = useTransform(scrollYProgress, [0, 1], [0, 100])
   const heroOpacity = useTransform(scrollYProgress, [0, 0.65], [1, 0])
-  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 1.1])
-  const heroBlur = useTransform(scrollYProgress, [0, 0.65], [0, 8])
+const heroScale = useTransform(scrollYProgress, [0, 1], [1, 1.1])
 
   const stepRef = useRef(null)
   const stepInView = useInView(stepRef, { once: true, margin: '-60px' })

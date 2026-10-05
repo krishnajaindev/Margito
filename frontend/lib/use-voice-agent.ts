@@ -437,7 +437,7 @@ export function useVoiceAgent(): UseVoiceAgentResult {
         }
       }
     },
-    [supported, setStateSafe, initRecognition, stop, stopAllAudio, flushAudio]
+    [supported, setStateSafe, stop, stopAllAudio, flushAudio]
   )
 
   useEffect(() => {

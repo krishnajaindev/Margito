@@ -168,8 +168,24 @@ Format:
 - 2026-08-20 — [done] Backend `auto-fetch` endpoint now passes full profile data (years_of_experience, current_job_title, field_of_study, career_goal) to feature engine.
 - 2026-08-20 — [done] Verified: all imports clean, frontend lint 0 errors, production build green. Test DB (margito_test) missing from Neon — pre-existing issue, not related to changes.
 
+### Research documentation + CI lint fix (2026-10-06)
+- 2026-10-06 — [done] Added `docs/RESEARCH_PAPER.md` (13 sections + 3 appendices) as the source dossier for the project paper: problem statement, 5 research questions, 9 contributions, layered architecture, design-science methodology, every algorithm with verified weights/constants, the 31-feature LTR matcher, MMR, ATS sub-scores, conversational interview agent, 7-API job cascade + INR localisation, graceful degradation, a 9-metric evaluation protocol, limitations, ethics, future work. Result tables are intentionally empty until real measurements exist.
+- 2026-10-06 — [done] Added `docs/DOC_ACCURACY_AUDIT.md`: doc claims that contradict the code, 12 logged defects with file/line evidence, and viva-ready answers for the risky items.
+- 2026-10-06 — [done] Corrected false claims across `master_spec.md`, `AGENTS.md`, `README.md`, `docs/ARCHITECTURE.md`, `docs/DATABASE.md`, `docs/DEVELOPMENT.md`. Notably: embeddings are scikit-learn `HashingVectorizer`, NOT `all-MiniLM-L6-v2`; there is no 100-job seed corpus and nothing inserts into `job_postings`, so the pgvector path in `job_matcher.py` is dormant; test count is 29; `job_api_manager` has 7 providers, not 5; removed the phantom `seed_embeddings_for_jobs()` reference.
+- 2026-10-06 — [done] Fixed the 11 pre-existing lint errors that were failing CI on `main` (all React 19 / Next 16 rule violations, no behaviour change):
+  - `lib/use-mounted.ts` — replaced the `useState`+`useEffect` mount flag with `useSyncExternalStore`.
+  - `lib/theme.tsx` — dropped the setState-in-effect theme re-init; now uses the shared `useMounted`.
+  - `components/features/job-detail-modal.tsx` — replaced the sync-setState effect with React 19's adjust-state-during-render pattern, guarded by a `synced` key.
+  - `components/motion/MagneticCard.tsx` — hoisted `useTransform` out of the `glare &&` JSX conditional so hook order is stable.
+  - `app/interview/page.tsx` — `greetingDoneRef` was read during render to gate output; converted to `greetingDone` state (a ref cannot drive rendering).
+  - `app/features/page.tsx` — escaped the 4 unescaped `"` entities and removed 3 unused icon imports.
+- 2026-10-06 — [done] Cleared 7 of 9 lint warnings: removed unused `Image` import + `heroBlur` transform (`app/page.tsx`), removed the unused `percentComplete` prop end-to-end (`roadmap-timeline.tsx` + `roadmap/page.tsx`), dropped the unnecessary `initRecognition` dep (`use-voice-agent.ts`).
+- 2026-10-06 — [done] Verified: `npm run lint` → 0 errors (2 remaining `no-img-element` warnings for third-party logo URLs, intentionally left), `npm run build` → green, 18 routes generated.
+
 ## In progress / next steps
 
+- [pending] Fix logged MMR relevance defect: `ranker.py` reads `_match_score` but `recommender.py` writes `match_score`, so the relevance term is always 0
+- [pending] Remove or repair `feature_engine.f_salary_fit` — compares INR salaries against USD band ranges, so it returns a constant 0.5
 - [pending] Recreate margito_test DB on Neon and re-run full test suite
 - [pending] Resume builder: generate an ATS-ready resume PDF from the saved profile
 - [pending] Hardening: alembic migrations, e2e acceptance pass

@@ -1,9 +1,18 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useSyncExternalStore } from 'react'
 
+const subscribe = () => () => {}
+
+/**
+ * Returns false during SSR and the hydration render, true afterwards.
+ * React 19 forbids setState directly inside an effect, so the mount flag is
+ * derived with useSyncExternalStore instead of the classic useState/useEffect pair.
+ */
 export function useMounted() {
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
-  return mounted
+  return useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  )
 }

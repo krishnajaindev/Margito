@@ -81,6 +81,15 @@ npm run dev        # http://localhost:3000
 npm run build      # production build — MUST pass before committing
 npm run lint       # eslint — MUST pass
 ```
+- **Both are CI gates on `main`.** `npm run lint` must report **0 errors**
+  (warnings are tolerated); `npm run build` must be green.
+- React 19 + Next 16 lint rules are strict and will fail CI:
+  - no synchronous `setState` inside an effect body (`react-hooks/set-state-in-effect`)
+  - never read `ref.current` during render (`react-hooks/refs`) — use state
+    whenever the value gates rendered output
+  - never call a hook conditionally (`react-hooks/rules-of-hooks`), including
+    inside a JSX conditional
+  - escape `"` in JSX text (`react/no-unescaped-entities`) — use `&ldquo;`/`&rdquo;`
 
 ## 4. Hard rules for agents
 

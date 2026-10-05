@@ -77,7 +77,17 @@ export default function JobDetailModal({ job, onClose, isSaved: initialSaved }: 
   const [saved, setSaved] = useState(initialSaved ?? false)
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => { setSaved(initialSaved ?? false) }, [initialSaved, job])
+  // Re-sync the local toggle when a different job (or a new saved flag) is
+  // shown. Done during render instead of in an effect: React 19 rejects
+  // synchronous setState inside an effect body.
+  const [synced, setSynced] = useState<{ job: JobMatch | null; isSaved?: boolean }>({
+    job,
+    isSaved: initialSaved,
+  })
+  if (synced.job !== job || synced.isSaved !== initialSaved) {
+    setSynced({ job, isSaved: initialSaved })
+    setSaved(initialSaved ?? false)
+  }
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if (e.key === 'Escape') onClose()

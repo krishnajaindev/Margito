@@ -5,9 +5,6 @@ import { motion, useInView, useReducedMotion } from 'framer-motion'
 import { useRef } from 'react'
 import {
   ArrowRight,
-  BarChart3,
-  BrainCircuit,
-  Compass,
   FileSearch,
   Map,
   Mic,
@@ -189,7 +186,8 @@ export default function FeaturesPage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.6 }}
         >
-          Six interconnected modules that take you from "what should I do?" to "when do I start?"
+          Six interconnected modules that take you from &ldquo;what should I do?&rdquo; to
+          &ldquo;when do I start?&rdquo;
         </motion.p>
       </div>
 

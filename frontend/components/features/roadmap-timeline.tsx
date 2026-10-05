@@ -10,7 +10,6 @@ import { cn } from '../../lib/utils'
 interface RoadmapTimelineProps {
   roleTitle: string
   stages: RoadmapMilestone[]
-  percentComplete: number
   completedTitles?: string[]
   onProgressChange?: (completedTitles: string[]) => void
   saving?: boolean
@@ -42,7 +41,6 @@ function stageComplete(stage: RoadmapMilestone, completedSkills: Set<string>): b
 export default function RoadmapTimeline({
   roleTitle,
   stages,
-  percentComplete,
   completedTitles = [],
   onProgressChange,
   saving = false
