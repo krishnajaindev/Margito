@@ -23,16 +23,24 @@ from ..services.interview_service import (
     build_candidate_context,
     generate_interviewer_turn,
     generate_report,
+    infer_role_from_text,
     role_title,
     stream_interviewer_turn,
     user_wants_to_end,
 )
+from ..services.llm_client import get_llm_diagnostics
 from ..services.stt import transcribe_audio
 from ..services.tts import stream_speech
 
 logger = logging.getLogger("margito.interview")
 
 router = APIRouter(prefix="/interview", tags=["interview"])
+
+@router.get("/llm-status")
+async def llm_status(user: User = Depends(get_current_user)):
+    """Diagnostic endpoint showing whether live LLM (Groq/Gemini) is active or why fallback ran."""
+    return get_llm_diagnostics()
+
 
 _WRAPUP_PHRASES = [
     "that's everything i need",
@@ -49,7 +57,7 @@ _WRAPUP_PHRASES = [
 
 
 def _looks_like_wrapup(text: str) -> bool:
-    lower = text.lower()
+    lower = (text or "").lower()
     return any(phrase in lower for phrase in _WRAPUP_PHRASES)
 
 
@@ -86,6 +94,7 @@ async def create_session(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user),
 ):
+    context = await _candidate_context(db, user.id)
     rid = payload.role_id or ""
     session = InterviewSession(
         user_id=user.id,
@@ -99,7 +108,6 @@ async def create_session(
     await db.commit()
     await db.refresh(session)
 
-    context = await _candidate_context(db, user.id)
     turn = await generate_interviewer_turn(
         session.role_id or "",
         session.role_title or "",
@@ -108,7 +116,9 @@ async def create_session(
         [],
         context,
     )
-    session.transcript = [{"role": "interviewer", "content": turn["reply"], "at": datetime.now(timezone.utc).isoformat()}]
+    session.transcript = [
+        {"role": "interviewer", "content": turn["reply"], "at": datetime.now(timezone.utc).isoformat()}
+    ]
     await db.commit()
     await db.refresh(session)
     return _session_out(session)
@@ -134,6 +144,13 @@ async def submit_answer(
     if session.status == "completed":
         raise HTTPException(status_code=400, detail="This interview is already completed.")
 
+    # If the session started without a role, infer it when the candidate states one.
+    if not session.role_id:
+        inferred = infer_role_from_text(payload.answer)
+        if inferred:
+            session.role_id = inferred.get("id")
+            session.role_title = inferred.get("title")
+
     transcript = list(session.transcript or [])
     transcript.append(
         {"role": "candidate", "content": payload.answer, "at": datetime.now(timezone.utc).isoformat()}
@@ -144,32 +161,45 @@ async def submit_answer(
 
     # If the user explicitly asked to end, respect that immediately.
     user_end = user_wants_to_end(payload.answer)
+    if user_end:
+        session.transcript = transcript
+        session.status = "completed"
+        session.completed_at = datetime.now(timezone.utc)
+        await db.commit()
+        return InterviewAnswerOut(
+            session_id=session.id,
+            question_index=interviewer_count,
+            total_questions=SOFT_MAX_QUESTIONS,
+            done=True,
+            message="No problem — wrapping up the interview. Generating your report...",
+        )
 
     turn = await generate_interviewer_turn(
-        session.role_id,
-        session.role_title,
-        session.interview_type,
+        session.role_id or "",
+        session.role_title or "",
+        session.interview_type or "mixed",
         interviewer_count,
         transcript,
         context,
     )
 
-    # Dynamic ending: count questions, detect wrap-up signals.
+    # Dynamic ending: respect cap, explicit LLM end flag (after 5+ turns), or wrap-up phrases.
     reached_cap = interviewer_count + 1 >= SOFT_MAX_QUESTIONS
     min_reached = interviewer_count + 1 >= 5
+    llm_ended = min_reached and bool(turn.get("end", False))
     wrap_up = min_reached and _looks_like_wrapup(turn.get("reply", ""))
-    done = reached_cap or wrap_up or user_end
+    done = reached_cap or llm_ended or wrap_up
 
     if done:
+        if turn.get("reply"):
+            transcript.append(
+                {"role": "interviewer", "content": turn["reply"], "at": datetime.now(timezone.utc).isoformat()}
+            )
         session.transcript = transcript
         session.status = "completed"
         session.completed_at = datetime.now(timezone.utc)
         await db.commit()
-        msg = "Interview complete. Generating your report..."
-        if user_end:
-            msg = "No problem — wrapping up the interview. Generating your report..."
-        elif reached_cap:
-            msg = "That covers everything. Generating your report..."
+        msg = "That covers everything. Generating your report..." if reached_cap else "Interview complete. Generating your report..."
         return InterviewAnswerOut(
             session_id=session.id,
             question_index=interviewer_count,
@@ -211,7 +241,8 @@ async def complete_session(
     if session is None:
         raise HTTPException(status_code=404, detail="Interview session not found.")
 
-    report = await generate_report(list(session.transcript or []), session.role_id or "")
+    context = await _candidate_context(db, user.id)
+    report = await generate_report(list(session.transcript or []), session.role_id or "", context=context)
     session.report = report
     session.status = "completed"
     session.completed_at = datetime.now(timezone.utc)
@@ -260,29 +291,8 @@ async def interview_voice_ws(
     session_id: str,
     db: AsyncSession = Depends(get_db),
 ):
-    """Real-time full-duplex voice interview over WebSocket.
-
-    Streaming architecture (Vapi-style UX, all free tiers):
-      STT: browser Web Speech API sends final transcripts as JSON frames.
-      LLM: Groq streams token deltas; the server splits them into sentences.
-      TTS: edge-tts streams MP3 chunks per sentence as they finish, so audio
-           starts while the model is still talking.
-
-    Protocol:
-      client -> server : JSON {"type": "user_text", "text": "..."}
-                         JSON {"type": "interrupt"}   (barge-in: stop the agent)
-                         JSON {"type": "stop"}         (close gracefully)
-                         binary frame (fallback: recorded utterance -> Groq Whisper)
-      server -> client : JSON {"type": "turn_start", ...}
-                         binary MP3 audio chunks (streaming TTS)
-                         JSON {"type": "turn_end", "done", "question_index",
-                               "total_questions", "transcript", "reply"}
-                         JSON {"type": "report", "transcript", "report", "role_title"}
-                         JSON {"type": "error", "message"} on failure
-    """
+    """Real-time full-duplex voice interview over WebSocket."""
     await websocket.accept()
-    # Accept token from cookie (same-origin) or query parameter (cross-origin
-    # WebSocket from Vercel frontend → Render backend where cookies don't travel).
     token = websocket.cookies.get(settings.ACCESS_TOKEN_COOKIE)
     if not token:
         token = websocket.query_params.get("token")
@@ -308,10 +318,9 @@ async def interview_voice_ws(
 
     context = await _candidate_context(db, user_id)
 
-    # Shared state between the speaker task and the receiver task.
-    interrupted = asyncio.Event()      # set when the user barges in
-    stop = asyncio.Event()             # set when the interview is over
-    user_queue: asyncio.Queue[str] = asyncio.Queue()
+    interrupted = asyncio.Event()
+    stop = asyncio.Event()
+    user_queue: asyncio.Queue[str | None] = asyncio.Queue()
 
     async def run_turn(transcript: list, interviewer_count: int) -> bool:
         """Stream one interviewer turn (LLM -> sentences -> TTS). Returns True when done."""
@@ -355,9 +364,6 @@ async def interview_voice_ws(
                 if sentence is None or interrupted.is_set():
                     break
                 full_reply = f"{full_reply} {sentence}".strip()
-                # Stream TTS audio chunks FIRST, then signal the frontend.
-                # This ensures the frontend has audio to play when it receives
-                # the partial message.
                 try:
                     async for chunk in stream_speech(sentence):
                         if interrupted.is_set():
@@ -365,7 +371,6 @@ async def interview_voice_ws(
                         await websocket.send_bytes(chunk)
                 except Exception as exc:  # noqa: BLE001 - keep the conversation going
                     logger.warning("Voice TTS stream failed: %s", exc)
-                # Now signal the frontend that this sentence's audio is ready.
                 await websocket.send_json({"type": "partial", "text": full_reply})
 
         await websocket.send_json({"type": "turn_start", "done": False})
@@ -377,15 +382,13 @@ async def interview_voice_ws(
             logger.warning("Voice pipeline error: %s", exc)
 
         reply = state["reply"]
-        # Dynamic ending: count how many real questions we've asked.
-        # After 5+ questions, look for natural wrap-up signals in the reply.
-        # Always end at SOFT_MAX_QUESTIONS.
         at_max = interviewer_count + 1 >= SOFT_MAX_QUESTIONS
         min_reached = interviewer_count + 1 >= 5
-        wrap_up = min_reached and reply and _looks_like_wrapup(reply)
-        done = at_max or wrap_up
+        llm_ended = min_reached and bool(state["done"])
+        wrap_up = min_reached and bool(reply) and _looks_like_wrapup(reply)
+        done = at_max or llm_ended or wrap_up
         if interrupted.is_set():
-            return False  # user barged in: drop the partial reply, wait for their turn
+            return False
 
         if reply:
             transcript.append(
@@ -406,7 +409,6 @@ async def interview_voice_ws(
         return done
 
     async def speaker():
-        # Speak the stored first question as the greeting.
         transcript = list(session.transcript or [])
         initial = next(
             (m for m in reversed(transcript) if m["role"] == "interviewer"),
@@ -439,23 +441,36 @@ async def interview_voice_ws(
             if interrupted.is_set():
                 interrupted.clear()
 
+            cleaned = text.strip()
+            if not session.role_id:
+                inferred = infer_role_from_text(cleaned)
+                if inferred:
+                    session.role_id = inferred.get("id")
+                    session.role_title = inferred.get("title")
+
             transcript = list(session.transcript or [])
             transcript.append(
                 {
                     "role": "candidate",
-                    "content": text.strip(),
+                    "content": cleaned,
                     "at": datetime.now(timezone.utc).isoformat(),
                 }
             )
             interviewer_count = sum(1 for m in transcript if m["role"] == "interviewer")
 
-            done = await run_turn(transcript, interviewer_count)
-            if interrupted.is_set() or stop.is_set():
-                continue
+            if user_wants_to_end(cleaned):
+                done = True
+                session.transcript = transcript
+                await db.commit()
+            else:
+                done = await run_turn(transcript, interviewer_count)
+                if interrupted.is_set() or stop.is_set():
+                    continue
+
             if done:
                 session.status = "completed"
                 session.completed_at = datetime.now(timezone.utc)
-                report = await generate_report(transcript, session.role_id or "")
+                report = await generate_report(transcript, session.role_id or "", context=context)
                 session.report = report
                 await db.commit()
                 await websocket.send_json(

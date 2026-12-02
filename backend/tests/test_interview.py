@@ -1,4 +1,5 @@
 import json
+from types import SimpleNamespace
 
 import pytest
 from httpx import AsyncClient
@@ -8,10 +9,15 @@ from app.main import app
 from app.services.interview_service import (
     COMPLETE_MARKER,
     SOFT_MAX_QUESTIONS,
+    _fallback_report,
+    _fallback_turn,
     _flushable_sentence,
+    build_candidate_context,
+    infer_role_from_text,
     stream_interviewer_turn,
     user_wants_to_end,
 )
+from app.services.llm_client import _build_payload, _normalize_chat_url
 
 
 @pytest.mark.asyncio
@@ -89,10 +95,91 @@ def test_user_wants_to_end():
     assert user_wants_to_end("That sounds great") is False
 
 
+def test_llm_client_url_and_payload_safety():
+    assert _normalize_chat_url("https://generativelanguage.googleapis.com/v1beta/openai") == (
+        "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+    )
+    assert _normalize_chat_url("https://api.groq.com/openai/v1/chat/completions") == (
+        "https://api.groq.com/openai/v1/chat/completions"
+    )
+    # Non-qwen3 models must NOT receive reasoning_effort (prevents HTTP 400 on Llama & Gemini)
+    llama_payload = _build_payload("llama-3.3-70b-versatile", "sys", "usr")
+    assert "reasoning_effort" not in llama_payload
+    gemini_payload = _build_payload("gemini-2.5-flash", "sys", "usr")
+    assert "reasoning_effort" not in gemini_payload
+    qwen_payload = _build_payload("qwen/qwen3-32b", "sys", "usr")
+    assert qwen_payload.get("reasoning_effort") == "none"
+
+
+def test_profile_grounded_non_repetitive_fallback():
+    fake_profile = SimpleNamespace(
+        name="Krishna Jain",
+        summary="Final-year CSE student building AI web apps.",
+        skills=[{"name": "Python", "proficiency": 5}, {"name": "FastAPI", "proficiency": 4}],
+        normalized_skills=["python", "fastapi", "nextjs"],
+        interests=["Software Engineering", "AI"],
+        career_goal="Become a Software Engineer",
+        pinned_role="fullstack_dev",
+        education_level="B.Tech",
+        field_of_study="Computer Science",
+        education_institution="BPIT",
+        graduation_year=2026,
+        career_stage="student",
+        years_of_experience=0.5,
+        current_job_title="Software Engineering Intern",
+        target_seniority="entry",
+        projects=[
+            {"name": "MARGITO", "description": "AI career guidance platform using Next.js, FastAPI, and pgvector", "link": ""},
+        ],
+        experience=["Backend Intern at TechCorp building REST APIs"],
+        certifications=["AWS Cloud Practitioner"],
+        achievements=["Hackathon Winner"],
+        leadership=[],
+        competitions=[],
+        coursework=["DBMS", "Operating Systems"],
+        resume_text="Krishna Jain — Built MARGITO with FastAPI and Next.js.",
+    )
+    ctx = build_candidate_context(fake_profile)
+    assert ctx["name"] == "Krishna Jain"
+    assert ctx["projects"][0]["name"] == "MARGITO"
+    assert "pgvector" in ctx["projects"][0]["description"]
+    assert ctx["experience"][0].startswith("Backend Intern")
+
+    transcript = []
+    # Turn 0: personalized greeting mentioning name & project/skills
+    t0 = _fallback_turn(transcript, "", "mixed", 0, context=ctx)
+    assert "Krishna Jain" in t0["reply"]
+    assert "MARGITO" in t0["reply"]
+    transcript.append({"role": "interviewer", "content": t0["reply"]})
+
+    # Turn 1: short intro -> should NOT repeat generic "That was a good start"
+    transcript.append({"role": "candidate", "content": "hello i am krishna jain"})
+    t1 = _fallback_turn(transcript, "", "mixed", 1, context=ctx)
+    transcript.append({"role": "interviewer", "content": t1["reply"]})
+
+    # Turn 2: stating target role -> must be DIFFERENT from t1 and personalized
+    transcript.append({"role": "candidate", "content": "i want to be a software engineer"})
+    t2 = _fallback_turn(transcript, "", "mixed", 2, context=ctx)
+    assert t1["reply"] != t2["reply"]
+    assert "That was a good start" not in t1["reply"]
+    assert "That was a good start" not in t2["reply"]
+
+    # Fallback report with empty role_id must not crash
+    report = _fallback_report(transcript, "", context=ctx)
+    assert "overall_score" in report
+    assert "resume_alignment" in report
+
+
+def test_infer_role_from_text():
+    role = infer_role_from_text("I want to be a software engineer")
+    assert role is not None
+    assert role.get("id")
+
+
 @pytest.mark.asyncio
 async def test_stream_interviewer_turn_fallback():
-    # No LLM key in tests -> rule-based fallback path must stream cleanly.
     settings.GROQ_API_KEY = ""
+    settings.GEMINI_API_KEY = ""
     events = [
         ev
         async for ev in stream_interviewer_turn(
@@ -104,7 +191,9 @@ async def test_stream_interviewer_turn_fallback():
             {},
         )
     ]
-    assert [e["event"] for e in events] == ["sentence", "text", "end"]
+    assert events[-2]["event"] == "text"
+    assert events[-1]["event"] == "end"
+    assert any(e["event"] == "sentence" for e in events)
     end = events[-1]
     assert "reply" in end
     assert isinstance(end["done"], bool)
@@ -112,10 +201,8 @@ async def test_stream_interviewer_turn_fallback():
 
 @pytest.mark.asyncio
 async def test_stream_interviewer_turn_ends_at_cap():
-    # Once the transcript already holds the max interviewer messages, the
-    # fallback (and router cap logic) must end the interview. No marker leaks
-    # into the spoken reply.
     settings.GROQ_API_KEY = ""
+    settings.GEMINI_API_KEY = ""
     transcript = [{"role": "interviewer", "content": "q"} for _ in range(SOFT_MAX_QUESTIONS)]
     transcript += [{"role": "candidate", "content": "ok"}]
     events = [
@@ -137,12 +224,6 @@ async def test_stream_interviewer_turn_ends_at_cap():
 
 @pytest.mark.asyncio
 async def test_voice_ws_greeting_and_turn(monkeypatch, client: AsyncClient, auth_headers: dict):
-    """The real-time voice endpoint must connect and stream a full turn.
-
-    Regression guard: the WS handler used to open its own DB session that
-    bypassed the test override, and referenced a non-existent import, which
-    killed the connection immediately after accept.
-    """
     from starlette.testclient import TestClient
 
     import app.routers.interview as interview_router
@@ -165,7 +246,7 @@ async def test_voice_ws_greeting_and_turn(monkeypatch, client: AsyncClient, auth
         while True:
             msg = ws.receive()
             if "bytes" in msg:
-                continue  # audio chunk (dummy MP3)
+                continue
             assert "text" in msg
             payload = json.loads(msg["text"])
             assert payload["type"] != "error"
@@ -176,14 +257,12 @@ async def test_voice_ws_greeting_and_turn(monkeypatch, client: AsyncClient, auth
         f"/interview/sessions/{sid}/ws",
         headers={"Cookie": f"margito_token={token}"},
     ) as ws:
-        # Greeting: stored first question is streamed as TTS audio.
         first = _next_json(ws)
         assert first["type"] == "turn_start"
         assert first.get("greeting") is True
         while _next_json(ws)["type"] != "turn_end":
             pass
 
-        # User answer -> interviewer turn streams back.
         ws.send_json({"type": "user_text", "text": "I built a Django API with async workers and Postgres."})
         start = _next_json(ws)
         assert start["type"] == "turn_start"

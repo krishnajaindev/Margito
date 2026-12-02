@@ -17,5 +17,7 @@ services:
         value: "https://margito.vercel.app"
       - key: GROQ_API_KEY
         sync: false
+      - key: GEMINI_API_KEY
+        sync: false
       - key: JSEARCH_API_KEY
         sync: false

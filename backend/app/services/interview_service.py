@@ -1,11 +1,12 @@
 """
 AI interview engine: a realistic, adaptive conversational agent that conducts
-a live mock interview grounded in the candidate's profile, resume, and the
-target role. The agent greets warmly, asks for an introduction, probes the
-resume, challenges incorrect answers, follows up on interesting topics, and
-decides on its own when the interview is over based on the candidate's
-readiness. Produces an in-depth structured report. Everything degrades to
-rule-based logic when the LLM is unavailable.
+a live mock interview grounded in the candidate's profile, skills, resume,
+experience, and projects.
+
+Works seamlessly in both text and voice modes, uses proper multi-turn chat
+context with Groq (primary) -> Gemini (fallback), and degrades to a
+profile-aware, non-repetitive rule-based interviewer if all LLM providers
+are unavailable.
 """
 import json
 import logging
@@ -13,8 +14,7 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from ..config import settings
-from .llm_client import llm_complete, llm_json, llm_stream
+from .llm_client import llm_complete, llm_json
 
 logger = logging.getLogger("margito.interview")
 
@@ -28,73 +28,112 @@ _SENTENCE_ENDINGS = re.compile(r"(?<=[.!?])\s+")
 SOFT_MAX_QUESTIONS = 25
 
 BEHAVIORAL_BANK = [
-    "Tell me about yourself and why you are interested in this career path.",
-    "Describe a challenging project or situation you handled. How did you approach it and what was the outcome?",
-    "Tell me about a time you worked in a team and there was a disagreement. How did you resolve it?",
-    "Describe a time you received tough feedback. How did you respond?",
-    "Tell me about a goal you set and how you achieved it.",
-    "Why should we hire you over other candidates with similar backgrounds?",
+    "Tell me about a challenging project or technical problem you handled. What was your approach and what was the outcome?",
+    "Describe a time you worked on a team and ran into a disagreement or bottleneck. How did you resolve it?",
+    "Tell me about a time you received tough or unexpected feedback. What did you change as a result?",
+    "Walk me through a tight deadline or high-pressure situation you faced. How did you prioritize?",
+    "What is one technical or career goal you set for yourself recently, and how did you work toward it?",
+    "Why are you excited about this role, and what makes your background a strong fit?",
 ]
 
 TECHNICAL_BANK = {
     "backend_dev": [
-        "Explain how you would design the database schema for an e-commerce platform.",
-        "What is the difference between an API endpoint and a background worker? When would you use each?",
-        "How would you optimize a slow SQL query? Walk me through your debugging process.",
+        "Explain how you would design the database schema and APIs for a scalable web application.",
+        "What is the difference between a synchronous API endpoint and a background worker? When would you use each?",
+        "How would you diagnose and optimize a slow SQL query in production?",
         "Explain REST vs GraphQL and when you would pick one over the other.",
-        "How do you handle authentication and authorization in a web API?",
-        "Describe a production bug you have fixed or would expect to fix in a backend service.",
+        "How do you handle authentication, authorization, and rate limiting in a web API?",
+        "Describe a tricky backend bug you fixed (or would expect to encounter) and how you traced the root cause.",
     ],
     "frontend_dev": [
-        "Explain the difference between a controlled and uncontrolled component in React.",
-        "How would you optimize the initial load time of a web app?",
-        "What is the Virtual DOM and why does it matter for performance?",
-        "How do you manage state in a large frontend application?",
-        "Explain CSS specificity and how you would handle styling conflicts.",
-        "How do you make a web app accessible? Give concrete examples.",
+        "Explain the difference between controlled and uncontrolled components in React and when you'd use each.",
+        "How would you diagnose and improve the initial load time and rendering performance of a web app?",
+        "How do you structure state management in a growing frontend codebase?",
+        "How do you approach accessibility and responsive design across devices?",
+        "Walk me through how you debug a subtle UI or state synchronization bug.",
+        "How do you structure API calls, caching, and error states on the frontend?",
+    ],
+    "fullstack_dev": [
+        "Walk me through how data flows from the browser to the database and back in a full-stack app you've built.",
+        "How do you decide what logic belongs on the frontend versus the backend?",
+        "How would you handle authentication securely between a Next.js or React frontend and a REST API?",
+        "How do you debug an issue when you're not sure if the bug is in the UI, API, or database?",
+        "How would you design a feature that needs real-time updates across clients?",
+    ],
+    "software_engineer": [
+        "Walk me through a system or feature you designed from scratch — what trade-offs did you consider?",
+        "How do you approach debugging a complex bug you cannot reproduce locally at first?",
+        "Explain a data structure or algorithm choice you made in a project and why it mattered.",
+        "How do you write code so that teammates can easily test, review, and maintain it?",
+        "How would you scale a service that starts slowing down as traffic grows 10x?",
     ],
     "data_scientist": [
-        "Walk me through how you would approach a new data science problem from scratch.",
-        "Explain the bias-variance tradeoff and how it affects model choice.",
-        "How would you handle missing data in a dataset?",
-        "Describe A/B testing: how do you set one up and interpret the results?",
-        "Explain overfitting and the techniques you would use to prevent it.",
-        "How do you communicate complex findings to non-technical stakeholders?",
+        "Walk me through how you approach a new data science problem from raw data to a deployed insight or model.",
+        "Explain the bias-variance tradeoff and how it guides your model selection.",
+        "How do you handle missing, noisy, or imbalanced data in practice?",
+        "Describe how you would design and interpret an A/B test for a product change.",
+        "Explain overfitting and the concrete techniques you use to prevent and detect it.",
+        "How do you communicate complex analytical findings to non-technical stakeholders?",
     ],
     "ml_engineer": [
-        "Describe the full lifecycle of deploying a machine learning model to production.",
-        "Explain the difference between training, validation, and test sets.",
-        "How would you reduce model latency for a real-time prediction service?",
-        "What is model drift and how do you monitor for it in production?",
-        "How would you handle imbalanced training data?",
-        "Explain how you would containerize and scale an ML inference service.",
+        "Describe the full lifecycle of taking a machine learning model from experimentation to production.",
+        "How would you reduce inference latency for a real-time ML service?",
+        "What is data or model drift, and how would you monitor and respond to it in production?",
+        "How do you evaluate whether a model improvement offline will actually improve production metrics?",
+        "Explain how you would containerize, version, and scale an ML inference pipeline.",
     ],
     "devops_engineer": [
-        "Explain how CI/CD pipelines work and what you would put in one.",
-        "How do you handle secrets management in a cloud environment?",
-        "Describe how you would debug a service that is running but returning errors intermittently.",
-        "Explain infrastructure as code and tools you would use.",
-        "How do you monitor system health and set up alerting?",
-        "Describe a time you automated something and what impact it had.",
+        "Explain how you would design a CI/CD pipeline with safe rollbacks.",
+        "How do you handle secrets management and least-privilege access in the cloud?",
+        "Describe how you would debug a service that is running but returning intermittent 5xx errors.",
+        "Explain Infrastructure as Code and the trade-offs of tools you've used or studied.",
+        "How do you design monitoring, logging, and alerting so teams catch real issues without alert fatigue?",
     ],
 }
 
 GENERIC_TECH_BANK = [
-    "Walk me through a technical project you are proud of — what problem did it solve and how did you build it?",
-    "Describe a technical challenge you faced recently and how you debugged or solved it.",
-    "How do you keep your technical skills up to date, and what are you currently learning?",
-    "Explain a technical concept in your field as if I were a non-technical stakeholder.",
+    "Walk me through a technical project you are proud of — what problem did it solve, and how did you architect it?",
+    "Describe a tough technical bug or bottleneck you ran into recently and how you debugged it.",
+    "Explain a technical trade-off you had to make (for example, speed vs. maintainability, or SQL vs. NoSQL).",
+    "How do you test and validate your work before shipping it?",
+    "What new technology or concept are you currently learning, and how have you applied it so far?",
 ]
 
 MIXED_BANK = {
-    "backend_dev": ["Walk me through your most recent backend project from design to deployment."],
+    "backend_dev": ["Walk me through your most recent backend project from API design to deployment."],
     "frontend_dev": ["Walk me through a frontend feature you built, from requirements to shipping."],
-    "data_scientist": ["Walk me through an analysis project you did, from question to insight."],
-    "ml_engineer": ["Walk me through a model you built from data exploration to serving."],
-    "devops_engineer": ["Walk me through an infrastructure change you planned and executed."],
+    "fullstack_dev": ["Walk me through a full-stack application you built, covering both UI and backend decisions."],
+    "software_engineer": ["Walk me through the most complex software project you've built and the key engineering decisions you made."],
+    "data_scientist": ["Walk me through an analysis or modeling project you did, from question to measurable insight."],
+    "ml_engineer": ["Walk me through a model you built from data preparation to evaluation and serving."],
+    "devops_engineer": ["Walk me through an infrastructure or automation improvement you planned and executed."],
 }
 
 FILLER_WORDS = ["um", "uh", "like", "basically", "you know", "kind of", "sort of"]
+
+# Common natural-language aliases -> role_requirements.json IDs (checked against ROLES at runtime)
+_ROLE_SYNONYMS = {
+    "software engineer": ["software_engineer", "swe", "fullstack_dev", "backend_dev"],
+    "sde": ["software_engineer", "backend_dev", "fullstack_dev"],
+    "full stack": ["fullstack_dev", "full_stack_dev", "software_engineer"],
+    "fullstack": ["fullstack_dev", "full_stack_dev", "software_engineer"],
+    "backend": ["backend_dev", "software_engineer"],
+    "back end": ["backend_dev", "software_engineer"],
+    "frontend": ["frontend_dev", "software_engineer"],
+    "front end": ["frontend_dev", "software_engineer"],
+    "data scientist": ["data_scientist", "data_analyst"],
+    "data analyst": ["data_analyst", "data_scientist"],
+    "machine learning": ["ml_engineer", "ai_engineer", "data_scientist"],
+    "ml engineer": ["ml_engineer", "ai_engineer"],
+    "ai engineer": ["ai_engineer", "ml_engineer"],
+    "devops": ["devops_engineer", "cloud_engineer"],
+    "cloud engineer": ["cloud_engineer", "devops_engineer"],
+    "android": ["android_dev", "mobile_dev"],
+    "ios": ["ios_dev", "mobile_dev"],
+    "mobile": ["mobile_dev", "android_dev", "ios_dev"],
+    "cybersecurity": ["security_engineer", "cybersecurity_analyst"],
+    "product manager": ["product_manager"],
+}
 
 
 def _load_roles() -> List[Dict]:
@@ -116,71 +155,179 @@ def role_title(role_id: str) -> str:
 
 
 def _role(role_id: str) -> Optional[Dict]:
+    if not role_id:
+        return None
     for r in ROLES:
         if r.get("id") == role_id:
             return r
     return None
 
 
+def infer_role_from_text(text: str) -> Optional[Dict]:
+    """Infer a matching role dict from a candidate's free-text message."""
+    if not text or not ROLES:
+        return None
+    lower = text.lower()
+    # 1. Exact title match (longest first so "Full-Stack Developer" beats "Developer")
+    for r in sorted(ROLES, key=lambda x: len(x.get("title", "")), reverse=True):
+        title = (r.get("title") or "").lower()
+        rid = (r.get("id") or "").lower().replace("_", " ")
+        if (title and title in lower) or (rid and rid in lower):
+            return r
+    # 2. Synonym map matched against actual catalog IDs
+    role_by_id = {r.get("id"): r for r in ROLES}
+    for phrase, candidate_ids in _ROLE_SYNONYMS.items():
+        if phrase in lower:
+            for cid in candidate_ids:
+                if cid in role_by_id:
+                    return role_by_id[cid]
+    return None
+
+
 def build_candidate_context(profile) -> Dict:
-    """Flatten a Profile ORM object into a prompt-friendly context dict."""
-    skills = []
+    """Flatten a Profile ORM object into a rich, prompt-friendly context dict."""
+    if profile is None:
+        return {}
+
+    skills: List[str] = []
+    skill_details: List[str] = []
+    seen_skills: set[str] = set()
+
     for s in profile.skills or []:
         if isinstance(s, dict):
-            skills.append(s.get("name", ""))
+            name = str(s.get("name", "")).strip()
+            prof = s.get("proficiency")
         else:
-            skills.append(str(s))
+            name = str(s).strip()
+            prof = None
+        if not name:
+            continue
+        key = name.lower()
+        if key not in seen_skills:
+            seen_skills.add(key)
+            skills.append(name)
+            if isinstance(prof, (int, float)) and 1 <= prof <= 5:
+                skill_details.append(f"{name} ({int(prof)}/5)")
+            else:
+                skill_details.append(name)
+
+    for ns in getattr(profile, "normalized_skills", None) or []:
+        name = str(ns).strip()
+        if name and name.lower() not in seen_skills:
+            seen_skills.add(name.lower())
+            skills.append(name)
+            skill_details.append(name)
+
+    projects: List[Dict[str, str]] = []
+    for p in (profile.projects or [])[:6]:
+        if isinstance(p, dict):
+            pname = str(p.get("name") or "").strip()
+            pdesc = str(p.get("description") or "").strip()
+            plink = str(p.get("link") or "").strip()
+            if pname or pdesc:
+                projects.append({"name": pname or "Unnamed Project", "description": pdesc, "link": plink})
+        elif str(p).strip():
+            projects.append({"name": str(p).strip(), "description": "", "link": ""})
+
+    experience = [str(e).strip() for e in (getattr(profile, "experience", None) or []) if str(e).strip()][:6]
+    achievements = [str(a).strip() for a in (getattr(profile, "achievements", None) or []) if str(a).strip()][:5]
+    leadership = [str(l).strip() for l in (getattr(profile, "leadership", None) or []) if str(l).strip()][:4]
+    competitions = [str(c).strip() for c in (getattr(profile, "competitions", None) or []) if str(c).strip()][:4]
+    coursework = [str(c).strip() for c in (getattr(profile, "coursework", None) or []) if str(c).strip()][:6]
+    certifications = [str(c).strip() for c in (profile.certifications or []) if str(c).strip()][:8]
+    pinned_role = getattr(profile, "pinned_role", None) or ""
+
     return {
-        "name": (profile.name or "the candidate").strip(),
-        "skills": [s for s in skills if s],
-        "interests": [str(i) for i in (profile.interests or [])],
-        "career_goal": profile.career_goal or "",
-        "education_level": profile.education_level or "",
-        "field_of_study": profile.field_of_study or "",
-        "education_institution": profile.education_institution or "",
-        "career_stage": profile.career_stage or "",
+        "name": (profile.name or "").strip(),
+        "summary": (getattr(profile, "summary", None) or "").strip()[:600],
+        "skills": skills[:25],
+        "skill_details": skill_details[:25],
+        "interests": [str(i).strip() for i in (profile.interests or []) if str(i).strip()][:10],
+        "career_goal": (profile.career_goal or "").strip(),
+        "pinned_role": pinned_role,
+        "pinned_role_title": role_title(pinned_role) if pinned_role else "",
+        "education_level": (profile.education_level or "").strip(),
+        "field_of_study": (profile.field_of_study or "").strip(),
+        "education_institution": (profile.education_institution or "").strip(),
+        "graduation_year": getattr(profile, "graduation_year", None),
+        "career_stage": (profile.career_stage or "").strip(),
         "years_of_experience": profile.years_of_experience,
-        "current_job_title": profile.current_job_title or "",
-        "target_seniority": profile.target_seniority or "",
-        "projects": [
-            (p.get("name") if isinstance(p, dict) else str(p))
-            for p in (profile.projects or [])
-        ][:5],
-        "certifications": [str(c) for c in (profile.certifications or [])][:8],
-        "resume_text": (profile.resume_text or "")[:3000],
+        "current_job_title": (profile.current_job_title or "").strip(),
+        "target_seniority": (profile.target_seniority or "").strip(),
+        "projects": projects,
+        "experience": experience,
+        "certifications": certifications,
+        "achievements": achievements,
+        "leadership": leadership,
+        "competitions": competitions,
+        "coursework": coursework,
+        "resume_text": (profile.resume_text or "").strip()[:3500],
     }
 
 
 def _candidate_summary(context: Dict) -> str:
-    parts = []
+    if not context:
+        return "No candidate profile provided."
+    parts: List[str] = []
     if context.get("name"):
         parts.append(f"Name: {context['name']}")
+    if context.get("summary"):
+        parts.append(f"Bio / Summary: {context['summary']}")
     if context.get("career_stage"):
         parts.append(f"Career stage: {context['career_stage']}")
     if context.get("years_of_experience") is not None:
         parts.append(f"Years of experience: {context['years_of_experience']}")
     if context.get("current_job_title"):
         parts.append(f"Current/previous role: {context['current_job_title']}")
-    if context.get("skills"):
-        parts.append("Skills: " + ", ".join(context["skills"][:15]))
-    if context.get("interests"):
-        parts.append("Interests: " + ", ".join(context["interests"][:8]))
-    if context.get("education_level") or context.get("field_of_study"):
-        parts.append(
-            f"Education: {context.get('education_level')} {context.get('field_of_study')}".strip()
-        )
-    if context.get("education_institution"):
-        parts.append(f"Institution: {context['education_institution']}")
+    if context.get("pinned_role_title"):
+        parts.append(f"Pinned target role: {context['pinned_role_title']}")
     if context.get("career_goal"):
         parts.append(f"Career goal: {context['career_goal']}")
     if context.get("target_seniority"):
         parts.append(f"Target seniority: {context['target_seniority']}")
+
+    edu_parts = [context.get("education_level", ""), context.get("field_of_study", "")]
+    edu = " ".join(p for p in edu_parts if p).strip()
+    if edu:
+        if context.get("education_institution"):
+            edu += f" at {context['education_institution']}"
+        if context.get("graduation_year"):
+            edu += f" ({context['graduation_year']})"
+        parts.append(f"Education: {edu}")
+
+    skill_list = context.get("skill_details") or context.get("skills") or []
+    if skill_list:
+        parts.append("Skills: " + ", ".join(skill_list[:20]))
+    if context.get("interests"):
+        parts.append("Interests: " + ", ".join(context["interests"][:8]))
+
     if context.get("projects"):
-        parts.append("Projects: " + ", ".join(context["projects"]))
+        proj_lines = []
+        for p in context["projects"]:
+            if isinstance(p, dict):
+                line = f"- {p.get('name', 'Project')}"
+                if p.get("description"):
+                    line += f": {p['description'][:260]}"
+                proj_lines.append(line)
+            else:
+                proj_lines.append(f"- {p}")
+        parts.append("Projects:\n" + "\n".join(proj_lines))
+
+    if context.get("experience"):
+        exp_lines = [f"- {e[:240]}" for e in context["experience"]]
+        parts.append("Experience:\n" + "\n".join(exp_lines))
+
     if context.get("certifications"):
         parts.append("Certifications: " + ", ".join(context["certifications"]))
+    if context.get("achievements"):
+        parts.append("Achievements: " + "; ".join(context["achievements"]))
+    if context.get("competitions"):
+        parts.append("Competitions: " + "; ".join(context["competitions"]))
+    if context.get("coursework"):
+        parts.append("Coursework: " + ", ".join(context["coursework"]))
     if context.get("resume_text"):
-        parts.append(f"Resume excerpt:\n{context['resume_text'][:2000]}")
+        parts.append(f"Resume text:\n{context['resume_text'][:2500]}")
+
     return "\n".join(parts) or "No candidate profile provided."
 
 
@@ -196,260 +343,435 @@ def _candidate_answers(transcript: List[Dict]) -> List[str]:
     return [m["content"] for m in transcript if m["role"] == "candidate"]
 
 
+def _interviewer_messages(transcript: List[Dict]) -> List[str]:
+    return [m["content"] for m in transcript if m["role"] == "interviewer"]
+
+
 def _interviewer_count(transcript: List[Dict]) -> int:
     return sum(1 for m in transcript if m["role"] == "interviewer")
 
 
-# --------------------------------------------------------------------------
-# Realistic interviewer system prompt.
-# --------------------------------------------------------------------------
+def _clean_for_voice(text: str) -> str:
+    """Strip markdown symbols so TTS reads naturally."""
+    cleaned = re.sub(r"[*_`#]+", "", text)
+    cleaned = re.sub(r"\s+", " ", cleaned).strip()
+    return cleaned
 
-_INTERVIEWER_PERSONA = (
-    "You are a senior hiring manager conducting a real mock interview. "
-    "You are NOT an AI — you are a real, experienced human interviewer with "
-    "a distinct personality: professional but warm, direct but respectful, "
-    "and genuinely curious about the candidate. "
-    "SPEAK LIKE A REAL PERSON: use contractions, short sentences, natural "
-    "fillers like 'great', 'nice', 'alright', 'so', 'hmm', 'interesting'. "
-)
 
-_NONSTREAMING_PERSONA = (
-    _INTERVIEWER_PERSONA
-    + "This is a text-based mock interview. Be a real interviewer.\n\n"
+def _norm_question(text: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (text or "").lower()).strip()
 
-    "STRUCTURE (3 phases, complete ALL before ending):\n"
-    "1. WELCOME: Greet by name, mention something from their profile, "
-    "ask for an intro. This is NOT a real question.\n"
-    "2. EXPLORATION: Ask 5-8 real questions about projects, skills, "
-    "technical knowledge, problem-solving, teamwork. Follow up on "
-    "interesting answers. Push back on vague ones.\n"
-    "3. WRAP UP: After 5+ questions across different topics, end warmly.\n\n"
 
-    "ANSWER QUALITY → YOUR MOVE:\n"
-    "- GOOD (specific, detailed): Acknowledge + next topic.\n"
-    "- VAGUE (too short): Push for specifics ONCE.\n"
-    "- WRONG: Correct respectfully + move on.\n"
-    "- STRUGGLING (3+ bad): Wrap up with encouragement.\n\n"
-
-    "NEVER end before 5 real questions. NEVER ask more than 10.\n"
-    "NEVER say 'As an AI'. React to what they said each time.\n"
-    'Respond ONLY with JSON: {"reply": "..."}'
-)
-
-_STREAMING_PERSONA = (
-    _INTERVIEWER_PERSONA
-    + "You are Emma, a warm but sharp female interviewer. "
-    "This is a LIVE voice interview. Talk like a real person — short "
-    "sentences, contractions, natural reactions.\n\n"
-
-    "=== INTERVIEW STRUCTURE ===\n"
-    "The interview has 3 phases. You MUST complete all 3 before ending:\n\n"
-
-    "PHASE 1 — WELCOME (message 0):\n"
-    "Greet the candidate by name. Mention ONE thing from their profile. "
-    "Ask them to introduce themselves. This is NOT a real question — "
-    "it's just a warm-up.\n\n"
-
-    "PHASE 2 — EXPLORATION (messages 1-6+):\n"
-    "This is the REAL interview. Ask 5-8 questions about:\n"
-    "- Their projects (what they built, how, challenges)\n"
-    "- Their skills (depth, not just listing names)\n"
-    "- Technical knowledge for their target role\n"
-    "- Problem-solving approach\n"
-    "- Teamwork and communication\n"
-    "Each question should be DIFFERENT. Follow up on interesting answers. "
-    "Push back on vague ones. Correct wrong ones.\n\n"
-
-    "PHASE 3 — WRAP UP:\n"
-    "Only after asking 5+ real questions across different topics, end "
-    "warmly: 'Thank you, that was great. I have enough to put together "
-    "your report.' Set end=true.\n\n"
-
-    "=== RULES ===\n"
-    "- NEVER end the interview in Phase 1 or early Phase 2.\n"
-    "- After the candidate introduces themselves, say something like "
-    "'Great, thanks for that. Let me ask you about...' and start Phase 2.\n"
-    "- Keep each response to 2-3 sentences. One reaction + one question.\n"
-    "- React to what they said BEFORE asking the next question.\n"
-    "- Use fillers naturally: 'Hmm', 'I see', 'Nice!', 'Right'\n"
-    "- NEVER say 'As an AI'. Be a real person.\n"
-    "- If they give a great answer, move to a DIFFERENT topic.\n"
-    "- If they give a bad answer, push back ONCE, then move on.\n\n"
-
-    "Just respond naturally. When you have nothing left to ask, "
-    f"put {COMPLETE_MARKER} at the very end of your message."
-)
+def _already_asked(candidate_q: str, transcript: List[Dict]) -> bool:
+    norm_q = _norm_question(candidate_q)
+    if not norm_q:
+        return True
+    for prev in _interviewer_messages(transcript):
+        norm_prev = _norm_question(prev)
+        if norm_q == norm_prev or (len(norm_q) > 25 and norm_q in norm_prev):
+            return True
+    return False
 
 
 # --------------------------------------------------------------------------
-# Rule-based fallback: still conversational and resume-aware.
+# Realistic interviewer system prompt builder (grounded in profile & resume).
 # --------------------------------------------------------------------------
 
 
-def _heuristic_followup(
-    transcript: List[Dict], role: Optional[Dict], context: Dict
-) -> Optional[str]:
-    answers = _candidate_answers(transcript)
-    if not answers:
-        return None
-    last = answers[-1].strip()
-    lower = last.lower()
+def _build_interviewer_system_prompt(
+    role_title_str: str,
+    required_skills: str,
+    nice_to_have: str,
+    interview_type: str,
+    context: Dict,
+    index: int,
+    *,
+    voice_mode: bool = False,
+) -> str:
+    candidate_dossier = _candidate_summary(context)
+    no_role = not role_title_str
+    pinned = context.get("pinned_role_title") or ""
 
-    # Probe an unprompted but important role skill mentioned only in passing.
-    if role:
-        for skill in role.get("required_skills") or []:
-            if skill.lower() in lower and len(lower) < 160:
-                return (
-                    f"You mentioned {skill} — can you walk me through a concrete example of "
-                    "how you have used it in practice?"
+    if no_role:
+        role_block = (
+            f"Target role: NOT YET CONFIRMED by the candidate"
+            + (f" (their profile has pinned role: {pinned}, so you may ask to confirm if they want to interview for {pinned} or another role)." if pinned else ".")
+        )
+    else:
+        role_block = (
+            f"Target role: {role_title_str}\n"
+            f"Core skills for role: {required_skills}\n"
+            f"Nice-to-have skills: {nice_to_have}"
+        )
+
+    mode_rules = (
+        "VOICE MODE RULES:\n"
+        "- You are Emma, a warm, sharp senior hiring manager speaking live.\n"
+        "- Keep every reply crisp and spoken-friendly: 2–3 natural sentences (one genuine reaction + ONE clear question).\n"
+        "- NEVER use markdown formatting, bullet points, numbered lists, asterisks, or code blocks.\n"
+        "- Speech-to-text may occasionally misspell names, project titles, or tech terms (e.g., 'typescriptions' = TypeScript, 'Market' = Margito). Interpret them charitably using the Candidate Dossier.\n"
+        if voice_mode
+        else
+        "TEXT MODE RULES:\n"
+        "- You are a warm, sharp senior hiring manager conducting a realistic mock interview.\n"
+        "- Keep every reply focused and conversational: 2–4 sentences (a specific reaction to what they just said + ONE clear question).\n"
+    )
+
+    return (
+        "You are a real, experienced human hiring manager conducting a personalized mock interview. "
+        "NEVER say 'As an AI'. Speak naturally with contractions and genuine curiosity.\n\n"
+        f"{mode_rules}\n"
+        "=== CANDIDATE DOSSIER (USE THIS ACTIVELY!) ===\n"
+        f"{candidate_dossier}\n\n"
+        "=== INTERVIEW TARGET ===\n"
+        f"{role_block}\n"
+        f"Interview style: {interview_type}\n"
+        f"Current interviewer turn number: #{index + 1}\n\n"
+        "=== STRICT INTERVIEW RULES ===\n"
+        "1. PERSONALIZE EVERYTHING: Actively reference the candidate's actual name, specific projects (by name and details), "
+        "work/internship experience, skills, education, and resume items from the Candidate Dossier above. Do NOT ask generic textbook questions when you can anchor the question to their actual project, skill, or resume.\n"
+        "2. REACT FIRST: Always respond directly to what the candidate JUST said in their last message before asking your next question. "
+        "If they gave a brief intro or stated their target role, acknowledge it warmly and transition smoothly into your first tailored question.\n"
+        "3. ZERO REPETITION: NEVER repeat a question, phrasing, or follow-up you already asked earlier in the transcript.\n"
+        "4. ADAPT TO ANSWER QUALITY:\n"
+        "   - Strong & specific answer -> acknowledge what stood out and either probe a deeper architectural/trade-off angle OR move to a new topic/project/skill.\n"
+        "   - Short or vague answer -> ask ONE specific, helpful follow-up (anchoring to one of their projects or skills if helpful), never a generic 'go deeper' twice.\n"
+        "   - Incorrect or imprecise technical statement -> gently correct the misconception in 1 sentence, then move forward.\n"
+        "5. INTERVIEW PACING:\n"
+        "   - Turn 1: Greet the candidate by name, mention 1 specific thing from their profile/projects/skills, and ask for a brief intro"
+        + (" (and confirm which role they want to target)." if no_role else f" focused on why they're targeting {role_title_str}.")
+        + "\n"
+        "   - Turns 2–8: Cover diverse angles across their projects, core skills, resume/experience, problem-solving, and behavioral/teamwork scenarios.\n"
+        "   - Wrap-up: Only after at least 5 substantive questions (never earlier), wrap up warmly and set \"end\": true.\n\n"
+        'Respond ONLY with a valid JSON object: {"reply": "<your conversational response>", "end": false}'
+    )
+
+
+def _transcript_to_chat_messages(transcript: List[Dict]) -> List[Dict[str, str]]:
+    """Convert internal transcript to OpenAI-compatible multi-turn messages."""
+    msgs: List[Dict[str, str]] = []
+    for m in transcript:
+        content = (m.get("content") or "").strip()
+        if not content:
+            continue
+        role = "user" if m.get("role") == "candidate" else "assistant"
+        msgs.append({"role": role, "content": content})
+    return msgs
+
+
+# --------------------------------------------------------------------------
+# Profile-grounded, non-repetitive rule-based fallback (when LLM unavailable).
+# --------------------------------------------------------------------------
+
+
+def _build_personalized_question_pool(
+    role_id: str,
+    role_title_str: str,
+    interview_type: str,
+    context: Dict,
+) -> List[str]:
+    """Generate an ordered list of non-generic questions grounded in profile/projects/skills."""
+    pool: List[str] = []
+    role = _role(role_id)
+
+    # 1. Project-grounded questions (using actual project names & descriptions)
+    for proj in context.get("projects") or []:
+        if isinstance(proj, dict):
+            pname = (proj.get("name") or "").strip()
+            pdesc = (proj.get("description") or "").strip()
+        else:
+            pname = str(proj).strip()
+            pdesc = ""
+        if pname:
+            if pdesc:
+                pool.append(
+                    f"I saw '{pname}' on your profile ({pdesc[:120].rstrip('.')}). "
+                    f"Can you walk me through the architecture you chose and the toughest technical challenge you solved while building it?"
+                )
+            else:
+                pool.append(
+                    f"Tell me about your project '{pname}' — what problem were you solving, what tech stack did you choose, and what was the trickiest bug or design challenge you hit?"
                 )
 
-    word_count = len(re.findall(r"\b\w+\b", last))
-
-    # Count how many consecutive vague answers we've already pushed on.
-    consecutive_vague = 0
-    for a in reversed(answers[:-1]):
-        if len(re.findall(r"\b\w+\b", a.strip())) < 25:
-            consecutive_vague += 1
-        else:
-            break
-
-    # Expand on a weak/vague answer — but only once or twice, then move on.
-    if word_count < 25:
-        if consecutive_vague < 2:
-            return (
-                "That was a good start — could you go deeper and tell me about the approach, "
-                "the challenges you ran into, and the outcome?"
-            )
-        # Already pushed twice — stop repeating, let bank questions take over.
-        return None
-
-    # Ask for measurable impact when the candidate describes actions without results.
-    if re.search(r"\b(i |we )?(built|developed|worked|implemented|designed|handled)\b", lower) and not re.search(
-        r"(result|outcome|impact|increased|reduced|improved|saved|shipped)", lower
-    ):
-        return "What was the result or impact of that work? Try to give a measurable outcome if you can."
-
-    # Deep-dive on a specific mention.
-    if len(last) > 120:
-        snippet = last[:100].rstrip()
-        return (
-            f"You mentioned \"{snippet}\". What did you learn from that experience, and how "
-            "would you approach it differently next time?"
+    # 2. Experience-grounded questions
+    for exp in (context.get("experience") or [])[:2]:
+        snippet = exp[:120].rstrip(".")
+        pool.append(
+            f"Looking at your experience ({snippet}), what was your biggest individual contribution there, and how did you measure its impact?"
         )
-    return None
 
+    # 3. Skill-grounded questions (prioritize overlap between candidate skills & role skills)
+    cand_skills = context.get("skills") or []
+    role_req_lower = {s.lower() for s in (role.get("required_skills") or [])} if role else set()
+    prioritized_skills = [s for s in cand_skills if s.lower() in role_req_lower] + [
+        s for s in cand_skills if s.lower() not in role_req_lower
+    ]
 
-def _bank_question(role_id: str, interview_type: str, index: int) -> str:
-    bank: List[str] = []
+    if prioritized_skills:
+        s1 = prioritized_skills[0]
+        pool.append(
+            f"You list {s1} on your profile — can you walk me through a real problem you solved using {s1}, including any trade-offs or performance issues you ran into?"
+        )
+    if len(prioritized_skills) >= 2:
+        s2 = prioritized_skills[1]
+        pool.append(
+            f"Let's test depth on {s2}: what's a subtle pitfall or best practice in {s2} that you've learned from hands-on work?"
+        )
+    if len(prioritized_skills) >= 3:
+        s3 = prioritized_skills[2]
+        pool.append(
+            f"How have you used {s3} alongside your other tools, and where do you feel you still have room to grow with it?"
+        )
+
+    # 4. Resume / education / achievement anchor if projects & experience were empty
+    if not context.get("projects") and not context.get("experience"):
+        if context.get("field_of_study"):
+            pool.append(
+                f"With your background in {context['field_of_study']}, which hands-on project or coursework assignment best represents your engineering strengths?"
+            )
+        if context.get("achievements"):
+            pool.append(
+                f"You mentioned '{context['achievements'][0][:100]}' — what did it take to achieve that, and what did you learn from it?"
+            )
+
+    # 5. Role-specific & general interview bank
     if interview_type == "behavioral":
-        bank = BEHAVIORAL_BANK
+        pool.extend(BEHAVIORAL_BANK)
     elif interview_type == "technical":
-        bank = TECHNICAL_BANK.get(role_id, GENERIC_TECH_BANK)
+        pool.extend(TECHNICAL_BANK.get(role_id, GENERIC_TECH_BANK))
     else:
-        bank = MIXED_BANK.get(role_id, []) + TECHNICAL_BANK.get(role_id, GENERIC_TECH_BANK) + BEHAVIORAL_BANK
-    if not bank:
-        bank = BEHAVIORAL_BANK
-    return bank[min(index, len(bank) - 1)]
+        pool.extend(MIXED_BANK.get(role_id, []))
+        pool.extend(TECHNICAL_BANK.get(role_id, GENERIC_TECH_BANK))
+        pool.extend(BEHAVIORAL_BANK)
+
+    return pool
 
 
-def _fallback_turn(transcript: List[Dict], role_id: str, interview_type: str, index: int) -> Dict:
+def _fallback_turn(
+    transcript: List[Dict],
+    role_id: str,
+    interview_type: str,
+    index: int,
+    context: Optional[Dict] = None,
+    role_title_str: str = "",
+) -> Dict:
+    ctx = context or {}
     interviewer_count = _interviewer_count(transcript)
     if interviewer_count + 1 >= SOFT_MAX_QUESTIONS:
         return {
-            "reply": "Thank you — that's everything I need. Let me wrap up the interview and put together your report.",
+            "reply": "Thank you — that covers everything I needed today. Let me wrap up the interview and put together your detailed report.",
             "end": True,
         }
-    # First message: ask for introduction.
+
+    name = (ctx.get("name") or "").strip()
+    greeting_name = f" {name}" if name else ""
+    skills = ctx.get("skills") or []
+    projects = ctx.get("projects") or []
+    first_proj = (
+        (projects[0].get("name") if isinstance(projects[0], dict) else str(projects[0]))
+        if projects
+        else ""
+    )
+    resolved_role_title = role_title_str or (role_title(role_id) if role_id else "") or ctx.get("pinned_role_title") or ""
+
+    # Turn 0: Personalized welcome
     if interviewer_count == 0:
-        name = ""
-        for m in transcript:
-            if m["role"] == "candidate":
-                break
+        profile_hook = ""
+        if first_proj and skills:
+            profile_hook = f" I noticed your work on {first_proj} and your background with {', '.join(skills[:3])}."
+        elif skills:
+            profile_hook = f" I see you've been working with {', '.join(skills[:3])}."
+        elif first_proj:
+            profile_hook = f" I noticed your project {first_proj} on your profile."
+
+        if resolved_role_title:
+            ask = (
+                f"Before we dive into {resolved_role_title} questions, could you give me a quick introduction — "
+                "what you've been building lately and what excites you most about this role?"
+            )
+        else:
+            ask = (
+                "Before we dive in, could you give me a quick introduction and tell me which target role "
+                "you're preparing for today?"
+            )
         return {
-            "reply": (
-                "Great to meet you! I'm looking forward to our conversation today. "
-                "Before we dive in, could you give me a quick introduction — "
-                "tell me about your background, what you've been working on, "
-                "and what brings you here?"
-            ),
+            "reply": f"Hi{greeting_name}, great to meet you!{profile_hook} {ask}",
             "end": False,
         }
-    follow = _heuristic_followup(transcript, _role(role_id), {})
-    if follow:
-        return {"reply": follow, "end": False}
-    return {"reply": _bank_question(role_id, interview_type, index), "end": False}
+
+    answers = _candidate_answers(transcript)
+    last_answer = answers[-1].strip() if answers else ""
+    last_lower = last_answer.lower()
+    word_count = len(re.findall(r"\b\w+\b", last_answer))
+
+    # Build personalized pool and pick the next UNASKED question
+    pool = _build_personalized_question_pool(role_id, resolved_role_title, interview_type, ctx)
+    next_q = next((q for q in pool if not _already_asked(q, transcript)), None)
+    if not next_q:
+        return {
+            "reply": "Thanks for walking through all of that with me — I have a solid picture now. Let's wrap up and generate your report.",
+            "end": True,
+        }
+
+    # Build a natural, non-repetitive acknowledgment of what they just said
+    inferred = infer_role_from_text(last_answer)
+    if inferred and interviewer_count <= 2:
+        ack = f"Got it — focusing on {inferred.get('title', 'that role')} makes total sense."
+        return {"reply": f"{ack} {next_q}", "end": False}
+
+    # Check if they mentioned a specific skill from their profile or the role
+    role = _role(role_id)
+    check_skills = list(skills) + list((role or {}).get("required_skills") or [])
+    prev_interviewer = (_interviewer_messages(transcript)[-1] if _interviewer_messages(transcript) else "").lower()
+    for skill in check_skills:
+        s_low = (skill or "").lower()
+        if s_low and len(s_low) >= 2 and re.search(rf"\b{re.escape(s_low)}\b", last_lower):
+            # Do not probe the exact same skill we JUST asked about on the previous turn!
+            if re.search(rf"\b{re.escape(s_low)}\b", prev_interviewer):
+                continue
+            probe = (
+                f"You mentioned {skill} — can you walk me through a concrete example of how you used "
+                f"{skill} in a project and one challenge you ran into?"
+            )
+            if not _already_asked(probe, transcript):
+                return {"reply": probe, "end": False}
+
+    # If they gave an action-oriented answer without measurable impact, ask ONCE
+    if word_count >= 18 and re.search(
+        r"\b(built|developed|worked|implemented|designed|created|deployed)\b", last_lower
+    ) and not re.search(r"(result|outcome|impact|increased|reduced|improved|saved|users|%|faster)", last_lower):
+        impact_q = "That sounds like solid hands-on work — what was the measurable outcome or impact of it, and what would you improve if you rebuilt it today?"
+        if not _already_asked(impact_q, transcript):
+            return {"reply": impact_q, "end": False}
+
+    # Natural transition into the next personalized question (NEVER repeat a generic pushback)
+    if interviewer_count == 1:
+        ack = f"Thanks for the intro{greeting_name}!"
+    elif word_count < 12:
+        ack = "Got it, thanks for sharing."
+    else:
+        ack = "Thanks for walking me through that."
+
+    return {"reply": f"{ack} {next_q}", "end": False}
 
 
 # --------------------------------------------------------------------------
-# LLM conversational turn (non-streaming, for REST API).
+# LLM conversational turn (shared by REST text mode and WS voice mode).
 # --------------------------------------------------------------------------
 
 
 async def generate_interviewer_turn(
     role_id: str,
-    role_title: str,
+    role_title_arg: str,
     interview_type: str,
     index: int,
     transcript: List[Dict],
     context: Dict,
+    *,
+    voice_mode: bool = False,
 ) -> Dict:
     """Return {"reply": str, "end": bool}. `end` means the interview is finished."""
+    ctx = context or {}
     role = _role(role_id) if role_id else None
-    required = ", ".join(role.get("required_skills") or []) or "n/a" if role else "n/a"
-    nice_to_have = ", ".join(role.get("nice_to_have") or []) or "n/a" if role else "n/a"
+    required = ", ".join((role or {}).get("required_skills") or []) or "n/a"
+    nice_to_have = ", ".join((role or {}).get("nice_to_have") or []) or "n/a"
+    resolved_title = role_title_arg or (role.get("title") if role else "") or ""
 
-    no_role = not role_id or not role_title
-    role_line = (
-        "Target role: NOT YET SPECIFIED — the candidate has not told you which "
-        "role they are interviewing for.\n"
-        if no_role
-        else f"Target role: {role_title}.\n"
+    system = _build_interviewer_system_prompt(
+        resolved_title,
+        required,
+        nice_to_have,
+        interview_type or "mixed",
+        ctx,
+        index,
+        voice_mode=voice_mode,
     )
-    # Extra instruction when no role is known: ask for it.
-    role_instruction = ""
-    if no_role and index == 0:
-        role_instruction = (
-            "IMPORTANT: No target role has been specified yet. In your FIRST "
-            "message, greet the candidate warmly, introduce yourself, and ask "
-            "them which role or position they are preparing for. Do NOT ask "
-            "role-specific questions until they tell you.\n"
+
+    history_messages = _transcript_to_chat_messages(transcript)
+    if not history_messages:
+        user_prompt = (
+            "Start the interview now (Turn #1). Greet the candidate by name, mention something specific from "
+            "their profile/projects/skills, and ask for a brief introduction"
+            + ("" if resolved_title else " and which role they are preparing for")
+            + '. Return JSON: {"reply": "...", "end": false}'
         )
-    elif no_role and index <= 2:
-        role_instruction = (
-            "The candidate still has not specified a target role. If they "
-            "haven't mentioned it yet, ask them. Do not proceed with "
-            "role-specific technical questions until you know the target.\n"
+    else:
+        user_prompt = (
+            f"Generate interviewer turn #{index + 1}. Directly react to the candidate's latest message above, "
+            "stay grounded in their profile/projects/skills/resume, do NOT repeat any earlier question, "
+            "and ask ONE focused follow-up or next question (or wrap up with end=true only if 5+ substantive "
+            'questions have been covered). Return JSON: {"reply": "...", "end": false}'
         )
 
-    system = _NONSTREAMING_PERSONA
-    user = (
-        role_instruction
-        + role_line
-        + f"Interview style: {interview_type}.\n"
-        f"Role requires: {required}\n"
-        f"Nice to have: {nice_to_have}\n\n"
-        f"Candidate profile:\n{_candidate_summary(context)}\n\n"
-        f"Conversation so far:\n{_conversation_text(transcript)}\n\n"
-        f"This is message #{index + 1} from you. "
-        "Read the candidate's responses carefully. If they say something "
-        "incorrect, correct them. If an answer is vague, push for specifics. "
-        "If they mention something interesting, dig deeper. "
-        "Reference their resume and profile — don't ask generic questions. "
-        "Decide whether you have enough information to evaluate them: "
-        "if yes, wrap up warmly and set end=true. "
-        "If not, ask ONE focused follow-up based on their actual answer."
-    )
+    # 1. Primary path: structured JSON response with real multi-turn history
     try:
-        data = await llm_json(system, user, max_tokens=600)
+        data = await llm_json(
+            system,
+            user_prompt,
+            max_tokens=500 if voice_mode else 650,
+            temperature=0.7,
+            messages=history_messages,
+        )
         if data and isinstance(data.get("reply"), str) and data["reply"].strip():
-            return {
-                "reply": data["reply"].strip(),
-                "end": bool(data.get("end", False)),
-            }
-    except Exception as exc:  # noqa: BLE001 - degrade gracefully
-        logger.warning("LLM interview turn failed: %s", exc)
-    return _fallback_turn(transcript, role_id, interview_type, index)
+            reply = data["reply"].strip().replace(COMPLETE_MARKER, "").strip()
+            if voice_mode:
+                reply = _clean_for_voice(reply)
+            if reply and not _already_asked(reply, transcript):
+                return {
+                    "reply": reply,
+                    "end": bool(data.get("end", False)),
+                }
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("LLM JSON interview turn failed: %s", exc)
+
+    # 2. Second-chance path: plain-text LLM call (in case JSON parsing failed)
+    try:
+        plain_system = system.replace(
+            'Respond ONLY with a valid JSON object: {"reply": "<your conversational response>", "end": false}',
+            f"Respond directly as the interviewer in plain conversational text (no JSON). If wrapping up after 5+ questions, append {COMPLETE_MARKER} at the end.",
+        )
+        plain_user = (
+            f"Respond to the candidate's latest message now (turn #{index + 1}) in plain text, "
+            "grounded in their profile, skills, projects, and resume. Do not repeat earlier questions."
+            if history_messages
+            else "Start the interview now in plain text, greeting the candidate by name and referencing their profile."
+        )
+        raw = await llm_complete(
+            plain_system,
+            plain_user,
+            json_mode=False,
+            max_tokens=450 if voice_mode else 600,
+            temperature=0.7,
+            messages=history_messages,
+        )
+        if raw and raw.strip():
+            ended = COMPLETE_MARKER in raw
+            reply = raw.replace(COMPLETE_MARKER, "").strip()
+            # Unwrap if model still returned JSON
+            if reply.startswith("{") and reply.endswith("}"):
+                try:
+                    parsed = json.loads(reply)
+                    if isinstance(parsed.get("reply"), str) and parsed["reply"].strip():
+                        reply = parsed["reply"].strip()
+                        ended = ended or bool(parsed.get("end", False))
+                except json.JSONDecodeError:
+                    pass
+            if voice_mode:
+                reply = _clean_for_voice(reply)
+            if reply and not _already_asked(reply, transcript):
+                return {"reply": reply, "end": ended}
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("LLM plain-text interview turn failed: %s", exc)
+
+    # 3. Profile-grounded, non-repetitive rule-based fallback
+    return _fallback_turn(
+        transcript,
+        role_id or "",
+        interview_type or "mixed",
+        index,
+        context=ctx,
+        role_title_str=resolved_title,
+    )
 
 
 # --------------------------------------------------------------------------
@@ -458,11 +780,7 @@ async def generate_interviewer_turn(
 
 
 def _flushable_sentence(buffer: str) -> tuple[str | None, str]:
-    """Split off the first complete sentence from a token buffer.
-
-    Returns ``(sentence, remaining)``, or ``(None, buffer)`` when no sentence
-    boundary has arrived yet (streaming-friendly).
-    """
+    """Split off the first complete sentence from a token buffer."""
     m = _SENTENCE_ENDINGS.search(buffer)
     if m:
         return buffer[: m.end()].strip(), buffer[m.end() :]
@@ -471,7 +789,7 @@ def _flushable_sentence(buffer: str) -> tuple[str | None, str]:
 
 async def stream_interviewer_turn(
     role_id: str,
-    role_title: str,
+    role_title_arg: str,
     interview_type: str,
     index: int,
     transcript: List[Dict],
@@ -479,25 +797,26 @@ async def stream_interviewer_turn(
 ):
     """Stream a conversational interviewer turn for the voice agent.
 
-    Uses the same LLM call as the text interview (generate_interviewer_turn)
-    for reliability, then splits the reply into sentences for TTS streaming.
-
-    Yields events as dicts:
-      {"event": "sentence", "text": str}  -- a completed spoken sentence (for TTS)
-      {"event": "text", "text": str}      -- the full reply text
-      {"event": "end", "done": bool, "reply": str}
+    Uses generate_interviewer_turn(voice_mode=True) for reliability and spoken
+    clarity, then yields sentence-level events for low-latency TTS streaming.
     """
     turn = await generate_interviewer_turn(
-        role_id, role_title, interview_type, index, transcript, context,
+        role_id,
+        role_title_arg,
+        interview_type,
+        index,
+        transcript,
+        context,
+        voice_mode=True,
     )
     reply = turn["reply"]
     done = bool(turn.get("end", False))
 
-    # Split into sentences for TTS streaming.
-    for sentence in re.split(r'(?<=[.!?])\s+', reply):
-        sentence = sentence.strip()
-        if sentence:
-            yield {"event": "sentence", "text": sentence}
+    sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", reply) if s.strip()]
+    if not sentences and reply:
+        sentences = [reply]
+    for sentence in sentences:
+        yield {"event": "sentence", "text": sentence}
 
     yield {"event": "text", "text": reply}
     yield {"event": "end", "done": done, "reply": reply}
@@ -517,18 +836,21 @@ _END_SIGNALS = re.compile(
 
 def user_wants_to_end(text: str) -> bool:
     """Return True when the user's message indicates they want to end."""
-    return bool(_END_SIGNALS.search(text))
+    return bool(_END_SIGNALS.search(text or ""))
 
 
 # --------------------------------------------------------------------------
-# In-depth report.
+# In-depth report (grounded in both transcript and candidate profile/resume).
 # --------------------------------------------------------------------------
 
 
-def _fallback_report(transcript: List[Dict], role_id: str) -> Dict:
+def _fallback_report(transcript: List[Dict], role_id: str, context: Optional[Dict] = None) -> Dict:
+    ctx = context or {}
     answers = _candidate_answers(transcript)
     role = _role(role_id)
-    role_skills = [s.lower() for s in (role.get("required_skills") or [])]
+    role_skills = [s.lower() for s in ((role or {}).get("required_skills") or [])]
+    if not role_skills and ctx.get("skills"):
+        role_skills = [s.lower() for s in ctx["skills"][:12]]
 
     word_counts = [len(re.findall(r"\b\w+\b", a)) for a in answers]
     avg_words = (sum(word_counts) / len(word_counts)) if word_counts else 0
@@ -540,7 +862,7 @@ def _fallback_report(transcript: List[Dict], role_id: str) -> Dict:
     structure_hits = sum(all_lower.count(w) for w in ["first", "second", "then", "finally", "step", "because"])
     structured = min(100.0, structure_hits * 8)
 
-    tech_hits = sum(all_lower.count(s) for s in role_skills)
+    tech_hits = sum(all_lower.count(s) for s in role_skills if s)
     tech_depth = min(100.0, tech_hits * 12)
 
     communication = min(100.0, avg_words * 1.2)
@@ -559,48 +881,49 @@ def _fallback_report(transcript: List[Dict], role_id: str) -> Dict:
     if avg_words >= 50:
         strengths.append("Gave detailed, substantive answers.")
     else:
-        gaps.append("Answers were brief; expand with concrete examples and context.")
+        gaps.append("Answers were brief; expand with concrete project examples, architecture choices, and outcomes.")
     if tech_depth >= 40:
         strengths.append("Used relevant technical vocabulary and role-specific terms.")
     else:
-        gaps.append("Limited role-specific technical language — review core concepts for the role.")
+        gaps.append("Limited role-specific technical depth — connect your answers directly to your skills and projects.")
     if structured >= 40:
         strengths.append("Structured answers clearly (e.g., first/then/finally).")
     else:
-        gaps.append("Structure answers with a clear framework (situation, approach, result).")
+        gaps.append("Structure answers with a clear framework (Situation, Approach, Trade-offs, Result).")
     if filler_rate > 3:
         gaps.append("Reduce filler words ('um', 'like', 'you know') to sound more confident.")
     if not strengths:
-        strengths.append("Completed the full interview session.")
+        strengths.append("Completed the interview session and engaged with the questions.")
 
     suggestions = [
-        "Practice with the STAR method (Situation, Task, Action, Result) for behavioral answers.",
-        "Prepare 2-3 concrete project stories that show measurable impact.",
-        "Rehearse answers out loud to reduce filler words and improve pacing.",
+        "Practice with the STAR method (Situation, Task, Action, Result) for behavioral and project stories.",
+        "Prepare 2–3 deep-dive stories from your listed projects with architecture decisions and measurable results.",
+        "Rehearse explaining core technical concepts out loud concisely before diving into details.",
     ]
     if tech_depth < 40:
-        suggestions.append(f"Review the fundamentals expected for this role before your next interview.")
+        suggestions.append("Review the core technical fundamentals expected for your target role before your next mock interview.")
 
     question_breakdown = []
-    for i, q in enumerate([m for m in transcript if m["role"] == "interviewer"][: len(answers)]):
+    interviewer_qs = [m for m in transcript if m["role"] == "interviewer"]
+    for i, q in enumerate(interviewer_qs[: len(answers)]):
         a = answers[i] if i < len(answers) else ""
         qa_words = len(re.findall(r"\b\w+\b", a))
         score = max(30.0, min(95.0, 35 + qa_words * 0.8))
         question_breakdown.append(
             {
                 "question": q["content"],
+                "candidate_answer": a[:200],
                 "evaluation": (
                     "Answered with reasonable depth and clarity."
                     if qa_words >= 40
-                    else "Answer was brief; more concrete examples would strengthen it."
+                    else "Answer was brief; more concrete examples and technical specifics would strengthen it."
                 ),
                 "score": round(score, 1),
                 "strengths": "Engaged with the question." if qa_words > 0 else "No answer given.",
-                "improvements": "Add structure and measurable outcomes." if qa_words < 60 else "Go even deeper on trade-offs.",
+                "improvements": "Add structure, technical specifics, and measurable outcomes." if qa_words < 60 else "Go even deeper on trade-offs.",
             }
         )
 
-    # Determine readiness level.
     if overall >= 80:
         readiness = "Interview-ready"
     elif overall >= 60:
@@ -612,7 +935,7 @@ def _fallback_report(transcript: List[Dict], role_id: str) -> Dict:
 
     return {
         "summary": (
-            f"The candidate completed a {len(answers)}-question interview. Responses were "
+            f"The candidate completed a {len(answers)}-answer interview. Responses were "
             f"{'detailed and structured' if avg_words >= 50 else 'on the brief side'}, with "
             f"{'solid use of role-specific terminology' if tech_depth >= 40 else 'limited technical vocabulary'}."
         ),
@@ -624,85 +947,72 @@ def _fallback_report(transcript: List[Dict], role_id: str) -> Dict:
         "gaps": gaps,
         "suggestions": suggestions[:4],
         "verdict": "Strong hire" if overall >= 80 else ("Hire" if overall >= 65 else "Needs practice"),
+        "interview_insights": {
+            "what_went_well": strengths[0],
+            "what_to_improve": gaps[0] if gaps else "Keep practicing deeper technical follow-ups.",
+            "surprising_moments": "",
+        },
+        "resume_alignment": "partial_match — evaluated against profile and interview responses.",
     }
 
 
-async def generate_report(transcript: List[Dict], role_id: str) -> Dict:
+async def generate_report(
+    transcript: List[Dict],
+    role_id: str,
+    context: Optional[Dict] = None,
+) -> Dict:
     answers = _candidate_answers(transcript)
     if not answers:
-        return _fallback_report(transcript, role_id)
+        return _fallback_report(transcript, role_id, context=context)
 
     role = _role(role_id) if role_id else None
     role_skills = ", ".join((role or {}).get("required_skills") or []) or "n/a"
     role_title_str = role_title(role_id) if role_id else "General"
+    profile_summary = _candidate_summary(context or {})
 
     system = (
         "You are a senior technical hiring manager producing an in-depth "
         "post-interview evaluation report. Be specific — reference what the "
-        "candidate ACTUALLY said, not generic statements.\n\n"
+        "candidate ACTUALLY said and compare it against their profile, projects, and resume.\n\n"
         "Return ONLY JSON with keys:\n"
-        '"summary" — 2-3 sentence paragraph summarizing the interview and '
-        "the candidate's overall performance.\n"
+        '"summary" — 2-3 sentence paragraph summarizing the interview and the candidate\'s overall performance.\n'
         '"overall_score" — 0-100 overall rating.\n'
-        '"readiness_level" — one of: "Interview-ready", "Partially ready — '
-        'needs targeted preparation", "Early stage — significant preparation '
-        'needed", "Not yet ready — foundational skills need work".\n'
-        '"competencies" — object with:\n'
-        '  "communication" (0-100): clarity, structure, articulateness.\n'
-        '  "technical_depth" (0-100): understanding of role-specific concepts.\n'
-        '  "problem_solving" (0-100): ability to think through challenges.\n'
-        '  "experience_relevance" (0-100): how well past experience maps to the role.\n'
-        '  "confidence" (0-100): poise, directness, no filler words.\n'
+        '"readiness_level" — one of: "Interview-ready", "Partially ready — needs targeted preparation", '
+        '"Early stage — significant preparation needed", "Not yet ready — foundational skills need work".\n'
+        '"competencies" — object with numeric 0-100 scores for:\n'
+        '  "communication", "technical_depth", "problem_solving", "experience_relevance", "confidence".\n'
         '"question_breakdown" — array of objects, one per Q&A pair:\n'
-        '  "question" (the exact question asked),\n'
-        '  "candidate_answer" (brief summary of what they said),\n'
-        '  "evaluation" (1-2 sentences: was it good/weak/incorrect, why),\n'
-        '  "score" (0-100),\n'
-        '  "strengths" (what they did well in this answer),\n'
-        '  "improvements" (what could be better),\n'
-        '  "correctness" ("correct", "partially_correct", or "incorrect").\n'
+        '  "question", "candidate_answer", "evaluation", "score" (0-100), "strengths", "improvements", '
+        '"correctness" ("correct", "partially_correct", or "incorrect").\n'
         '"strengths" — list of 3-5 specific strengths with evidence from the interview.\n'
-        '"gaps" — list of 3-5 specific weaknesses or gaps, with suggestions for each.\n'
-        '"suggestions" — list of 4-6 actionable next steps (specific resources, '
-        "topics to study, practice methods).\n"
-        '"verdict" — one of: "Strong hire", "Hire", "Leaning hire", "Needs practice", '
-        '"Not recommended at this time".\n'
-        '"interview_insights" — object with:\n'
-        '  "what_went_well" (1-2 sentences),\n'
-        '  "what_to_improve" (1-2 sentences),\n'
-        '  "surprising_moments" (things that stood out, positive or negative).\n'
-        '"resume_alignment" — how well does the candidate resume match the '
-        'role? One of: "strong_match", "partial_match", "weak_match". '
-        "Explain briefly."
+        '"gaps" — list of 3-5 specific weaknesses or gaps, with concrete advice.\n'
+        '"suggestions" — list of 4-6 actionable next steps tailored to their profile and gaps.\n'
+        '"verdict" — one of: "Strong hire", "Hire", "Leaning hire", "Needs practice", "Not recommended at this time".\n'
+        '"interview_insights" — object with "what_went_well", "what_to_improve", "surprising_moments".\n'
+        '"resume_alignment" — string starting with "strong_match", "partial_match", or "weak_match" followed by a brief explanation.'
     )
     lines = _conversation_text(transcript)
     user = (
         f"Role: {role_title_str}\n"
         f"Required skills: {role_skills}\n\n"
+        f"Candidate profile & resume:\n{profile_summary[:3000]}\n\n"
         f"Full interview transcript:\n{lines[:8000]}\n\n"
-        "Produce a thorough, honest evaluation. If the candidate said "
-        "something incorrect, note it. If they were vague, note it. "
-        "If they impressed you, say why specifically."
+        "Produce a thorough, honest evaluation grounded in what they actually said and listed on their profile/resume."
     )
     try:
-        content = await llm_complete(system, user, json_mode=True, max_tokens=2000)
-        if content:
-            start = content.find("{")
-            end = content.rfind("}")
-            if start != -1 and end != -1:
-                data = json.loads(content[start : end + 1])
-                if "overall_score" in data:
-                    if not data.get("question_breakdown"):
-                        data["question_breakdown"] = []
-                    if not data.get("readiness_level"):
-                        data["readiness_level"] = "Partially ready"
-                    if not data.get("interview_insights"):
-                        data["interview_insights"] = {
-                            "what_went_well": "Completed the interview.",
-                            "what_to_improve": "Review role-specific topics.",
-                            "surprising_moments": "",
-                        }
-                    return data
+        data = await llm_json(system, user, max_tokens=2000, temperature=0.4)
+        if data and "overall_score" in data:
+            if not data.get("question_breakdown"):
+                data["question_breakdown"] = []
+            if not data.get("readiness_level"):
+                data["readiness_level"] = "Partially ready — needs targeted preparation"
+            if not data.get("interview_insights"):
+                data["interview_insights"] = {
+                    "what_went_well": "Completed the interview.",
+                    "what_to_improve": "Review role-specific topics.",
+                    "surprising_moments": "",
+                }
+            return data
     except Exception as exc:  # noqa: BLE001
         logger.warning("LLM report generation failed: %s", exc)
-    return _fallback_report(transcript, role_id)
+    return _fallback_report(transcript, role_id, context=context)

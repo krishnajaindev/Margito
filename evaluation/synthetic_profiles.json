@@ -1,0 +1,38 @@
+[
+  {
+    "id": "test_01",
+    "profile": {
+      "skills": ["Python", "SQL", "Git"],
+      "interests": ["Backend Development", "Data"],
+      "career_goal": "Backend Developer",
+      "education_field": "Computer Science",
+      "current_job_title": "Student"
+    },
+    "expected_top": ["Backend Developer"],
+    "notes": "Synthetic test case - core backend skills"
+  },
+  {
+    "id": "test_02",
+    "profile": {
+      "skills": ["JavaScript", "React", "HTML", "CSS"],
+      "interests": ["Frontend Development"],
+      "career_goal": "Frontend Developer",
+      "education_field": "Computer Science",
+      "current_job_title": "Student"
+    },
+    "expected_top": ["Frontend Developer"],
+    "notes": "Synthetic test case - frontend skills"
+  },
+  {
+    "id": "test_03",
+    "profile": {
+      "skills": ["Python", "Statistics", "Pandas"],
+      "interests": ["Data Science", "Analytics"],
+      "career_goal": "Data Analyst",
+      "education_field": "Statistics",
+      "current_job_title": "Student"
+    },
+    "expected_top": ["Data Analyst"],
+    "notes": "Synthetic test case - data skills"
+  }
+]
