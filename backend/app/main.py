@@ -18,6 +18,7 @@ from .routers import (
     recommendations,
     resume,
     roadmap,
+    skill_verification,
 )
 
 logging.basicConfig(level=logging.INFO)
@@ -72,6 +73,7 @@ app.include_router(roadmap.router)
 app.include_router(resume.router)
 app.include_router(jobs.router)
 app.include_router(interview.router)
+app.include_router(skill_verification.router)
 
 
 @app.get("/")

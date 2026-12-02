@@ -11,6 +11,8 @@ import {
   FileSearch,
   Map,
   Mic,
+  ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Target
 } from 'lucide-react'
@@ -18,7 +20,7 @@ import Progress from '../../components/ui/progress'
 import ScoreRing from '../../components/ui/score-ring'
 import { StaggerGroup, StaggerItem } from '../../components/motion/Stagger'
 import { apiGet, errorMessage } from '../../lib/api-client'
-import type { DashboardStats } from '../../lib/types'
+import type { DashboardStats, SkillVerificationSummary } from '../../lib/types'
 import { cn } from '../../lib/utils'
 import { useAuth } from '../../lib/auth'
 
@@ -64,6 +66,14 @@ const MODULES = [
     bg: 'from-sky-soft/15'
   },
   {
+    href: '/verify-skills',
+    icon: ShieldCheck,
+    title: 'Verify skills',
+    desc: 'Prove your skills with timed 10-question AI quizzes (≥85%).',
+    accent: 'text-mint',
+    bg: 'from-mint/15'
+  },
+  {
     href: '/interview',
     icon: Mic,
     title: 'Mock interviews',
@@ -83,13 +93,21 @@ export default function DashboardPage() {
   const reduce = useReducedMotion()
   const { user } = useAuth()
   const [stats, setStats] = useState<DashboardStats | null>(null)
+  const [skillStatus, setSkillStatus] = useState<SkillVerificationSummary | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
     let active = true
-    apiGet<DashboardStats>('/dashboard/me')
-      .then((s) => active && setStats(s))
+    Promise.all([
+      apiGet<DashboardStats>('/dashboard/me'),
+      apiGet<SkillVerificationSummary>('/skills/verification/status').catch(() => null)
+    ])
+      .then(([s, sk]) => {
+        if (!active) return
+        setStats(s)
+        if (sk) setSkillStatus(sk)
+      })
       .catch((err) => active && setError(errorMessage(err)))
       .finally(() => active && setLoading(false))
     return () => {
@@ -238,6 +256,51 @@ export default function DashboardPage() {
               </div>
             </div>
           </motion.div>
+
+          {/* Skill verification status */}
+          {skillStatus && skillStatus.total_skills > 0 && (
+            <motion.div
+              initial={reduce ? undefined : { opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+              className="glass-deep mt-8 overflow-hidden rounded-[28px] p-7 sm:p-9"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <h2 className="font-display text-xl font-bold text-ink-fg">Skill verification status</h2>
+                  <p className="mt-1 text-sm text-ink-muted">
+                    {skillStatus.verified_count} of {skillStatus.total_skills} profile skills verified (≥85% required).
+                  </p>
+                </div>
+                <Link
+                  href="/verify-skills"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-mint/30 bg-mint/10 px-4 py-2 text-xs font-semibold text-mint transition-colors hover:bg-mint/20"
+                >
+                  Verify your skills <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {skillStatus.skills.map((sk) => (
+                  <Link
+                    key={sk.skill_name}
+                    href="/verify-skills"
+                    className={cn(
+                      'inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors',
+                      sk.verified
+                        ? 'border-mint/30 bg-mint/10 text-mint hover:bg-mint/20'
+                        : 'border-amber-soft/25 bg-amber-soft/8 text-amber-soft hover:bg-amber-soft/15'
+                    )}
+                  >
+                    {sk.verified ? <ShieldCheck className="h-3.5 w-3.5" /> : <ShieldAlert className="h-3.5 w-3.5" />}
+                    {sk.skill_name}
+                    <span className="opacity-75">
+                      {sk.verified && sk.best_score !== null ? `${sk.best_score}%` : 'Not verified'}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </motion.div>
+          )}
 
           {/* Interview stats */}
           {stats.interview_count > 0 && (

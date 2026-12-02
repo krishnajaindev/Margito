@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-const PROTECTED_PATHS = ['/dashboard', '/onboarding', '/recommendations', '/roadmap', '/resume', '/interview']
+const PROTECTED_PATHS = ['/dashboard', '/onboarding', '/recommendations', '/roadmap', '/resume', '/interview', '/verify-skills']
 
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl
@@ -19,5 +19,5 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/onboarding/:path*', '/recommendations/:path*', '/roadmap/:path*', '/resume/:path*', '/interview/:path*']
+  matcher: ['/dashboard/:path*', '/onboarding/:path*', '/recommendations/:path*', '/roadmap/:path*', '/resume/:path*', '/interview/:path*', '/verify-skills/:path*']
 }

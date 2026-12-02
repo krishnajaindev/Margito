@@ -4,7 +4,7 @@ SQLAlchemy ORM models. Pydantic request/response schemas live in app/models/.
 from datetime import datetime
 from uuid import uuid4
 
-from sqlalchemy import DateTime, ForeignKey, Index, JSON, String, Text, func
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, JSON, String, Text, func
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -160,5 +160,29 @@ class InterviewSession(Base):
     status: Mapped[str] = mapped_column(String(20), default="in_progress")
     transcript: Mapped[list] = mapped_column(JSON, default=list)
     report: Mapped[dict | None] = mapped_column(JSON)
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class SkillVerificationAttempt(Base):
+    __tablename__ = "skill_verification_attempts"
+
+    id: Mapped[str] = mapped_column(UUID(as_uuid=False), primary_key=True, default=_uuid)
+    user_id: Mapped[str] = mapped_column(
+        UUID(as_uuid=False), ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    skill_name: Mapped[str] = mapped_column(String(120))
+    skill_key: Mapped[str] = mapped_column(String(120), index=True)
+    status: Mapped[str] = mapped_column(String(20), default="in_progress")
+    questions: Mapped[list] = mapped_column(JSON, default=list)
+    answers: Mapped[list] = mapped_column(JSON, default=list)
+    raw_score: Mapped[float | None] = mapped_column(Float)
+    weighted_score: Mapped[float | None] = mapped_column(Float)
+    final_score: Mapped[float | None] = mapped_column(Float)
+    passed: Mapped[bool] = mapped_column(Boolean, default=False)
+    total_time_ms: Mapped[int] = mapped_column(Integer, default=0)
+    time_limit_sec: Mapped[int] = mapped_column(Integer, default=600)
+    tab_switches: Mapped[int] = mapped_column(Integer, default=0)
+    analytics: Mapped[dict | None] = mapped_column(JSON)
     started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

@@ -250,3 +250,101 @@ export interface InterviewReport {
   }
   resume_alignment?: string
 }
+
+export interface PublicQuizQuestion {
+  id: string
+  index: number
+  difficulty: 'easy' | 'medium' | 'hard' | string
+  topic: string
+  question: string
+  options: string[]
+}
+
+export interface SkillVerificationStartResponse {
+  attempt_id: string
+  skill_name: string
+  time_limit_sec: number
+  pass_threshold: number
+  total_questions: number
+  difficulty_counts: Record<string, number>
+  started_at: string
+  questions: PublicQuizQuestion[]
+}
+
+export interface DifficultyMetric {
+  total: number
+  correct: number
+  accuracy_pct: number
+  avg_time_sec: number
+}
+
+export interface QuestionReviewItem {
+  id: string
+  index: number
+  difficulty: string
+  topic: string
+  question: string
+  options: string[]
+  selected_index: number | null
+  correct_index: number
+  is_correct: boolean
+  time_sec: number
+  explanation: string
+}
+
+export interface SkillVerificationResult {
+  attempt_id: string
+  skill_name: string
+  passed: boolean
+  pass_threshold: number
+  final_score: number
+  weighted_score: number
+  raw_score: number
+  correct_count: number
+  total_questions: number
+  total_time_sec: number
+  time_limit_sec: number
+  avg_time_per_question_sec: number
+  speed_index: number
+  pace_rating: string
+  mastery_tier: string
+  suggested_proficiency: number
+  tab_switches: number
+  integrity_note?: string | null
+  difficulty_breakdown: Record<string, DifficultyMetric>
+  weak_topics: string[]
+  question_review: QuestionReviewItem[]
+  completed_at?: string | null
+}
+
+export interface SkillStatusItem {
+  skill_name: string
+  self_proficiency: number | null
+  verified: boolean
+  best_score: number | null
+  latest_score: number | null
+  attempts_count: number
+  mastery_tier?: string | null
+  suggested_proficiency?: number | null
+  verified_at?: string | null
+}
+
+export interface SkillVerificationSummary {
+  total_skills: number
+  verified_count: number
+  unverified_count: number
+  verification_rate: number
+  pass_threshold: number
+  skills: SkillStatusItem[]
+}
+
+export interface SkillVerificationHistoryItem {
+  attempt_id: string
+  skill_name: string
+  final_score: number
+  raw_score: number
+  passed: boolean
+  total_time_sec: number
+  mastery_tier: string
+  completed_at?: string | null
+}

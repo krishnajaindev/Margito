@@ -22,6 +22,7 @@ const AUTH_LINKS = [
   { href: '/recommendations', label: 'Matches' },
   { href: '/roadmap', label: 'Roadmap' },
   { href: '/resume', label: 'Resume' },
+  { href: '/verify-skills', label: 'Verify Skills' },
   { href: '/interview', label: 'Interview' },
   { href: '/jobs', label: 'Jobs' }
 ]
